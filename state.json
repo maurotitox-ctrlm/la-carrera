@@ -1,42 +1,185 @@
 {
-  "updated": "2026-12-21T18:00:00-05:00",
+  "updated": "2026-12-21T14:14:35-05:00",
   "season": "Temporada 1 · Diciembre 2026",
-  "rules": {"respuesta": 1, "llamada": 3, "cliente": 10, "cop_por_punto": 100000},
+  "rules": {
+    "respuesta": 1,
+    "llamada": 3,
+    "cliente": 10,
+    "cop_por_punto": 100000
+  },
   "players": [
-    {"id": "mauro", "name": "Mauro", "alias": "Nruto_Marin", "role": "CEO", "ceo": true,
-     "shirt": "#f5a623", "hair": "#2b1d14", "skin": "#e0ac7e",
-     "idea": "", "ideaStatus": "sin idea", "status": "Dirigiendo la estación",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "andres", "name": "Andrés Castaño", "alias": "Andrés", "role": "Arquitecto",
-     "shirt": "#4a90d9", "hair": "#1a1a1a", "skin": "#d9a27a",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "endermizup", "name": "Endermizup", "alias": "Endermizup", "role": "Arquitecto",
-     "shirt": "#8250df", "hair": "#3b2a1a", "skin": "#c98e62",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "esteban", "name": "Esteban", "alias": "Esteban", "role": "Arquitecto",
-     "shirt": "#2ea44f", "hair": "#111111", "skin": "#c68a5e",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "jhon", "name": "Jhon Bolaños", "alias": "Jhon", "role": "Arquitecto",
-     "shirt": "#e5534b", "hair": "#20150e", "skin": "#b97c52",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "juanluz", "name": "Juanluzcaxg", "alias": "Juanluz", "role": "Arquitecto",
-     "shirt": "#1abc9c", "hair": "#4a3020", "skin": "#e3b48c",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
-    {"id": "santi", "name": "Santiago Botina", "alias": "Santi_Flow", "role": "Arquitecto",
-     "shirt": "#ff7eb6", "hair": "#2a1a10", "skin": "#d4a07a",
-     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
-     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null}
+    {
+      "id": "mauro",
+      "name": "Mauro",
+      "alias": "Nruto_Marin",
+      "role": "CEO",
+      "ceo": true,
+      "shirt": "#f5a623",
+      "hair": "#2b1d14",
+      "skin": "#e0ac7e",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Dirigiendo la estación",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    },
+    {
+      "id": "andres",
+      "name": "Andrés Castaño",
+      "alias": "Andrés",
+      "role": "Arquitecto",
+      "shirt": "#4a90d9",
+      "hair": "#1a1a1a",
+      "skin": "#d9a27a",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Esperando su primera misión",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    },
+    {
+      "id": "endermizup",
+      "name": "Endermizup",
+      "alias": "Endermizup",
+      "role": "Arquitecto",
+      "shirt": "#8250df",
+      "hair": "#3b2a1a",
+      "skin": "#c98e62",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Esperando su primera misión",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    },
+    {
+      "id": "esteban",
+      "name": "Esteban",
+      "alias": "Esteban",
+      "role": "Arquitecto",
+      "shirt": "#2ea44f",
+      "hair": "#111111",
+      "skin": "#c68a5e",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Esperando su primera misión",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    },
+    {
+      "id": "jhon",
+      "name": "Jhon Bolaños",
+      "alias": "Jhon",
+      "role": "Arquitecto",
+      "shirt": "#e5534b",
+      "hair": "#20150e",
+      "skin": "#b97c52",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "✅ Entrega lista",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null,
+      "deliverables": [
+        {
+          "t": "2026-12-21T14:14:35-05:00",
+          "kind": "tarea",
+          "task": "dame 3 ideas de mensaje de WhatsApp para ofrecer un chatbot de citas a barberías",
+          "ok": true,
+          "text": "Voy a buscar datos reales sobre barberías y reservas por WhatsApp antes de escribir los mensajes.\n\n*Ideas de mensaje para barberías*\n\n1. *Ángulo no-show:* \"Hola [Nombre], soy Jhon. ¿Cuántos clientes se le caen a su barbería sin avisar? Le armo un recordatorio automático por WhatsApp para sus citas. ¿Le muestro cómo funciona en 5 minutos?\"\n\n2. *Ángulo 24/7:* \"Hola [Nombre]. Mientras usted está con un cliente en la silla, ¿quién le contesta los mensajes para agendar? Tengo un asistente que agenda solo, a cualquier hora. ¿Le sirve verlo?\"\n\n3. *Ángulo prueba:* \"Hola [Nombre]. Le ofrezco una prueba de [oferta que definas] de un bot que agenda citas por WhatsApp, sin cambiar lo que ya usa. Si no le sirve, no pasa nada. ¿Le mando el enlace?\"\n\n*Lo que verifiqué:* encontré al menos 8 competidores colombianos que ya venden agenda por WhatsApp para barberías (Wapzen, Nubo, Chairfy, Agendi, Ascen, entre otros). Eso apunta a saturación alta. Lo vi solo en títulos y resúmenes de búsqueda; no abrí las páginas y no tengo cifras verificadas de no-show.\n\nMi sugerencia es que abras Chairfy y Agendi para ver qué cobran y qué no ofrecen, y que decidas tu diferencia antes de escribirle a nadie. ¿Con cuál de los tres ángulos quieres seguir?",
+          "summary": "Voy a buscar datos reales sobre barberías y reservas por WhatsApp antes de escribir los mensajes.",
+          "secs": 45,
+          "tools": 2
+        }
+      ],
+      "working": false
+    },
+    {
+      "id": "juanluz",
+      "name": "Juanluzcaxg",
+      "alias": "Juanluz",
+      "role": "Arquitecto",
+      "shirt": "#1abc9c",
+      "hair": "#4a3020",
+      "skin": "#e3b48c",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Esperando su primera misión",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    },
+    {
+      "id": "santi",
+      "name": "Santiago Botina",
+      "alias": "Santi_Flow",
+      "role": "Arquitecto",
+      "shirt": "#ff7eb6",
+      "hair": "#2a1a10",
+      "skin": "#d4a07a",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Esperando su primera misión",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": null
+    }
   ],
   "npcs": [
-    {"id": "juez", "name": "EL JUEZ", "role": "Auditoría y ranking", "shirt": "#9aa4b2"},
-    {"id": "mao", "name": "Mao Merin", "role": "Bot · Heraldo", "shirt": "#ffd33d"}
+    {
+      "id": "juez",
+      "name": "EL JUEZ",
+      "role": "Auditoría y ranking",
+      "shirt": "#9aa4b2"
+    },
+    {
+      "id": "mao",
+      "name": "Mao Merin",
+      "role": "Bot · Heraldo",
+      "shirt": "#ffd33d"
+    }
   ],
   "feed": [
-    {"t": "2026-12-21T18:00:00-05:00", "who": "mao", "text": "La estación Arquitectos · La Carrera está en línea. 🚀"}
+    {
+      "t": "2026-12-21T18:00:00-05:00",
+      "who": "mao",
+      "text": "La estación Arquitectos · La Carrera está en línea. 🚀"
+    },
+    {
+      "t": "2026-12-21T14:14:35-05:00",
+      "who": "jhon",
+      "text": "📦 entregó: dame 3 ideas de mensaje de WhatsApp para ofrecer un chatbot "
+    }
   ]
 }
