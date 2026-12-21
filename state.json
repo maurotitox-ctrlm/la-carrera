@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:06:46-05:00",
+  "updated": "2026-12-21T16:07:28-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -91,7 +91,7 @@
       "skin": "#c68a5e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: dime porque razón no hemos logrado empez…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -99,9 +99,21 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T16:06:46-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "dime porque razón no hemos logrado empezar ningún proyecto todavia y que podriam",
-      "workingSince": "2026-12-21T16:06:46-05:00"
+      "workingSince": "2026-12-21T16:06:46-05:00",
+      "deliverables": [
+        {
+          "t": "2026-12-21T16:07:28-05:00",
+          "kind": "tarea",
+          "task": "dime porque razón no hemos logrado empezar ningún proyecto todavia y que podriamos hacer para no quedarnos atrás en la e",
+          "ok": true,
+          "text": "*Esteban, por qué no han arrancado:* no lo sé con certeza, porque no tengo registro de ninguna idea tuya. Lo que sí encontré, leyendo solo titulares y resúmenes (no los artículos completos), es que mucha gente arranca mucho y termina poco, y que la procrastinación en proyectos largos es un tema bien estudiado.\n\n*Qué es el maxxing:* Merriam-Webster lo define como optimizar un aspecto de la vida. Dictionary.com lo eligió como palabra del año 2026 (CBS News, 26 oct 2026). Si uno quiere optimizarlo todo a la vez, no termina nada.\n\n*Qué podemos hacer para no quedarnos atrás:* una sola idea, un cliente real y 48 horas para validarla. Primero el primer peso, después la optimización.\n\nHoy: escribe en el grupo tu idea en una línea, a quién se la vendes y cuánto le cobrarías. Con eso arranco la auditoría de 48 horas.",
+          "summary": "Esteban, por qué no han arrancado:* no lo sé con certeza, porque no tengo registro de ninguna idea tuya. Lo que sí encontré, leyendo solo t",
+          "secs": 42,
+          "tools": 2
+        }
+      ]
     },
     {
       "id": "jhon",
@@ -213,6 +225,11 @@
       "t": "2026-12-21T16:06:46-05:00",
       "who": "esteban",
       "text": "🛠️ delegó a su Arquitecto: dime porque razón no hemos logrado empezar ningún proyecto todavia y q"
+    },
+    {
+      "t": "2026-12-21T16:07:28-05:00",
+      "who": "esteban",
+      "text": "📦 entregó: dime porque razón no hemos logrado empezar ningún proyecto t"
     }
   ]
 }
