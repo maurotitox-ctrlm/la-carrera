@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arquitectos · La Carrera — Estación</title>
+<meta property="og:title" content="Arquitectos · La Carrera">
+<meta property="og:description" content="La estación en vivo: personajes, ranking e ideas del grupo.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#070b14;--panel:#0e1526;--line:#1f2b45;--txt:#d6e2ff;--dim:#7d8bb0;--gold:#f5a623;--ok:#3fd07a;--bad:#ff5d5d}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top,#0d1730,#05070d 70%);color:var(--txt);font-family:VT323,monospace;font-size:20px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:2px solid var(--line);flex-wrap:wrap}
+  h1{font-family:"Press Start 2P";font-size:14px;margin:0;color:var(--gold);letter-spacing:1px}
+  .sub{color:var(--dim);font-size:18px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-family:"Press Start 2P";font-size:9px;color:var(--ok)}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:p 1.4s infinite}
+  .live.off{color:var(--bad)} .live.off i{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+  @keyframes p{50%{opacity:.25}}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:12px}
+  .card h2{font-family:"Press Start 2P";font-size:10px;color:var(--gold);margin:0 0 10px}
+  #stage{position:relative;padding:0;overflow:hidden}
+  canvas{display:block;width:100%;image-rendering:pixelated}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:3px 4px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:normal;font-size:16px}
+  td.n{text-align:right} .me td{color:var(--gold)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+  .pill{font-size:15px;padding:0 6px;border-radius:3px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .pill.aprobada{color:var(--ok);border-color:var(--ok)} .pill.auditoria{color:var(--gold);border-color:var(--gold)}
+  .pill.descartada{color:var(--bad);border-color:var(--bad)} .pill.duplicada{color:#8ab4ff;border-color:#8ab4ff}
+  .feed{max-height:260px;overflow:auto;font-size:18px}
+  .feed div{padding:3px 0;border-bottom:1px dashed var(--line)} .feed time{color:var(--dim);margin-right:6px}
+  .side{display:flex;flex-direction:column;gap:14px}
+  #tip{position:absolute;pointer-events:none;background:#000d;border:2px solid var(--gold);padding:8px 10px;font-size:18px;max-width:260px;display:none;border-radius:4px}
+  footer{color:var(--dim);text-align:center;padding:10px 0 24px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>ARQUITECTOS · LA CARRERA</h1><div class="sub" id="season">Estación en vivo</div></div>
+  <div class="live" id="live"><i></i><span>EN VIVO</span></div>
+</header>
+<main>
+  <section class="card" id="stage"><canvas id="cv"></canvas><div id="tip"></div></section>
+  <div class="side">
+    <section class="card"><h2>🏆 RANKING</h2><table id="rank"></table>
+      <div class="sub" style="margin-top:6px">1 pt respuesta · 3 llamada · 10 cliente · 1 por COP 100.000</div></section>
+    <section class="card"><h2>💡 IDEAS</h2><table id="ideas"></table></section>
+    <section class="card"><h2>📡 ACTIVIDAD</h2><div class="feed" id="feed"></div></section>
+  </div>
+</main>
+<footer id="foot">Actualizado: —</footer>
+<script>
+const W=384,H=240;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
+let S=3,state=null,actors=[],stars=[],t0=performance.now(),lastOk=0;
+for(let i=0;i<70;i++)stars.push([Math.random()*W,Math.random()*H,Math.random()]);
+
+/* Layout: CEO in the centre ring, six desks around, the Judge and the bot on the wings. */
+const DESKS=[[96,62],[192,50],[288,62],[96,184],[192,196],[288,184]];
+const CEO_DESK=[192,122],JUDGE=[34,122],HERALD=[350,122];
+const POIS=[[150,122],[234,122],[60,98],[324,98],[60,150],[324,150],[192,92],[192,154]];
+
+function points(s){const r=state.rules;return s.respuestas*r.respuesta+s.llamadas*r.llamada+s.clientes*r.cliente+Math.floor(s.cop/r.cop_por_punto)}
+function level(p){return 1+Math.floor(Math.sqrt(p/5))}
+function recent(iso,min){return iso&&(Date.now()-new Date(iso).getTime())<min*60000}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function resize(){const w=cv.parentElement.clientWidth;S=Math.max(2,Math.floor(w/W*devicePixelRatio));cv.width=W*S;cv.height=H*S}
+addEventListener('resize',resize);
+
+function buildActors(){
+  const old=Object.fromEntries(actors.map(a=>[a.id,a]));
+  const list=[];let d=0;
+  state.players.forEach(p=>{
+    const home=p.ceo?CEO_DESK:DESKS[d++%DESKS.length];
+    const a=old[p.id]||{x:home[0],y:home[1]+10,tx:home[0],ty:home[1]+10,mode:'sit',until:0,frame:0};
+    Object.assign(a,{id:p.id,p,home,npc:false});list.push(a)});
+  (state.npcs||[]).forEach(n=>{const home=n.id==='juez'?JUDGE:HERALD;
+    const a=old[n.id]||{x:home[0],y:home[1]+10,tx:home[0],ty:home[1]+10,mode:'sit',until:0,frame:0};
+    Object.assign(a,{id:n.id,p:n,home,npc:true});list.push(a)});
+  actors=list;
+}
+
+async function load(){
+  try{const r=await fetch('state.json?t='+Date.now(),{cache:'no-store'});state=await r.json();lastOk=Date.now();buildActors();renderPanels()}
+  catch(e){console.warn(e)}
+  const live=document.getElementById('live');live.classList.toggle('off',Date.now()-lastOk>120000);
+  live.querySelector('span').textContent=Date.now()-lastOk>120000?'SIN SEÑAL':'EN VIVO';
+}
+
+function renderPanels(){
+  document.getElementById('season').textContent=state.season||'';
+  document.getElementById('foot').textContent='Actualizado: '+new Date(state.updated).toLocaleString('es-CO');
+  const ps=[...state.players].map(p=>({p,pts:points(p.stats)})).sort((a,b)=>b.pts-a.pts);
+  document.getElementById('rank').innerHTML='<tr><th>#</th><th>Jugador</th><th class=n>Llam.</th><th class=n>Clien.</th><th class=n>Pts</th></tr>'+
+    ps.map((x,i)=>`<tr class="${x.p.ceo?'me':''}"><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><span class=dot style="background:${x.p.shirt}"></span>${esc(x.p.alias||x.p.name)}${x.p.ceo?' <span class=pill>CEO</span>':''}</td><td class=n>${x.p.stats.llamadas}</td><td class=n>${x.p.stats.clientes}</td><td class=n><b>${x.pts}</b></td></tr>`).join('');
+  document.getElementById('ideas').innerHTML=state.players.map(p=>`<tr><td><span class=dot style="background:${p.shirt}"></span>${esc(p.alias||p.name)}</td><td>${esc(p.idea)||'<span class=sub>—</span>'}</td><td><span class="pill ${esc(p.ideaStatus).split(' ')[0]}">${esc(p.ideaStatus)}</span></td></tr>`).join('');
+  const who=Object.fromEntries([...state.players,...(state.npcs||[])].map(p=>[p.id,p]));
+  document.getElementById('feed').innerHTML=[...(state.feed||[])].reverse().slice(0,40).map(f=>`<div><time>${new Date(f.t).toLocaleString('es-CO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</time><b style="color:${who[f.who]?.shirt||'#fff'}">${esc(who[f.who]?.alias||who[f.who]?.name||f.who)}</b> ${esc(f.text)}</div>`).join('');
+}
+
+/* ---------- pixel drawing ---------- */
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x)*S,Math.round(y)*S,w*S,h*S)}
+function text(s,x,y,c,size=6,align='center'){ctx.font=`${size*S}px "Press Start 2P"`;ctx.textAlign=align;ctx.fillStyle='#000';ctx.fillText(s,x*S+S,y*S+S);ctx.fillStyle=c;ctx.fillText(s,x*S,y*S)}
+function vtext(s,x,y,c,size=8,align='center'){ctx.font=`${size*S}px VT323`;ctx.textAlign=align;ctx.fillStyle=c;ctx.fillText(s,x*S,y*S)}
+
+function drawStation(t){
+  R(0,0,W,H,'#05070d');
+  stars.forEach(s=>R(s[0],s[1],1,1,`rgba(200,220,255,${.3+.7*Math.abs(Math.sin(t/900+s[2]*9))})`));
+  // hull
+  R(10,22,W-20,H-36,'#1a2236');R(14,26,W-28,H-44,'#222c44');
+  for(let x=16;x<W-16;x+=16)for(let y=28;y<H-20;y+=16)R(x,y,15,15,((x+y)/16)%2?'#26324d':'#232e47');
+  // windows strip
+  for(let x=30;x<W-30;x+=40){R(x,23,24,4,'#0b1020');R(x+2,24,6,2,'#5fa8ff55')}
+  // command ring around the CEO
+  const [cx,cy]=CEO_DESK,pulse=(Math.sin(t/500)+1)/2;
+  ctx.strokeStyle=`rgba(245,166,35,${.35+.35*pulse})`;ctx.lineWidth=2*S;ctx.beginPath();ctx.ellipse(cx*S,(cy+8)*S,46*S,24*S,0,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(245,166,35,.15)';ctx.beginPath();ctx.ellipse(cx*S,(cy+8)*S,56*S,30*S,0,0,7);ctx.stroke();
+  // walkways to desks
+  [...DESKS,JUDGE,HERALD].forEach(([x,y])=>{ctx.strokeStyle='#2f3d5e';ctx.lineWidth=3*S;ctx.beginPath();ctx.moveTo(cx*S,(cy+8)*S);ctx.lineTo(x*S,(y+10)*S);ctx.stroke()});
+  // props
+  R(26,36,14,10,'#3a465f');R(28,38,10,4,'#9fd3ff');vtext('CAFÉ',33,54,'#7d8bb0',7); // coffee
+  R(W-44,36,22,14,'#e9eef7');R(W-42,38,8,1,'#e5534b');R(W-42,41,14,1,'#4a90d9');R(W-42,44,10,1,'#2ea44f');vtext('PIZARRA',W-33,58,'#7d8bb0',7);
+  R(26,H-34,10,8,'#2ea44f');R(28,H-40,6,6,'#3fd07a');R(W-36,H-34,10,8,'#2ea44f');R(W-34,H-40,6,6,'#3fd07a');
+}
+
+function desk(x,y,color,active,big){
+  const w=big?34:26;
+  R(x-w/2,y,w,8,'#5b4636');R(x-w/2,y,w,2,'#7a5f49');
+  R(x-6,y-9,12,8,'#111827');R(x-5,y-8,10,6,active?(Math.floor(performance.now()/250)%2?'#3fd07a':'#2ea44f'):'#1f3b5c');
+  R(x-1,y-1,2,1,'#111827');R(x-w/2+2,y+2,3,3,color);
+  if(big){R(x+8,y-6,6,5,'#111827');R(x+9,y-5,4,3,'#f5a623')}
+}
+
+function person(a,t){
+  const p=a.p,x=Math.round(a.x),y=Math.round(a.y),walk=a.mode==='walk',bob=walk?(Math.floor(t/150)%2):0;
+  const skin=p.skin||'#d9a27a',hair=p.hair||'#222',shirt=p.shirt||'#888';
+  R(x-4,y+11,8,2,'rgba(0,0,0,.35)');
+  if(p.id==='mao'){ // the bot: a little robot
+    R(x-4,y-1+bob,8,7,'#c9d1e0');R(x-3,y+1+bob,2,2,'#3fd07a');R(x+1,y+1+bob,2,2,'#3fd07a');R(x,y-4+bob,1,3,'#9aa4b2');R(x-1,y-5+bob,3,1,'#ffd33d');
+    R(x-3,y+6,6,4,shirt);R(x-3,y+10,2,1,'#666');R(x+1,y+10,2,1,'#666');return}
+  if(p.id==='juez'){R(x-3,y-1,6,5,skin);R(x-4,y-2,8,2,'#eeeeee');R(x-4,y,1,3,'#eeeeee');R(x+3,y,1,3,'#eeeeee');R(x-4,y+4,8,6,'#111');R(x-1,y+4,2,3,'#fff');R(x-3,y+10,2,1,'#222');R(x+1,y+10,2,1,'#222');return}
+  R(x-3,y-1,6,5,skin);R(x-3,y-2,6,2,hair);R(x-3,y-1,1,2,hair);
+  R(x-2,y+1,1,1,'#111');R(x+1,y+1,1,1,'#111');
+  R(x-4,y+4,8,5,shirt);R(x-5,y+5,1,3,shirt);R(x+4,y+5,1,3,shirt);
+  if(a.mode==='sit'&&a.active){R(x-5,y+4+(Math.floor(t/120)%2),1,1,skin);R(x+4,y+4+(Math.floor(t/120+1)%2),1,1,skin)}
+  R(x-3,y+9,2,2+(walk&&bob?0:0),'#2a3350');R(x+1,y+9,2,2,'#2a3350');
+  if(walk){R(x-3+(bob?-1:0),y+11,2,1,'#111');R(x+1+(bob?1:0),y+11,2,1,'#111')}else{R(x-3,y+11,2,1,'#111');R(x+1,y+11,2,1,'#111')}
+  if(p.ceo){R(x-3,y-4,6,1,'#f5a623');R(x-3,y-5,1,1,'#f5a623');R(x,y-5,1,1,'#f5a623');R(x+2,y-5,1,1,'#f5a623')} // crown
+}
+
+function bubble(a,msg,color){
+  const x=a.x,y=a.y-(a.p.ceo?18:14);ctx.font=`${8*S}px VT323`;
+  const w=Math.min(ctx.measureText(msg).width/S+8,110),lines=wrap(msg,w-6);
+  const h=lines.length*7+4;R(x-w/2,y-h,w,h,'#000c');R(x-w/2,y-h,w,1,color);R(x-1,y,2,2,'#000c');
+  lines.forEach((l,i)=>vtext(l,x,y-h+7+i*7,'#fff',8));
+}
+function wrap(s,w){ctx.font=`${8*S}px VT323`;const out=[];let cur='';for(const word of s.split(' ')){const tryS=cur?cur+' '+word:word;if(ctx.measureText(tryS).width/S>w&&cur){out.push(cur);cur=word}else cur=tryS}out.push(cur);return out.slice(0,3)}
+
+function step(a,t,dt){
+  a.active=a.npc?false:recent(a.p.lastActive,30);
+  if(a.mode==='sit'&&t>a.until){
+    const busy=a.active?0.15:0.55;
+    if(Math.random()<busy){const p=POIS[Math.floor(Math.random()*POIS.length)];a.tx=p[0]+(Math.random()*16-8);a.ty=p[1]+(Math.random()*10-5);a.mode='walk';a.going='out'}
+    else a.until=t+3000+Math.random()*6000;
+  }
+  if(a.mode==='walk'){
+    const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=(a.active?28:18)*dt;
+    if(d<1){if(a.going==='out'){a.mode='idle';a.until=t+1500+Math.random()*3000}else{a.mode='sit';a.until=t+4000+Math.random()*8000}}
+    else{a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d)}
+  }
+  if(a.mode==='idle'&&t>a.until){a.tx=a.home[0];a.ty=a.home[1]+10;a.mode='walk';a.going='home'}
+}
+
+let last=performance.now();
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(!state){requestAnimationFrame(frame);return}
+  ctx.imageSmoothingEnabled=false;drawStation(t);
+  actors.forEach(a=>step(a,t,dt));
+  // desks first, then people sorted by y
+  actors.forEach(a=>desk(a.home[0],a.home[1],a.p.shirt,a.active,a.p.ceo));
+  [...actors].sort((a,b)=>a.y-b.y).forEach(a=>person(a,t));
+  actors.forEach(a=>{
+    const nm=a.p.alias||a.p.name,lab=a.p.ceo?'CEO':a.npc?'':'Nv '+level(points(a.p.stats));
+    const ny=a.home[1]+18;
+    text(nm.toUpperCase().slice(0,12),a.home[0],ny,a.p.ceo?'#f5a623':'#d6e2ff',a.p.ceo?6:5);
+    if(lab)vtext(lab,a.home[0],ny+8,a.p.ceo?'#f5a623':'#7d8bb0',8);
+    if(a.npc)vtext(a.p.role,a.home[0],ny+8,'#7d8bb0',7);
+    if(a.active&&a.p.status)bubble(a,a.p.status,a.p.shirt);
+  });
+  if(!actors.some(a=>a.active)) vtext('Toca un personaje para ver su ficha',W/2,H-8,'#7d8bb0',8);
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener('mousemove',ev=>hover(ev));cv.addEventListener('click',ev=>hover(ev,true));cv.addEventListener('mouseleave',()=>tip.style.display='none');
+function hover(ev){
+  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;
+  const a=actors.find(a=>Math.abs(a.x-x)<8&&y>a.y-8&&y<a.y+14)||actors.find(a=>Math.abs(a.home[0]-x)<16&&Math.abs(a.home[1]+4-y)<14);
+  if(!a){tip.style.display='none';return}
+  const p=a.p;let h=`<b style="color:${p.shirt}">${esc(p.name)}</b>${p.ceo?' · <b style="color:#f5a623">CEO</b>':''}<br><span class=sub>${esc(p.role||'')}</span>`;
+  if(!a.npc){const s=p.stats,pts=points(s);h+=`<br>Nivel ${level(pts)} · <b>${pts} pts</b><br>📞 ${s.llamadas} · 💬 ${s.respuestas} · 🤝 ${s.clientes} · 💰 $${s.cop.toLocaleString('es-CO')}<br>💡 ${esc(p.idea)||'—'} <span class="pill">${esc(p.ideaStatus)}</span><br>🛰️ ${esc(p.status)}`}
+  tip.innerHTML=h;tip.style.display='block';
+  tip.style.left=Math.min(ev.clientX-r.left+12,r.width-270)+'px';tip.style.top=(ev.clientY-r.top+12)+'px';
+}
+
+resize();load();setInterval(load,20000);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

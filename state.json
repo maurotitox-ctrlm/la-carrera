@@ -1,0 +1,42 @@
+{
+  "updated": "2026-12-21T18:00:00-05:00",
+  "season": "Temporada 1 · Diciembre 2026",
+  "rules": {"respuesta": 1, "llamada": 3, "cliente": 10, "cop_por_punto": 100000},
+  "players": [
+    {"id": "mauro", "name": "Mauro", "alias": "Nruto_Marin", "role": "CEO", "ceo": true,
+     "shirt": "#f5a623", "hair": "#2b1d14", "skin": "#e0ac7e",
+     "idea": "", "ideaStatus": "sin idea", "status": "Dirigiendo la estación",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "andres", "name": "Andrés Castaño", "alias": "Andrés", "role": "Arquitecto",
+     "shirt": "#4a90d9", "hair": "#1a1a1a", "skin": "#d9a27a",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "endermizup", "name": "Endermizup", "alias": "Endermizup", "role": "Arquitecto",
+     "shirt": "#8250df", "hair": "#3b2a1a", "skin": "#c98e62",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "esteban", "name": "Esteban", "alias": "Esteban", "role": "Arquitecto",
+     "shirt": "#2ea44f", "hair": "#111111", "skin": "#c68a5e",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "jhon", "name": "Jhon Bolaños", "alias": "Jhon", "role": "Arquitecto",
+     "shirt": "#e5534b", "hair": "#20150e", "skin": "#b97c52",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "juanluz", "name": "Juanluzcaxg", "alias": "Juanluz", "role": "Arquitecto",
+     "shirt": "#1abc9c", "hair": "#4a3020", "skin": "#e3b48c",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null},
+    {"id": "santi", "name": "Santiago Botina", "alias": "Santi_Flow", "role": "Arquitecto",
+     "shirt": "#ff7eb6", "hair": "#2a1a10", "skin": "#d4a07a",
+     "idea": "", "ideaStatus": "sin idea", "status": "Esperando su primera misión",
+     "stats": {"respuestas": 0, "llamadas": 0, "clientes": 0, "cop": 0}, "lastActive": null}
+  ],
+  "npcs": [
+    {"id": "juez", "name": "EL JUEZ", "role": "Auditoría y ranking", "shirt": "#9aa4b2"},
+    {"id": "mao", "name": "Mao Merin", "role": "Bot · Heraldo", "shirt": "#ffd33d"}
+  ],
+  "feed": [
+    {"t": "2026-12-21T18:00:00-05:00", "who": "mao", "text": "La estación Arquitectos · La Carrera está en línea. 🚀"}
+  ]
+}
