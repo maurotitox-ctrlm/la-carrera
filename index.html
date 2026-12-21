@@ -49,7 +49,7 @@ canvas#st{display:block;width:100%;height:100%;filter:saturate(1.06) contrast(1.
 .rank .r .n{color:var(--ph-b);flex:1}.rank .r b{font-weight:normal;color:var(--gold)}
 .idea{border:2px solid var(--ph-d);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:16px}
 .badge{display:inline-block;padding:0 6px;border-radius:3px;background:var(--ph-d);color:var(--ink);font-size:14px;letter-spacing:1px}
-.badge.aprobada{background:var(--ok)}.badge.auditoria{background:var(--gold)}.badge.descartada{background:var(--bad)}
+.badge.aprobada{background:var(--ok)}.badge.auditoria{background:var(--gold)}.badge.descartada{background:var(--bad)}.badge.duplicada{background:var(--ph-b)}
 .dock{display:flex;align-items:center;gap:8px;padding:0 10px}
 .dk{border:2px solid var(--ph-d);border-radius:12px;padding:0 14px;letter-spacing:2px;background:#0c0704}
 .dk.on{background:var(--ph);color:var(--ink)}
@@ -109,7 +109,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const pts=p=>{const r=S.rules,s=p.stats;return s.respuestas*r.respuesta+s.llamadas*r.llamada+s.clientes*r.cliente+Math.floor(s.cop/r.cop_por_punto)};
 const lvl=x=>1+Math.floor(Math.sqrt(x/5));
 const ago=t=>{if(!t)return'—';const m=(Date.now()-new Date(t))/6e4;return m<1?'ahora':m<60?Math.floor(m)+' min':m<1440?Math.floor(m/60)+' h':Math.floor(m/1440)+' d'};
-const working=p=>!!(p.working&&p.workingSince&&(Date.now()-new Date(p.workingSince))<6e5);
+const working=p=>!!(p.working&&p.workingSince&&(Date.now()-new Date(p.workingSince))<12e5);
 const GROUP_HINT='Se abrirá WhatsApp con el comando listo: elige el grupo ARQUITECTOS // TSUNAMI y envía.';
 function wa(txt){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 // ---------- station deck (original pixel art in the StarNet look)
@@ -197,7 +197,7 @@ function open(id){sel=id;const p=S.players.find(x=>x.id===id);if(!p)return;const
   $('dos').innerHTML=`<button class="x" id="xx">×</button>
   <h2>${esc((p.alias||p.name).toUpperCase())}${p.ceo?' · CEO 👑':''}</h2><div class="muted">${esc(p.name)} · ${esc(p.role||'Arquitecto')} · NV ${lvl(P)} · ${P} PTS · activo ${ago(p.lastActive)}</div>
   <div class="grid"><div class="st"><b>${s.llamadas}</b>LLAMADAS</div><div class="st"><b>${s.respuestas}</b>RESPUESTAS</div><div class="st"><b>${s.clientes}</b>CLIENTES</div><div class="st"><b>${(s.cop/1e6).toFixed(1)}M</b>COP</div></div>
-  <div class="idea">💡 ${esc(p.idea||'Sin idea registrada')} ${p.idea?`<span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}</span>`:''}</div>
+  <div class="idea">💡 ${esc(p.idea||'Sin idea registrada')} ${p.idea?`<span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}${p.ideaScore?' · '+esc(p.ideaScore):''}</span>`:''}</div>
   <div class="idea">🛰️ ${w?'Trabajando: '+esc(p.workingOn):esc(p.status||'—')}</div>
   <div class="muted" style="letter-spacing:2px;margin-top:10px">CONTROLES DE TU PERSONAJE · ${GROUP_HINT}</div>
   <input class="inp" id="tk" placeholder="Escribe aquí (ej: busca 10 barberías en Pasto con WhatsApp)">
