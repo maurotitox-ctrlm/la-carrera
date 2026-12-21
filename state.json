@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T18:00:00-05:00",
+  "updated": "2026-12-21T14:38:06-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -76,14 +76,14 @@
       "skin": "#c68a5e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Esperando su primera misión",
+      "status": "¡Recién llegado a la estación!",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": null
+      "lastActive": "2026-12-21T14:37:01-05:00"
     },
     {
       "id": "jhon",
@@ -114,14 +114,14 @@
       "skin": "#e3b48c",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Esperando su primera misión",
+      "status": "¡Recién llegado a la estación!",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": null
+      "lastActive": "2026-12-21T14:38:06-05:00"
     },
     {
       "id": "santi",
@@ -162,6 +162,16 @@
       "t": "2026-12-21T18:00:00-05:00",
       "who": "mao",
       "text": "La estación Arquitectos · La Carrera está en línea. 🚀"
+    },
+    {
+      "t": "2026-12-21T14:37:01-05:00",
+      "who": "esteban",
+      "text": "abordó la estación 🚀"
+    },
+    {
+      "t": "2026-12-21T14:38:06-05:00",
+      "who": "juanluz",
+      "text": "abordó la estación 🚀"
     }
   ]
 }
