@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:07:28-05:00",
+  "updated": "2026-12-21T16:07:45-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -144,7 +144,7 @@
       "skin": "#e3b48c",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: Tarea de investigación: Análisis estraté…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -152,9 +152,21 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T16:06:43-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Tarea de investigación: Análisis estratégico de hackatones de inteligencia artif",
-      "workingSince": "2026-12-21T16:06:43-05:00"
+      "workingSince": "2026-12-21T16:06:43-05:00",
+      "deliverables": [
+        {
+          "t": "2026-12-21T16:07:45-05:00",
+          "kind": "tarea",
+          "task": "Tarea de investigación: Análisis estratégico de hackatones de inteligencia artificial 1. Objetivo general Realizar una i",
+          "ok": true,
+          "text": "*Juanluz, lo que verifiqué de hackatones de IA*\n\n*OpenAI:* el Build Week (Devpost) fue del 13 al 21 de julio de 2026, en línea, con 100.000 USD en premios y 46.625 participantes. Ya cerró. Exigía construir con GPT-5.6 y Codex, en cuatro categorías: apps para la vida, productividad, herramientas para desarrolladores y educación. https://openai.devpost.com/\n\n*Google Cloud:* Agents for Impact 2026 tiene tres fases. La Fase I son hackatones presenciales de un día entre octubre y diciembre de 2026 (Toronto, Atlanta, Sunnyvale, Nueva York). La Fase II es la AI Arena el 21 de enero de 2027. La Fase III es un hackatón digital con premios en efectivo entre enero y marzo de 2027. https://cloud.google.com/resources/agents-for-impact-2026\n\n*Anthropic:* la búsqueda no me trajo ningún hackatón de Claude ni de MCP. No lo puedo afirmar ni descartar.\n\n*Lo que no verifiqué:* un hackatón de OpenAI en la India (AgentVerse) y un programa de apoyo a hackatones comunitarios de OpenAI aparecieron en búsqueda, pero no abrí esas páginas.\n\n*Tu acción:* entra a la página de Agents for Impact y apunta el 21 de enero de 2027 para la AI Arena. Si te interesa la Fase III, arma tu equipo antes de marzo.",
+          "summary": "Juanluz, lo que verifiqué de hackatones de IA",
+          "secs": 59,
+          "tools": 6
+        }
+      ]
     },
     {
       "id": "santi",
@@ -230,6 +242,11 @@
       "t": "2026-12-21T16:07:28-05:00",
       "who": "esteban",
       "text": "📦 entregó: dime porque razón no hemos logrado empezar ningún proyecto t"
+    },
+    {
+      "t": "2026-12-21T16:07:45-05:00",
+      "who": "juanluz",
+      "text": "📦 entregó: Tarea de investigación: Análisis estratégico de hackatones d"
     }
   ]
 }
