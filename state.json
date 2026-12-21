@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:00:53-05:00",
+  "updated": "2026-12-21T16:06:46-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -91,14 +91,17 @@
       "skin": "#c68a5e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "¡Recién llegado a la estación!",
+      "status": "Trabajando: dime porque razón no hemos logrado empez…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T14:37:01-05:00"
+      "lastActive": "2026-12-21T16:06:46-05:00",
+      "working": true,
+      "workingOn": "dime porque razón no hemos logrado empezar ningún proyecto todavia y que podriam",
+      "workingSince": "2026-12-21T16:06:46-05:00"
     },
     {
       "id": "jhon",
@@ -129,14 +132,17 @@
       "skin": "#e3b48c",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "¡Recién llegado a la estación!",
+      "status": "Trabajando: Tarea de investigación: Análisis estraté…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T14:38:06-05:00"
+      "lastActive": "2026-12-21T16:06:43-05:00",
+      "working": true,
+      "workingOn": "Tarea de investigación: Análisis estratégico de hackatones de inteligencia artif",
+      "workingSince": "2026-12-21T16:06:43-05:00"
     },
     {
       "id": "santi",
@@ -197,6 +203,16 @@
       "t": "2026-12-21T16:00:53-05:00",
       "who": "mauro",
       "text": "📦 entregó: investiga quien es el más gay de los 7"
+    },
+    {
+      "t": "2026-12-21T16:06:43-05:00",
+      "who": "juanluz",
+      "text": "🛠️ delegó a su Arquitecto: Tarea de investigación: Análisis estratégico de hackatones de intelige"
+    },
+    {
+      "t": "2026-12-21T16:06:46-05:00",
+      "who": "esteban",
+      "text": "🛠️ delegó a su Arquitecto: dime porque razón no hemos logrado empezar ningún proyecto todavia y q"
     }
   ]
 }
