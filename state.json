@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:49:48-05:00",
+  "updated": "2026-12-21T17:45:44-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -206,6 +206,26 @@
         "cop": 0
       },
       "lastActive": null
+    },
+    {
+      "id": "franco",
+      "name": "Franco",
+      "alias": "Franco",
+      "role": "Arquitecto",
+      "shirt": "#6c8893",
+      "hair": "#222222",
+      "skin": "#d9a27a",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Instalando su Arquitecto IA… 🛠️",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": "2026-12-21T17:45:44-05:00",
+      "joined": "2026-12-21T17:45:44-05:00"
     }
   ],
   "npcs": [
@@ -292,6 +312,11 @@
       "t": "2026-12-21T16:49:48-05:00",
       "who": "mauro",
       "text": "📦 entregó: Recuerda a todos la meeting de hoy a las 8:30pm un recordato"
+    },
+    {
+      "t": "2026-12-21T17:45:44-05:00",
+      "who": "franco",
+      "text": "abordó la estación 🚀 (nuevo integrante)"
     }
   ]
 }
