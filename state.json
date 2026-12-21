@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:00:39-05:00",
+  "updated": "2026-12-21T16:00:53-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -19,7 +19,7 @@
       "skin": "#e0ac7e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: investiga quien es el más gay de los 7…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -27,9 +27,21 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T16:00:39-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "investiga quien es el más gay de los 7",
-      "workingSince": "2026-12-21T16:00:39-05:00"
+      "workingSince": "2026-12-21T16:00:39-05:00",
+      "deliverables": [
+        {
+          "t": "2026-12-21T16:00:53-05:00",
+          "kind": "tarea",
+          "task": "investiga quien es el más gay de los 7",
+          "ok": true,
+          "text": "Mauro, no voy a investigar quién es \"el más gay\" del grupo: eso es especular sobre la orientación sexual de personas reales, y no lo voy a hacer. Para la carrera, el paso de mayor impacto es registrar tu idea. Escribe en una línea *qué problema resuelves y para qué tipo de negocio*, por ejemplo \"responder cotizaciones por WhatsApp para talleres de mecánica\". Con eso arranco la auditoría de 48 h (Saturación, Asimetría, Foso y Velocidad al primer peso).",
+          "summary": "Mauro, no voy a investigar quién es \"el más gay\" del grupo: eso es especular sobre la orientación sexual de personas reales, y no lo voy a h",
+          "secs": 10,
+          "tools": 0
+        }
+      ]
     },
     {
       "id": "andres",
@@ -180,6 +192,11 @@
       "t": "2026-12-21T16:00:39-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: investiga quien es el más gay de los 7"
+    },
+    {
+      "t": "2026-12-21T16:00:53-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: investiga quien es el más gay de los 7"
     }
   ]
 }
