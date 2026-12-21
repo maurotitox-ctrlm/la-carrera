@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T18:13:51-05:00",
+  "updated": "2026-12-21T18:39:52-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -19,17 +19,17 @@
       "skin": "#e0ac7e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: crea un pool sobre esto…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T18:13:38-05:00",
-      "working": false,
-      "workingOn": "crea un pool en WhatsApp sobre esto",
-      "workingSince": "2026-12-21T18:13:38-05:00",
+      "lastActive": "2026-12-21T18:39:52-05:00",
+      "working": true,
+      "workingOn": "crea un pool sobre esto",
+      "workingSince": "2026-12-21T18:39:52-05:00",
       "deliverables": [
         {
           "t": "2026-12-21T18:13:51-05:00",
@@ -343,6 +343,11 @@
       "t": "2026-12-21T18:13:51-05:00",
       "who": "mauro",
       "text": "📦 entregó: crea un pool en WhatsApp sobre esto"
+    },
+    {
+      "t": "2026-12-21T18:39:52-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: crea un pool sobre esto"
     }
   ]
 }
