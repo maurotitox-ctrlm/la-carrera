@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T14:14:35-05:00",
+  "updated": "2026-12-21T18:00:00-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -95,27 +95,14 @@
       "skin": "#b97c52",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "✅ Entrega lista",
+      "status": "Esperando su primera misión",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": null,
-      "deliverables": [
-        {
-          "t": "2026-12-21T14:14:35-05:00",
-          "kind": "tarea",
-          "task": "dame 3 ideas de mensaje de WhatsApp para ofrecer un chatbot de citas a barberías",
-          "ok": true,
-          "text": "Voy a buscar datos reales sobre barberías y reservas por WhatsApp antes de escribir los mensajes.\n\n*Ideas de mensaje para barberías*\n\n1. *Ángulo no-show:* \"Hola [Nombre], soy Jhon. ¿Cuántos clientes se le caen a su barbería sin avisar? Le armo un recordatorio automático por WhatsApp para sus citas. ¿Le muestro cómo funciona en 5 minutos?\"\n\n2. *Ángulo 24/7:* \"Hola [Nombre]. Mientras usted está con un cliente en la silla, ¿quién le contesta los mensajes para agendar? Tengo un asistente que agenda solo, a cualquier hora. ¿Le sirve verlo?\"\n\n3. *Ángulo prueba:* \"Hola [Nombre]. Le ofrezco una prueba de [oferta que definas] de un bot que agenda citas por WhatsApp, sin cambiar lo que ya usa. Si no le sirve, no pasa nada. ¿Le mando el enlace?\"\n\n*Lo que verifiqué:* encontré al menos 8 competidores colombianos que ya venden agenda por WhatsApp para barberías (Wapzen, Nubo, Chairfy, Agendi, Ascen, entre otros). Eso apunta a saturación alta. Lo vi solo en títulos y resúmenes de búsqueda; no abrí las páginas y no tengo cifras verificadas de no-show.\n\nMi sugerencia es que abras Chairfy y Agendi para ver qué cobran y qué no ofrecen, y que decidas tu diferencia antes de escribirle a nadie. ¿Con cuál de los tres ángulos quieres seguir?",
-          "summary": "Voy a buscar datos reales sobre barberías y reservas por WhatsApp antes de escribir los mensajes.",
-          "secs": 45,
-          "tools": 2
-        }
-      ],
-      "working": false
+      "lastActive": null
     },
     {
       "id": "juanluz",
@@ -175,11 +162,6 @@
       "t": "2026-12-21T18:00:00-05:00",
       "who": "mao",
       "text": "La estación Arquitectos · La Carrera está en línea. 🚀"
-    },
-    {
-      "t": "2026-12-21T14:14:35-05:00",
-      "who": "jhon",
-      "text": "📦 entregó: dame 3 ideas de mensaje de WhatsApp para ofrecer un chatbot "
     }
   ]
 }
