@@ -116,7 +116,10 @@ function wa(txt){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_bl
 const DESKS=[[74,58],[132,52],[188,52],[246,58],[74,150],[246,150]],CEO=[160,112],JUEZ=[40,104],MAO=[282,104];
 const actors={};
 function rnd(a,b){return a+Math.random()*(b-a)}
-function sync(){let i=0;for(const p of S.players){const d=p.ceo?CEO:DESKS[i%DESKS.length];if(!p.ceo)i++;
+// 7+ members: 5 desks on top and 5 below (none under the CEO), alternating heights so neighbours' names never touch
+const BIG=[[74,48],[117,64],[160,48],[203,64],[246,48],[74,150],[117,166],[203,166],[246,150],[160,170]];
+function deskPlan(k){return k<=DESKS.length?DESKS:BIG}
+function sync(){let i=0;const plan=deskPlan(S.players.filter(p=>!p.ceo).length);for(const p of S.players){const d=p.ceo?CEO:plan[i%plan.length];if(!p.ceo)i++;
   const a=actors[p.id]||(actors[p.id]={x:d[0],y:d[1]+14,tx:d[0],ty:d[1]+14,next:0});a.desk=d;a.p=p}}
 function tick(dt){const now=performance.now();for(const a of Object.values(actors)){const busy=working(a.p);
   if(busy){a.tx=a.desk[0];a.ty=a.desk[1]+12}else if(now>a.next){a.next=now+rnd(3e3,8e3);
