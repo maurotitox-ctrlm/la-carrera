@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T18:39:52-05:00",
+  "updated": "2026-12-21T18:40:01-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -19,18 +19,28 @@
       "skin": "#e0ac7e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: crea un pool sobre esto…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T18:39:52-05:00",
-      "working": true,
+      "lastActive": "2026-12-21T18:40:01-05:00",
+      "working": false,
       "workingOn": "crea un pool sobre esto",
       "workingSince": "2026-12-21T18:39:52-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-21T18:40:01-05:00",
+          "kind": "tarea",
+          "task": "crea un pool sobre esto",
+          "ok": true,
+          "text": "Voten para cuadrar la hora de la llamada.",
+          "summary": "",
+          "secs": 6,
+          "tools": 0
+        },
         {
           "t": "2026-12-21T18:13:51-05:00",
           "kind": "tarea",
@@ -348,6 +358,16 @@
       "t": "2026-12-21T18:39:52-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: crea un pool sobre esto"
+    },
+    {
+      "t": "2026-12-21T18:40:01-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: crea un pool sobre esto"
+    },
+    {
+      "t": "2026-12-21T18:40:01-05:00",
+      "who": "mauro",
+      "text": "📊 abrió una encuesta: ¿Podemos hacer la llamada mañana (martes)?"
     }
   ]
 }
