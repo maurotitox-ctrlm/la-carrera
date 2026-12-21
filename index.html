@@ -196,7 +196,7 @@ function vote(id){const p=S.players.find(x=>x.id===id),v=prompt(`Voto para ${p.a
 function open(id){sel=id;const p=S.players.find(x=>x.id===id);if(!p)return;const s=p.stats,P=pts(p),w=working(p);
   $('dos').innerHTML=`<button class="x" id="xx">×</button>
   <h2>${esc((p.alias||p.name).toUpperCase())}${p.ceo?' · CEO 👑':''}</h2><div class="muted">${esc(p.name)} · ${esc(p.role||'Arquitecto')} · NV ${lvl(P)} · ${P} PTS · activo ${ago(p.lastActive)}</div>
-  <div class="grid"><div class="st"><b>${s.llamadas}</b>LLAMADAS</div><div class="st"><b>${s.respuestas}</b>RESPUESTAS</div><div class="st"><b>${s.clientes}</b>CLIENTES</div><div class="st"><b>${(s.cop/1e6).toFixed(1)}M</b>COP</div></div>
+  <div class="grid"><div class="st"><b>${s.llamadas}</b>LLAMADAS</div><div class="st"><b>${s.respuestas}</b>RESPUESTAS</div><div class="st"><b>${s.clientes}</b>CLIENTES</div><div class="st"><b>${(s.cop/1e6).toFixed(1)}M</b>COP</div><div class="st"><b>${p.prospects||0}</b>PROSPECTOS</div></div>
   <div class="idea">💡 ${esc(p.idea||'Sin idea registrada')} ${p.idea?`<span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}${p.ideaScore?' · '+esc(p.ideaScore):''}</span>`:''}</div>
   <div class="idea">🛰️ ${w?'Trabajando: '+esc(p.workingOn):esc(p.status||'—')}</div>
   <div class="muted" style="letter-spacing:2px;margin-top:10px">CONTROLES DE TU PERSONAJE · ${GROUP_HINT}</div>
@@ -204,6 +204,9 @@ function open(id){sel=id;const p=S.players.find(x=>x.id===id);if(!p)return;const
   <div class="ctl"><button class="btn" data-c="!tarea ">▶ DELEGAR TAREA</button><button class="btn" data-c="!estado ">◉ ACTUALIZAR ESTADO</button>
   <button class="btn g" data-c="!progreso ">+ REGISTRAR PROGRESO</button><button class="btn g" data-c="!idea ">💡 NUEVA IDEA</button>
   <button class="btn g" data-w="!juez">⚖ PEDIR AL JUEZ</button><button class="btn g" data-w="!soy ${esc(p.alias)}">🚀 SOY ${esc((p.alias||'').toUpperCase())}</button></div>
+  <div class="ctl"><button class="btn" data-c="!programar ">⏰ PROGRAMAR (ej: diario 7:30 …)</button><button class="btn" data-c="!documento ">📄 CREAR PDF</button>
+  <button class="btn g" data-c="!prospecto ">📇 GUARDAR PROSPECTO</button><button class="btn g" data-c="!mensaje ">✉️ MENSAJE A CLIENTE</button>
+  <button class="btn g" data-w="!agenda">📅 MI AGENDA</button><button class="btn g" data-w="!acciones">⚙ AYUDA ACCIONES</button></div>
   <div class="muted" style="letter-spacing:2px">ENTREGAS DEL ARQUITECTO (StarNet)</div>
   ${(p.deliverables||[]).map(d=>`<details class="del"><summary>${d.ok?'✅':'⚠️'} ${ago(d.t)} · ${esc(d.task)}</summary>${esc(d.text||d.summary||'')}</details>`).join('')||'<p class="muted">Aún no hay entregas.</p>'}`;
   $('xx').onclick=closeD;
