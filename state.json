@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:22:01-05:00",
+  "updated": "2026-12-21T16:22:38-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -19,7 +19,7 @@
       "skin": "#e0ac7e",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: Que más puedes hacer?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -27,10 +27,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T16:22:01-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Que más puedes hacer?",
       "workingSince": "2026-12-21T16:22:01-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-21T16:22:38-05:00",
+          "kind": "tarea",
+          "task": "Que más puedes hacer?",
+          "ok": true,
+          "text": "*Mauro, esto es lo que puedo hacer:*\n- Buscar y leer páginas web para sacar datos reales.\n- Redactar, resumir y armar planes o guías.\n- Programar tareas recurrentes y enviar mensajes a chats conectados.\n- Delegar partes del trabajo a otros agentes del equipo.\n- Auditar ideas de negocio con los cuatro criterios de la carrera.\n\nMi búsqueda solo trajo títulos y enlaces de guías generales sobre IA en Colombia. No leí su contenido, así que no te doy cifras de ingresos.\n\n*Tu acción:* escribe tu idea en una frase, con quién te la pagaría, y la auditamos.",
+          "summary": "Mauro, esto es lo que puedo hacer:",
+          "secs": 32,
+          "tools": 1
+        },
         {
           "t": "2026-12-21T16:00:53-05:00",
           "kind": "tarea",
@@ -257,6 +267,11 @@
       "t": "2026-12-21T16:22:01-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: Que más puedes hacer?"
+    },
+    {
+      "t": "2026-12-21T16:22:38-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Que más puedes hacer?"
     }
   ]
 }
