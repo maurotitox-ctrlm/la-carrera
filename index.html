@@ -40,7 +40,7 @@ border-radius:4px;box-shadow:0 0 12px var(--glow)}
 .cs.w{color:var(--gold)}.cs.k{color:var(--ok)}
 .pts{margin-left:auto;text-align:right;font-size:15px;color:var(--ph)}
 .stage{padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
-canvas#st{image-rendering:pixelated;width:100%;height:100%;object-fit:contain;filter:saturate(1.06) contrast(1.1) brightness(.94)}
+canvas#st{display:block;width:100%;height:100%;filter:saturate(1.06) contrast(1.1) brightness(.94)}
 .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);border-radius:7px}
 .cine{position:absolute;right:10px;bottom:10px;border:2px solid var(--ph-d);background:#0c0704;border-radius:12px;padding:0 10px;letter-spacing:2px}
 .feed .it{border-left:2px solid var(--ph-d);padding:3px 8px;margin:0 0 6px;font-size:16px}
@@ -102,7 +102,8 @@ canvas#st{image-rendering:pixelated;width:100%;height:100%;object-fit:contain;fi
 <div class="ov" id="ov"><div class="frame dos" id="dos"></div></div>
 <script>
 const W=320,H=208,SC=4;let S=null,sel=null,cine=false;
-const cv=document.getElementById('st'),cx=cv.getContext('2d');cv.width=W*SC;cv.height=H*SC;cx.imageSmoothingEnabled=false;
+const cv=document.getElementById('st'),cx=cv.getContext('2d');let K=1,OX=0,OY=0,TX=[];
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 const off=document.createElement('canvas');off.width=W;off.height=H;const g=off.getContext('2d');
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pts=p=>{const r=S.rules,s=p.stats;return s.respuestas*r.respuesta+s.llamadas*r.llamada+s.clientes*r.cliente+Math.floor(s.cop/r.cop_por_punto)};
@@ -144,8 +145,8 @@ function body(x,y,p,t,moving,sit){const sh=p.shirt||'#888',sk=p.skin||'#d9a27a',
 function npc(x,y,kind,t){if(kind==='juez'){px(x-5,y-1,10,13,'#2b2f38');px(x-3,y-8,6,7,'#c9a27a');px(x-4,y-9,8,2,'#e8e8e8');px(x-7,y+2,14,7,'#4a3a26');px(x-7,y+2,14,1,'#7a5f48');
   px(x+3,y-3+Math.round(Math.sin(t/400)),5,2,'#b9791c')}else{const b=Math.round(Math.sin(t/300));px(x-5,y-6+b,10,9,'#ffd33d');px(x-4,y-4+b,8,4,'#14171b');px(x-3,y-3+b,2,2,'#7bc88a');px(x+1,y-3+b,2,2,'#7bc88a');
   px(x,y-9+b,1,3,'#b9791c');px(x-1,y-10+b,3,1,'#ff5c4d');px(x-4,y+3+b,8,4,'#b9791c');px(x-5,y+8,10,2,'rgba(0,0,0,.4)')}}
-function label(x,y,txt,col){g.font='8px VT323';const w=Math.ceil(g.measureText(txt).width)+4;px(x-w/2,y-7,w,8,'rgba(5,3,1,.82)');g.fillStyle=col;g.textAlign='center';g.fillText(txt,x,y-1)}
-function bubble(x,y,txt){g.font='8px VT323';txt=String(txt).slice(0,26);const w=Math.ceil(g.measureText(txt).width)+6;px(x-w/2,y-10,w,10,'#ffd9a3');px(x-1,y,2,2,'#ffd9a3');g.fillStyle='#190f02';g.textAlign='center';g.fillText(txt,x,y-2)}
+function label(x,y,txt,col){TX.push({k:'l',x,y,txt,col})}
+function bubble(x,y,txt){TX.push({k:'b',x,y,txt:String(txt).slice(0,26)})}
 let last=performance.now();
 function draw(){const t=performance.now(),dt=Math.min(60,t-last);last=t;if(!S){requestAnimationFrame(draw);return}tick(dt);floor();
   for(const a of Object.values(actors))desk(a.desk[0],a.desk[1],working(a.p),a.p.ceo);
@@ -158,7 +159,17 @@ function draw(){const t=performance.now(),dt=Math.min(60,t-last);last=t;if(!S){r
     r.addColorStop(0,'rgba(255,170,51,.22)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(a.desk[0]-34,a.desk[1]-34,68,68)}
   g.globalCompositeOperation='source-over';
   const v=g.createRadialGradient(W/2,H/2,60,W/2,H/2,200);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=v;g.fillRect(0,0,W,H);
-  cx.drawImage(off,0,0,W*SC,H*SC);requestAnimationFrame(draw)}
+  fit();K=Math.min(cv.width/W,cv.height/H);OX=Math.round((cv.width-W*K)/2);OY=Math.round((cv.height-H*K)/2);
+  cx.imageSmoothingEnabled=false;cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(off,OX,OY,W*K,H*K);
+  // names and bubbles drawn at screen resolution so the text stays sharp
+  const fs=Math.max(11,Math.round(8.5*K));cx.font=fs+'px VT323';cx.textAlign='center';cx.textBaseline='middle';
+  for(const t of TX){const x=OX+t.x*K;
+    if(t.k==='l'){const y=OY+(t.y-3)*K,w=cx.measureText(t.txt).width+fs*.6,h=fs*1.05;
+      cx.fillStyle='rgba(5,3,1,.85)';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));cx.fillStyle=t.col;cx.fillText(t.txt,Math.round(x),Math.round(y+1))}
+    else{const y=OY+(t.y-5)*K,w=cx.measureText(t.txt).width+fs*.8,h=fs*1.15;
+      cx.fillStyle='#ffd9a3';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));cx.fillRect(Math.round(x-K),Math.round(y+h/2),Math.round(2*K),Math.round(2*K));
+      cx.fillStyle='#190f02';cx.fillText(t.txt,Math.round(x),Math.round(y+1))}}
+  TX=[];requestAnimationFrame(draw)}
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),ox=(r.width-W*k)/2,oy=(r.height-H*k)/2;
   const x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;let best=null,bd=18;for(const a of Object.values(actors)){const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;best=a}}if(best)open(best.p.id)});
 // ---------- panels
