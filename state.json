@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T13:12:12-05:00",
+  "updated": "2026-12-22T13:12:29-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: dame un ejemplo de propuesta comercial p…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T13:12:12-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "dame un ejemplo de propuesta comercial para enviarles",
       "workingSince": "2026-12-22T13:12:12-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T13:12:29-05:00",
+          "kind": "tarea",
+          "task": "dame un ejemplo de propuesta comercial para enviarles",
+          "ok": true,
+          "text": "Sobre lo de Nruto: modelo de propuesta comercial para las empresas importadoras (cambien lo que va entre corchetes).\n\n*Asunto:* Proveedores verificados en China para [componente], sin que usted ponga la logística\n\nHola [Nombre], buenas.\n\nSomos [nombre del grupo], un equipo que conecta empresas colombianas con fábricas y proveedores en China. Vimos que ustedes ya importan [componentes: motores, sensores, tarjetas, etc.] y creemos que podemos ayudarles a comprar mejor.\n\n*Qué hacemos:*\n- Buscamos y verificamos 2 o 3 proveedores para lo que usted necesita\n- Pedimos cotización y muestras a su nombre\n- Los acompañamos en la negociación y el seguimiento hasta el despacho\n\n*Cómo cobramos:* una comisión de [X]% sobre cada compra cerrada. Si usted no compra, no paga nada. La compra la hace usted directo con su propio capital.\n\n*Para empezar:* nos dice un producto que hoy le cueste caro o le cueste conseguir, y en [5] días hábiles le enviamos comparativo de precios y proveedores.\n\n¿Le sirve una llamada de 15 minutos esta semana?\n\nQuedamos atentos,\n[Nombre] · [WhatsApp] · [correo]\n\n*Ojo antes de enviar:* pongan un porcentaje real y tengan ya al menos un contacto en China comprobado, para no prometer algo que no pueden cumplir.",
+          "summary": "Sobre lo de Nruto: modelo de propuesta comercial para las empresas importadoras (cambien lo que va entre corchetes).",
+          "secs": 13,
+          "tools": 0
+        },
         {
           "t": "2026-12-22T13:06:36-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre tu tarea: *materias primas y ETFs para robots",
           "secs": 50,
           "tools": 4
-        },
-        {
-          "t": "2026-12-22T12:28:01-05:00",
-          "kind": "tarea",
-          "task": "si, esvalúa esto como idea y explica",
-          "ok": true,
-          "text": "Sobre la idea que salió del resumen de tecnología: *vender revisión y control de agentes de IA a empresas*, a raíz de las caídas de Amazon por automatizaciones.\n\n*Veredicto: no pasa así como está, pero se arregla.*\n\nCon la auditoría de la carrera (1 a 5, pasa con 3,5):\n- *Saturación: 3.* Hay mucho ruido sobre agentes de IA, pero poca gente vende \"auditoría\" a pymes colombianas.\n- *Asimetría: 3.* Nosotros usamos IA a diario y la mayoría de dueños de pymes no, pero eso solo no es una ventaja grande.\n- *Foso: 2.* Cualquiera puede copiar un servicio de consultoría. No hay nada que nos proteja.\n- *Velocidad al primer peso: 3.* Se vende rápido, pero a empresas grandes el ciclo de venta es largo.\n\n*Promedio: 2,75.* No llega a 3,5.\n\n*Por qué falla:* es demasiado abstracto. \"Auditar agentes de IA\" suena a consultoría cara y lenta, y las empresas grandes tardan meses en decidir.\n\n*Cómo subirlo:*\n- Venderlo a pymes pequeñas (tiendas, clínicas, barberías) que ya usan WhatsApp con bots o automatizaciones.\n- Precio fijo y paquete cerrado: revisar sus automatizaciones y entregar un informe de riesgos en 48 horas.\n- Con eso la velocidad sube a 4 y la saturación a 4. El foso sigue flojo, así que habría que convertirlo en suscripción mensual.\n\n*Siguiente paso barato:* ofrecérselo gratis a 3 negocios conocidos esta semana y ver si alguien paga el segundo mes.\n\nSi la idea que tenían en mente era otra, díganme cuál y la reevalúo.",
-          "summary": "Sobre la idea que salió del resumen de tecnología: *vender revisión y control de agentes de IA a empresas*, a raíz de las caídas de Amazon p",
-          "secs": 16,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -646,6 +646,11 @@
       "t": "2026-12-22T13:12:12-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: dame un ejemplo de propuesta comercial para enviarles"
+    },
+    {
+      "t": "2026-12-22T13:12:29-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: dame un ejemplo de propuesta comercial para enviarles"
     }
   ]
 }
