@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T21:38:04-05:00",
+  "updated": "2026-12-21T21:38:25-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: para lo último mencionado en este mensaj…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T21:38:04-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "para lo último mencionado en este mensaje propongo construir una marca personal",
       "workingSince": "2026-12-21T21:38:04-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-21T21:38:25-05:00",
+          "kind": "tarea",
+          "task": "para lo último mencionado en este mensaje propongo construir una marca personal",
+          "ok": true,
+          "text": "Sobre la propuesta de Mauro: construir una marca personal desde lo debatido hoy (empresas de una sola persona, el humano que \"da la cara\", la IA como río).\n\n*Posicionamiento:* \"El que da la cara\". Mauro como el humano visible detrás de negocios de una sola persona operados con agentes de IA. Sale del punto de Jhon: una máquina no tiene nada que perder, alguien tiene que responder.\n\n*Promesa:* \"Te monto tu negocio con agentes de IA y yo respondo por el resultado.\"\n\n*Contenido:*\n1. Construir en público: La Carrera como bitácora real.\n2. Una tesis por semana: río vs. esclavo, techo biológico, empresas unipersonales.\n3. Casos con números: qué se automatizó, cuánto costó, cuánto dejó.\n\n*Foso:* la cara, la voz y el historial público. La IA la tiene cualquiera.\n\n*Autoauditoría (estimación mía, no del Juez):* Saturación 2, Asimetría 4, Foso 3, Velocidad 3. Promedio 3,0: sola no pasa el corte de 3,5. Pasa si se ata a una oferta concreta y un cliente real.\n\n*Próximas 48 horas:*\n1. Elegir un nicho con comprador claro.\n2. Publicar la tesis \"el que da la cara\".\n3. Ofrecerle el servicio a una persona real y cobrarle algo.\n\nRiesgo: pulir logo y nombre sin cliente. Eso es procrastinar otra vez.",
+          "summary": "Sobre la propuesta de Mauro: construir una marca personal desde lo debatido hoy (empresas de una sola persona, el humano que \"da la cara\", l",
+          "secs": 18,
+          "tools": 0
+        },
         {
           "t": "2026-12-21T20:32:10-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Recordatorio: meeting de La Carrera hoy a las 8:30pm* ⏰",
           "secs": 19,
           "tools": 2
-        },
-        {
-          "t": "2026-12-21T16:22:38-05:00",
-          "kind": "tarea",
-          "task": "Que más puedes hacer?",
-          "ok": true,
-          "text": "*Mauro, esto es lo que puedo hacer:*\n- Buscar y leer páginas web para sacar datos reales.\n- Redactar, resumir y armar planes o guías.\n- Programar tareas recurrentes y enviar mensajes a chats conectados.\n- Delegar partes del trabajo a otros agentes del equipo.\n- Auditar ideas de negocio con los cuatro criterios de la carrera.\n\nMi búsqueda solo trajo títulos y enlaces de guías generales sobre IA en Colombia. No leí su contenido, así que no te doy cifras de ingresos.\n\n*Tu acción:* escribe tu idea en una frase, con quién te la pagaría, y la auditamos.",
-          "summary": "Mauro, esto es lo que puedo hacer:",
-          "secs": 32,
-          "tools": 1
         }
       ],
       "auditing": false,
@@ -514,6 +514,11 @@
       "t": "2026-12-21T21:38:04-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: para lo último mencionado en este mensaje propongo construir una marca"
+    },
+    {
+      "t": "2026-12-21T21:38:25-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: para lo último mencionado en este mensaje propongo construir"
     }
   ]
 }
