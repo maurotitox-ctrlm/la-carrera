@@ -1,11 +1,44 @@
 {
-  "updated": "2026-12-21T20:59:25-05:00",
-  "season": "Temporada 1 · Diciembre 2026",
+  "updated": "2026-12-21T21:37:45-05:00",
+  "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
     "llamada": 3,
     "cliente": 10,
-    "cop_por_punto": 100000
+    "cop_por_punto": 100000,
+    "tsunami": {
+      "inicio": "2026-12-21",
+      "impacto": "2027-06-21",
+      "escudo_por_integrante": 150,
+      "arca_pts": 50,
+      "fases": [
+        [
+          180,
+          "Oleaje",
+          "Una ola de IA se forma en el horizonte. Todavía hay tiempo de construir."
+        ],
+        [
+          120,
+          "Mar de fondo",
+          "Las IA empiezan a mejorarse solas (RSI). La ola gana altura cada semana."
+        ],
+        [
+          60,
+          "Muro de agua",
+          "La ola tapa el cielo. Cada punto del equipo refuerza el escudo de la estación."
+        ],
+        [
+          20,
+          "Horizonte de eventos",
+          "Ya no hay vuelta atrás. Lo que no esté construido no alcanza a llegar."
+        ],
+        [
+          0,
+          "Singularidad",
+          "La ola llegó."
+        ]
+      ]
+    }
   },
   "players": [
     {

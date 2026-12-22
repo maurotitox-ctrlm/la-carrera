@@ -122,8 +122,18 @@ const BIG=[[74,48],[117,64],[160,48],[203,64],[246,48],[74,150],[117,166],[203,1
 function deskPlan(k){return k<=DESKS.length?DESKS:BIG}
 function sync(){let i=0;const plan=deskPlan(S.players.filter(p=>!p.ceo).length);for(const p of S.players){const d=p.ceo?CEO:plan[i%plan.length];if(!p.ceo)i++;
   const a=actors[p.id]||(actors[p.id]={x:d[0],y:d[1]+14,tx:d[0],ty:d[1]+14,next:0});a.desk=d;a.p=p}}
+const IDLE_MS=3*864e5,shown=new Set(),FX=[];
+const asleep=p=>!p.ceo&&!working(p)&&(!p.lastActive||Date.now()-new Date(p.lastActive)>IDLE_MS);
+const auditingNow=p=>!!(p.auditing&&p.auditingSince&&(Date.now()-new Date(p.auditingSince))<12e5);
+// a fresh !progreso: the character walks to the centre ring and "+N PTS" rises (once per page visit)
+function gains(){for(const a of Object.values(actors)){const gn=a.p.lastGain;if(!gn||!gn.pts)continue;const k=a.p.id+gn.t;
+  if(shown.has(k))continue;shown.add(k);if(Date.now()-new Date(gn.t)>9e5)continue;
+  a.celebrate=performance.now()+9e3;a.tx=CEO[0]+(a.desk[0]<CEO[0]?-1:1)*rnd(36,50);a.ty=CEO[1]+rnd(6,16);FX.push({x:a.x,y:a.y-14,txt:'+'+gn.pts+' PTS',t0:performance.now(),a})}}
 function tick(dt){const now=performance.now();for(const a of Object.values(actors)){const busy=working(a.p);
-  if(busy){a.tx=a.desk[0];a.ty=a.desk[1]+12}else if(now>a.next){a.next=now+rnd(3e3,8e3);
+  if(asleep(a.p)){a.tx=a.desk[0];a.ty=a.desk[1]+12}
+  else if(a.celebrate&&now<a.celebrate){}
+  else if(auditingNow(a.p)){a.tx=JUEZ[0]+16;a.ty=JUEZ[1]+8+(a.desk[1]>120?8:0)}
+  else if(busy){a.tx=a.desk[0];a.ty=a.desk[1]+12}else if(now>a.next){a.next=now+rnd(3e3,8e3);
     if(Math.random()<.55){a.tx=a.desk[0];a.ty=a.desk[1]+12}else{a.tx=Math.max(36,Math.min(284,a.desk[0]+rnd(-34,34)));a.ty=Math.max(70,Math.min(176,a.desk[1]+rnd(14,40)*(a.desk[1]>120?-1:1)))}}
   const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=.018*dt;a.moving=d>1;if(a.moving){a.x+=dx/d*Math.min(sp,d);a.y+=dy/d*Math.min(sp,d)}}}
 function px(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -152,9 +162,11 @@ function npc(x,y,kind,t){if(kind==='juez'){px(x-5,y-1,10,13,'#2b2f38');px(x-3,y-
 function label(x,y,txt,col){TX.push({k:'l',x,y,txt,col})}
 function bubble(x,y,txt){TX.push({k:'b',x,y,txt:String(txt).slice(0,26)})}
 // ---------- tsunami view: the camera pulls out of the room to the station at sea and the digital wave on its way.
-// The wave's distance follows the season (end of month = impact); the station's shield follows the team's points.
+// A 6-month countdown (rules.tsunami from the engine): the wave grows and closes in as the date nears, in phases
+// (RSI, singularity); the station's shield follows the team's points. On impact day the wave arrives.
 const WW=480,WH=270,HZ=176,SR={x:350,y:112,w:64,h:41.6},STX=382;
-const wo=document.createElement('canvas');wo.width=WW;wo.height=WH;const q=wo.getContext('2d');
+const wo=document.createElement('canvas');wo.width=WW;wo.height=WH;const qo=wo.getContext('2d');let q=qo;
+const wv=document.createElement('canvas');wv.width=WW*2;wv.height=WH;const qw=wv.getContext('2d');
 let Z=1,ZT=1;
 function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 const STARS=Array.from({length:110},(_,i)=>({x:hash(i)*WW,y:hash(i+500)*(HZ-24),p:hash(i+900)*7}));
@@ -162,12 +174,19 @@ const SPRAY=Array.from({length:180},()=>({l:0}));
 const GLY=(()=>{const B={0:[7,5,5,5,7],1:[2,6,2,2,7]},o={};for(const ch of '01')for(const [k,col] of [['a','#1b8fa8'],['b','#39e6ff'],['c','#e0fdff'],['d','#0c4e60']]){
   const c=document.createElement('canvas');c.width=3;c.height=5;const z=c.getContext('2d');z.fillStyle=col;B[ch].forEach((r,y)=>{for(let x=0;x<3;x++)if(r&(4>>x))z.fillRect(x,y,1,1)});o[ch+k]=c}return o})();
 function qp(x,y,w,h,c){q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y),w,h)}
-function seasonInfo(){const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),f=Math.min(1,(d.getDate()-1+d.getHours()/24)/n);
-  const team=S?S.players.reduce((a,p)=>a+pts(p),0):0,goal=(S&&S.rules&&S.rules.escudo_meta)||40*Math.max(1,S?S.players.length:7);
-  return {f,left:n-d.getDate(),team,goal,shield:Math.min(1,team/goal)}}
+const TS0={inicio:'2026-12-21',impacto:'2027-06-21',escudo_por_integrante:150,arca_pts:50,fases:[[180,'Oleaje'],[120,'Mar de fondo'],[60,'Muro de agua'],[20,'Horizonte de eventos'],[0,'Singularidad']]};
+const MESES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+function seasonInfo(){const T=Object.assign({},TS0,(S&&S.rules&&S.rules.tsunami)||{}),day=s=>new Date(s+'T00:00:00-05:00');
+  const a=day(T.inicio),b=day(T.impacto),now=Date.now(),f=Math.max(0,Math.min(1,(now-a)/(b-a))),left=Math.ceil((b-now)/864e5);
+  const fases=T.fases||TS0.fases;let ph=0;fases.forEach((x,i)=>{if(left<=x[0])ph=i});
+  const team=S?S.players.reduce((a,p)=>a+pts(p),0):0,goal=T.escudo_por_integrante*Math.max(1,S?S.players.length:7);
+  const ark=S?S.players.filter(p=>pts(p)>=T.arca_pts).length:0;
+  return {f,left,team,goal,shield:Math.min(1,team/goal),phase:ph,name:fases[ph][1],nph:fases.length,arrived:left<=0,
+    date:`${b.getDate()} ${MESES[b.getMonth()]} ${b.getFullYear()}`,ark,arca:T.arca_pts}}
 function waveTop(x,XC,XF,t){if(x<=XC)return 6+(XC-x)*.12+3*Math.sin(x*.09+t*.0021)+2*Math.sin(x*.23-t*.0033);
   return 6+(HZ-6)*Math.pow((x-XC)/(XF-XC),1.7)+1.5*Math.sin(x*.3+t*.004)}
-function drawWorld(t,dt){const I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(t/900)*2,XF=170+130*I.f+surge,XC=XF-70;
+function drawWorld(t,dt){const I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(t/900)*2,XF=(I.arrived?STX+44:170+130*I.f)+surge,XC=XF-70;
+  const SCL=I.arrived?1:.72+.28*I.f;
   // sky, stars, amber moon
   const sk=q.createLinearGradient(0,0,0,HZ);sk.addColorStop(0,'#010207');sk.addColorStop(.7,'#05101a');sk.addColorStop(1,'#0b1e2a');q.fillStyle=sk;q.fillRect(0,0,WW,HZ);
   for(const s of STARS)qp(s.x,s.y,1,1,`rgba(255,217,163,${(.25+.6*Math.abs(Math.sin(t/800+s.p))).toFixed(2)})`);
@@ -179,11 +198,12 @@ function drawWorld(t,dt){const I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(
   const sea=q.createLinearGradient(0,HZ,0,WH);sea.addColorStop(0,'#06222c');sea.addColorStop(1,'#01080c');q.fillStyle=sea;q.fillRect(0,HZ,WW,WH-HZ);
   for(let y=HZ+2,i=0;y<WH;y+=3+((y-HZ)/16|0),i++){const sp=.004+(y-HZ)*.0004;for(let x=0;x<WW+40;x+=22+(i%5)*3){const xx=((x+t*sp*20+i*37)%(WW+40))-20;qp(xx,y,5+((y-HZ)/9|0),1,(i%3)?'#0d3946':'#12505f')}}
   for(let i=0;i<12;i++)qp(STX-7+Math.sin(t/260+i)*3,HZ+8+i*7,14-i,1,`rgba(255,170,51,${(.4-i*.03).toFixed(2)})`);
-  // the wave body, clipped: rising glyph streams, current lines, lightning
-  q.save();q.beginPath();q.moveTo(-2,HZ+4);for(let x=-2;x<=XF;x+=2)q.lineTo(x,waveTop(x,XC,XF,t));q.lineTo(XF,HZ+4);q.closePath();
+  // the wave body, clipped: rising glyph streams, current lines, lightning (on the wave layer)
+  q=qw;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,WW*2,WH);q.setTransform(1,0,0,1,WW,0);const X0=Math.max(-WW,Math.floor(XF-(XF+8)/SCL));
+  q.save();q.beginPath();q.moveTo(X0,HZ+4);for(let x=X0;x<=XF;x+=2)q.lineTo(x,waveTop(x,XC,XF,t));q.lineTo(XF,HZ+4);q.closePath();
   const wg=q.createLinearGradient(0,0,0,HZ);wg.addColorStop(0,'#118099');wg.addColorStop(.3,'#08485c');wg.addColorStop(1,'#03161e');q.fillStyle=wg;q.fill();q.clip();
-  for(let y=8;y<HZ;y+=7){const o=(t*.02+y*3)%40;for(let x=-40+o;x<XF;x+=40)qp(x,y,22,1,'rgba(57,230,255,.09)')}
-  for(let c=0;c*5<XF;c++){const x=c*5,sp=.012+hash(c)*.022,ph=hash(c+9)*400;
+  for(let y=8;y<HZ;y+=7){const o=(t*.02+y*3)%40;for(let x=X0-40+o;x<XF;x+=40)qp(x,y,22,1,'rgba(57,230,255,.09)')}
+  for(let c=Math.floor(X0/5);c*5<XF;c++){const x=c*5,sp=.012+hash(Math.abs(c))*.022,ph=hash(Math.abs(c)+9)*400;
     for(let r=0;r<24;r++){const y=Math.round(HZ-((r*8+t*sp+ph)%(HZ+8))),h=hash(c*41+r);if(h<.4)continue;
       const k=h>.94?'c':h>.76?'b':y/HZ>.62?'d':'a';q.drawImage(GLY[(h*97|0)%2?'1'+k:'0'+k],x,y)}}
   const L=Math.floor(t/3900),lt=t%3900;if(lt<200&&hash(L)>.3){q.fillStyle='rgba(255,224,138,.10)';q.fillRect(0,0,XF,HZ);
@@ -195,10 +215,12 @@ function drawWorld(t,dt){const I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(
   q.fillStyle='rgba(0,6,10,.55)';q.beginPath();q.moveTo(XC,14);for(const [x,y] of lip)q.lineTo(x,y+3);for(let x=XC+66;x>=XC;x-=2)q.lineTo(x,waveTop(x,XC,XF,t));q.closePath();q.fill();
   for(const [x,y] of lip){qp(x-3,y-2,7,6,'#0f6f86');qp(x-3,y-3,7,2,hash(x+(t/110|0))>.5?'#e8ffff':'#8ff0ff')}
   const tip=lip[lip.length-1];for(let i=0;i<7;i++){const y=tip[1]+((t*.09+i*29)%(HZ-tip[1]));qp(tip[0]-3+hash(i)*6,y,1,3,'#9ff3ff')}
-  for(let x=0;x<XC;x+=2){const y=waveTop(x,XC,XF,t);qp(x,y-1,2,2,hash(x+(t/120|0))>.5?'#e8ffff':'#6fdfff');if(hash(x*7+(t/90|0))>.86)qp(x,y-3,1,1,'#c8fbff')}
+  for(let x=X0;x<XC;x+=2){const y=waveTop(x,XC,XF,t);qp(x,y-1,2,2,hash(x+(t/120|0))>.5?'#e8ffff':'#6fdfff');if(hash(x*7+(t/90|0))>.86)qp(x,y-3,1,1,'#c8fbff')}
   for(let i=0;i<26;i++)qp(XF-34+hash(i+(t/140|0))*44,HZ-3+hash(i*3)*6,2,1,'#cffaff');
-  for(const s2 of SPRAY){if(s2.l<=0){const x=Math.random()*XC;s2.x=x;s2.y=waveTop(x,XC,XF,t);s2.vx=.02+Math.random()*.05;s2.vy=-.01-Math.random()*.03;s2.l=900+Math.random()*1800}
+  for(const s2 of SPRAY){if(s2.l<=0){const x=X0+Math.random()*(XC-X0);s2.x=x;s2.y=waveTop(x,XC,XF,t);s2.vx=.02+Math.random()*.05;s2.vy=-.01-Math.random()*.03;s2.l=900+Math.random()*1800}
     s2.l-=dt;s2.x+=s2.vx*dt;s2.y+=s2.vy*dt;s2.vy+=.00002*dt;qp(s2.x,s2.y,1,1,`rgba(200,251,255,${Math.min(1,s2.l/700).toFixed(2)})`)}
+  q.setTransform(1,0,0,1,0,0);q=qo;q.save();q.imageSmoothingEnabled=false;
+  q.drawImage(wv,Math.round(XF-(XF+WW)*SCL),Math.round(HZ+4-(HZ+4)*SCL),Math.round(WW*2*SCL),Math.round(WH*SCL));q.restore();
   // the station: hull around the room window, side modules, solar wings, antenna, hover thrusters
   for(const tx of [STX-24,STX+20]){const fl=3+((t/70|0)%3);qp(tx-1,HZ-14,6,4,'#3a2d1d');qp(tx,HZ-10,4,fl,'#ffaa33');qp(tx+1,HZ-10+fl,2,2,'#ffe08a');
     q.fillStyle='rgba(255,170,51,.10)';q.fillRect(tx-6,HZ-12,16,12)}
@@ -213,26 +235,38 @@ function drawWorld(t,dt){const I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(
   q.fillStyle=`rgba(255,170,51,${(.03+.07*I.shield).toFixed(3)})`;q.fill();
   for(let a=Math.PI;a<2*Math.PI;a+=.09){const x=STX+76*Math.cos(a),y=SR.y+22+62*Math.sin(a);if(hash(a*50+(t/300|0))>.55)qp(x,y,1,1,'#ffd9a3')}
   const fl=.25+.25*Math.sin(t/220);q.strokeStyle=`rgba(255,217,163,${(fl*(.4+I.shield)).toFixed(2)})`;q.lineWidth=2;q.beginPath();q.ellipse(STX,SR.y+22,76,62,0,Math.PI*1.05,Math.PI*1.35);q.stroke();q.restore();
+  if(I.arrived&&I.shield<1){const lv=SR.y+SR.h+8-Math.min(SR.h+20,(t/40)%(SR.h+40));q.fillStyle='rgba(17,128,153,.55)';q.fillRect(SR.x-40,lv,SR.w+80,HZ-lv+4);
+    for(let x=SR.x-40;x<SR.x+SR.w+40;x+=3)qp(x,lv+Math.sin(x*.3+t/200)*1.5,2,1,'#c8fbff')}
   const v=q.createRadialGradient(WW/2,WH/2,100,WW/2,WH/2,300);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');q.fillStyle=v;q.fillRect(0,0,WW,WH);
   for(let y=0;y<WH;y+=2)qp(0,y,WW,1,'rgba(0,0,0,.12)')}
-function hud(a){const I=seasonInfo(),s=Math.max(12,Math.round(Math.min(cv.width,cv.height)/26)),x=Math.round(s*.9),y=Math.round(cv.height-s*6.4);
+function hud(a){const I=seasonInfo(),s=Math.max(12,Math.round(Math.min(cv.width,cv.height)/26)),x=Math.round(s*.9),y=Math.round(cv.height-s*(cv.width<900?8.4:6.4));
+  const L1=I.arrived?'⚠ LLEGÓ LA SINGULARIDAD':`⚠ TSUNAMI DIGITAL · FASE ${I.phase+1}/${I.nph}`;
+  const L2=I.arrived?(I.shield>=1?'EL ESCUDO RESISTIÓ · LA ESTACIÓN CRUZÓ':'LA OLA PASÓ · EL MUNDO CAMBIÓ'):`${I.name.toUpperCase()} · IMPACTO EN ${I.left} DÍA${I.left===1?'':'S'} (${I.date})`;
+  const L3=`ESCUDO ${Math.round(I.shield*100)}% · ${I.team}/${I.goal} PTS · ARCA ${I.ark} (${I.arca}+ PTS)`;
   cx.save();cx.globalAlpha=a;cx.textAlign='left';cx.textBaseline='top';
-  cx.fillStyle='rgba(2,10,14,.8)';cx.fillRect(x-s*.5,y-s*.4,s*15.5,s*5);cx.strokeStyle='#1b8fa8';cx.lineWidth=Math.max(1,Math.round(s/10));cx.strokeRect(x-s*.5,y-s*.4,s*15.5,s*5);
-  cx.font=Math.round(s*1.3)+'px VT323';cx.fillStyle='#7fe9ff';cx.fillText('⚠ TSUNAMI DIGITAL',x,y);
-  cx.font=s+'px VT323';cx.fillStyle='#c8fbff';cx.fillText(I.left>0?`IMPACTO EN ${I.left} DÍA${I.left===1?'':'S'} · FIN DE TEMPORADA`:'¡IMPACTO HOY! · FIN DE TEMPORADA',x,y+s*1.55);
-  cx.fillStyle='#ffd9a3';cx.fillText(`ESCUDO DEL EQUIPO ${Math.round(I.shield*100)}%  ·  ${I.team}/${I.goal} PTS`,x,y+s*2.7);
+  cx.font=Math.round(s*1.3)+'px VT323';let bw=cx.measureText(L1).width;cx.font=s+'px VT323';bw=Math.max(bw,cx.measureText(L2).width,cx.measureText(L3).width,s*14)+s;
+  cx.fillStyle='rgba(2,10,14,.8)';cx.fillRect(x-s*.5,y-s*.4,bw,s*5);cx.strokeStyle='#1b8fa8';cx.lineWidth=Math.max(1,Math.round(s/10));cx.strokeRect(x-s*.5,y-s*.4,bw,s*5);
+  cx.font=Math.round(s*1.3)+'px VT323';cx.fillStyle='#7fe9ff';cx.fillText(L1,x,y);
+  cx.font=s+'px VT323';cx.fillStyle='#c8fbff';cx.fillText(L2,x,y+s*1.55);
+  cx.fillStyle='#ffd9a3';cx.fillText(L3,x,y+s*2.7);
   cx.fillStyle='#3a2708';cx.fillRect(x,y+s*3.85,s*14,Math.round(s*.45));cx.fillStyle='#ffaa33';cx.fillRect(x,y+s*3.85,Math.round(s*14*I.shield),Math.round(s*.45));
-  cx.textAlign='center';cx.fillStyle='rgba(2,10,14,.75)';const m='CADA PUNTO REFUERZA EL ESCUDO · CLIC EN LA ESTACIÓN PARA VOLVER',w=cx.measureText(m).width+s;
+  cx.textAlign='center';cx.fillStyle='rgba(2,10,14,.75)';const m=['LAS IA SE MEJORAN SOLAS · CADA PUNTO REFUERZA EL ESCUDO · CLIC EN LA ESTACIÓN PARA VOLVER','CADA PUNTO REFUERZA EL ESCUDO · TOCA LA ESTACIÓN PARA VOLVER','TOCA LA ESTACIÓN PARA VOLVER'].find(x=>cx.measureText(x).width+s*2<cv.width)||'VOLVER: TOCA LA ESTACIÓN',w=cx.measureText(m).width+s;
   cx.fillRect(cv.width/2-w/2,s*.5,w,s*1.3);cx.fillStyle='#ffaa33';cx.fillText(m,cv.width/2,s*.65);cx.restore()}
 function setZoom(v){ZT=v;$('tsu').textContent=v?'🌊 TSUNAMI':'⟲ ESTACIÓN';$('tsu').classList.toggle('on',!v)}
 let last=performance.now();
 function draw(){const t=performance.now(),dt=Math.min(60,t-last);last=t;if(!S){requestAnimationFrame(draw);return}tick(dt);floor();
   for(const a of Object.values(actors))desk(a.desk[0],a.desk[1],working(a.p),a.p.ceo);
   npc(JUEZ[0],JUEZ[1],'juez',t);label(JUEZ[0],JUEZ[1]-12,'EL JUEZ','#b9791c');npc(MAO[0],MAO[1],'mao',t);label(MAO[0],MAO[1]-13,'MAO MERIN','#ffd34a');
-  for(const a of Object.values(actors).sort((a,b)=>a.y-b.y)){const sit=working(a.p)&&!a.moving;body(a.x,a.y,a.p,t,a.moving,sit);
-    label(a.x,a.y+22,(a.p.alias||a.p.name).toUpperCase()+(a.p.ceo?' · CEO':''),a.p.ceo?'#ffd34a':(sel===a.p.id?'#ffffff':'#ffd9a3'));
+  gains();
+  for(const a of Object.values(actors).sort((a,b)=>a.y-b.y)){const zz=asleep(a.p)&&!a.moving,sit=(working(a.p)||zz)&&!a.moving;
+    if(zz)g.globalAlpha=.6;body(a.x,a.y,a.p,t,a.moving,sit);g.globalAlpha=1;
+    label(a.x,a.y+22,(a.p.alias||a.p.name).toUpperCase()+(a.p.ceo?' · CEO':''),a.p.ceo?'#ffd34a':(sel===a.p.id?'#ffffff':zz?'#9a7a52':'#ffd9a3'));
     const fresh=a.p.lastActive&&(Date.now()-new Date(a.p.lastActive))<216e5;
-    if(working(a.p))bubble(a.x,a.y-12,'⋯ '+(a.p.workingOn||'trabajando'));else if(fresh&&a.p.status)bubble(a.x,a.y-12,a.p.status)}
+    if(zz){const k=Math.floor(t/700)%3;label(a.x+7+k,a.y-12-k*3,'z'.repeat(k+1),'#9a7a52')}
+    else if(working(a.p))bubble(a.x,a.y-12,'⋯ '+(a.p.workingOn||'trabajando'));
+    else if(auditingNow(a.p))bubble(a.x,a.y-12,'EL JUEZ REVISA SU IDEA');
+    else if(fresh&&a.p.status)bubble(a.x,a.y-12,a.p.status)}
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i],age=(t-f.t0)/1000;if(age>4){FX.splice(i,1);continue}label(f.a.x,f.a.y-22-age*6,f.txt,'#7bc88a')}
   g.globalCompositeOperation='lighter';for(const a of Object.values(actors))if(working(a.p)){const r=g.createRadialGradient(a.desk[0],a.desk[1],2,a.desk[0],a.desk[1],34);
     r.addColorStop(0,'rgba(255,170,51,.22)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(a.desk[0]-34,a.desk[1]-34,68,68)}
   g.globalCompositeOperation='source-over';
@@ -248,11 +282,14 @@ function draw(){const t=performance.now(),dt=Math.min(60,t-last);last=t;if(!S){r
     K=SR.w*ws/W;OX=Math.round(ox+SR.x*ws);OY=Math.round(oy+SR.y*ws);cx.drawImage(off,OX,OY,Math.round(W*K),Math.round(H*K))}
   // names and bubbles drawn at screen resolution so the text stays sharp
   const fs=Math.max(11,Math.round(8.5*K));cx.font=fs+'px VT323';cx.textAlign='center';cx.textBaseline='middle';
-  if(K>=1.6)for(const t of TX){const x=OX+t.x*K;
-    if(t.k==='l'){const y=OY+(t.y-3)*K,w=cx.measureText(t.txt).width+fs*.6,h=fs*1.05;
-      cx.fillStyle='rgba(5,3,1,.85)';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));cx.fillStyle=t.col;cx.fillText(t.txt,Math.round(x),Math.round(y+1))}
-    else{const y=OY+(t.y-5)*K,w=cx.measureText(t.txt).width+fs*.8,h=fs*1.15;
-      cx.fillStyle='#ffd9a3';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));cx.fillRect(Math.round(x-K),Math.round(y+h/2),Math.round(2*K),Math.round(2*K));
+  // labels first; each bubble then rises until it clears what is already drawn, or is skipped (no pile-ups)
+  if(K>=1.6){const R=[],hit=(r)=>R.some(o=>r[0]<o[0]+o[2]&&o[0]<r[0]+r[2]&&r[1]<o[1]+o[3]&&o[1]<r[1]+r[3]);
+    for(const t of TX.filter(t=>t.k==='l')){const x=OX+t.x*K,y=OY+(t.y-3)*K,w=cx.measureText(t.txt).width+fs*.6,h=fs*1.05;
+      R.push([x-w/2,y-h/2,w,h]);cx.fillStyle='rgba(5,3,1,.85)';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));cx.fillStyle=t.col;cx.fillText(t.txt,Math.round(x),Math.round(y+1))}
+    for(const t of TX.filter(t=>t.k==='b').sort((p,q)=>q.y-p.y)){const x=OX+t.x*K,w=cx.measureText(t.txt).width+fs*.8,h=fs*1.15,y0=OY+(t.y-5)*K;
+      let y=y0,n=0;while(hit([x-w/2-2,y-h/2-1,w+4,h+2])&&n<3){y-=h+3;n++}if(hit([x-w/2-2,y-h/2-1,w+4,h+2]))continue;R.push([x-w/2,y-h/2,w,h]);
+      cx.fillStyle='#ffd9a3';cx.fillRect(Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));
+      if(n===0)cx.fillRect(Math.round(x-K),Math.round(y+h/2),Math.round(2*K),Math.round(2*K));else cx.fillRect(Math.round(x-K/2),Math.round(y+h/2),Math.max(1,Math.round(K)),Math.round(y0-y));
       cx.fillStyle='#190f02';cx.fillText(t.txt,Math.round(x),Math.round(y+1))}}
   if(Z<.6)hud(1-Z/.6);
   TX=[];requestAnimationFrame(draw)}
@@ -264,8 +301,8 @@ function avatar(p){const c=document.createElement('canvas');c.width=16;c.height=
   c.className='av';return c}
 function renderCrew(){const el=$('crew');el.innerHTML='';$('crewn').textContent=S.players.length+' A BORDO';
   for(const p of S.players){const d=document.createElement('div');d.className='crew'+(sel===p.id?' sel':'');d.onclick=()=>open(p.id);d.appendChild(avatar(p));
-    const w=working(p),k=(p.deliverables||[])[0],st=w?'TRABAJANDO':(k&&k.ok&&(Date.now()-new Date(k.t))<36e5?'ENTREGA LISTA':'IDLE');
-    d.insertAdjacentHTML('beforeend',`<div><div class="cn">${esc((p.alias||p.name).toUpperCase())}${p.ceo?' 👑':''}</div><div class="cs ${w?'w':st==='IDLE'?'':'k'}">${st}</div></div><div class="pts">${pts(p)} PTS<br><span class="muted">NV ${lvl(pts(p))}</span></div>`);
+    const w=working(p),k=(p.deliverables||[])[0],st=w?'TRABAJANDO':(k&&k.ok&&(Date.now()-new Date(k.t))<36e5?'ENTREGA LISTA':asleep(p)?(p.lastActive?'DORMIDO':'SIN RECLAMAR'):'ACTIVO');
+    d.insertAdjacentHTML('beforeend',`<div><div class="cn">${esc((p.alias||p.name).toUpperCase())}${p.ceo?' 👑':''}</div><div class="cs ${w?'w':st==='IDLE'?'':'k'}">${st}</div></div><div class="pts">${pts(p)} PTS${p.verifiedPts?' <span title="puntos con prueba" style="color:var(--ok)">✔</span>':''}<br><span class="muted">NV ${lvl(pts(p))}</span></div>`);
     el.appendChild(d)}}
 let panel='comms';
 function renderSide(){const el=$('side');
@@ -275,15 +312,15 @@ function renderSide(){const el=$('side');
   if(panel==='rank'){const r=[...S.players].sort((a,b)=>pts(b)-pts(a));el.innerHTML='<div class="rank">'+r.map((p,i)=>`<div class="r"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</span><span class="n">${esc(p.alias||p.name)}</span><b>${pts(p)} pts</b></div>`).join('')+
     '</div><p class="muted">1 pt/respuesta · 3 pts/llamada · 10 pts/cliente · 1 pt/COP 100.000</p>'}
   if(panel==='ideas')el.innerHTML=S.players.filter(p=>p.idea).map(p=>`<div class="idea"><span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}</span> <span style="color:var(--ph-b)">${esc(p.alias)}</span><br>${esc(p.idea)}${p.ideaStatus==='auditoria'?`<br><button class="btn g" style="margin-top:4px" data-vote="${esc(p.id)}">VOTAR</button>`:''}</div>`).join('')||'<p class="muted">Nadie ha registrado idea aún. Usa !idea …</p>';
-  if(panel==='rules')el.innerHTML='<div class="idea">1 · Una idea a la vez. Auditoría 48 h: Saturación, Asimetría, Foso, Velocidad al primer peso (1-5). Pasa con ≥ 3,5.</div><div class="idea">2 · 30-60 min diarios (hasta 2 h fin de semana). La IA hace lo pesado; tú escribes, llamas, vendes y decides.</div><div class="idea">3 · Lunes: ranking semanal. Último domingo del mes: revisión de 30 min (matar o duplicar ideas).</div><div class="idea">4 · Cada personaje es un agente real en StarNet. Con !tarea le delegas trabajo (5 al día) y la entrega llega al grupo.</div><div class="idea">5 · 🌊 Un tsunami digital llega al final de cada temporada. Cada punto del equipo refuerza el escudo de la estación (botón TSUNAMI).</div>';
+  if(panel==='rules')el.innerHTML='<div class="idea">1 · Una idea a la vez. Auditoría 48 h: el grupo la vota con un toque en la encuesta del bot (o !voto con Saturación, Asimetría, Foso y Velocidad, 1-5). Pasa con ≥ 3,5.</div><div class="idea">2 · 30-60 min diarios (hasta 2 h fin de semana). La IA hace lo pesado; tú escribes, llamas, vendes y decides.</div><div class="idea">3 · Lunes: ranking semanal. Último domingo del mes: revisión de 30 min (matar o duplicar ideas).</div><div class="idea">4 · Cada personaje es un agente real en StarNet. Con !tarea le delegas trabajo (5 al día) y la entrega llega al grupo.</div><div class="idea">5 · 🌊 Un tsunami digital llega el 21 de junio de 2027: las IA empiezan a mejorarse solas (RSI) y llega la singularidad. Cada punto del equipo refuerza el escudo; si llega al 100 %, la estación resiste. Con 50 pts propios subes al arca. Ese día gana la temporada el primero del ranking (botón TSUNAMI).</div><div class="idea">6 · Un !progreso con captura queda verificado (✔). Quien pasa 3 días sin movimiento se duerme en su escritorio.</div>';
   el.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>vote(b.dataset.vote))}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{panel=b.dataset.p;renderSide()});
-function vote(id){const p=S.players.find(x=>x.id===id),v=prompt(`Voto para ${p.alias}: Saturación Asimetría Foso Velocidad (1-5)\nEj: 4 3 5 4`);if(v)wa(`!voto @${p.alias} ${v}`)}
+function vote(id){const p=S.players.find(x=>x.id===id),v=prompt(`La forma rápida: toca una opción en la encuesta de su idea en el grupo.\nO escribe aquí tus notas para ${p.alias} (Saturación Asimetría Foso Velocidad, 1-5). Ej: 4 3 5 4`);if(v)wa(`!voto @${p.alias} ${v}`)}
 function open(id){sel=id;const p=S.players.find(x=>x.id===id);if(!p)return;const s=p.stats,P=pts(p),w=working(p);
   $('dos').innerHTML=`<button class="x" id="xx">×</button>
-  <h2>${esc((p.alias||p.name).toUpperCase())}${p.ceo?' · CEO 👑':''}</h2><div class="muted">${esc(p.name)} · ${esc(p.role||'Arquitecto')} · NV ${lvl(P)} · ${P} PTS · activo ${ago(p.lastActive)}</div>
+  <h2>${esc((p.alias||p.name).toUpperCase())}${p.ceo?' · CEO 👑':''}</h2><div class="muted">${esc(p.name)} · ${esc(p.role||'Arquitecto')} · NV ${lvl(P)} · ${P} PTS${p.verifiedPts?` (${p.verifiedPts} verificados)`:''} · activo ${ago(p.lastActive)}</div>
   <div class="grid"><div class="st"><b>${s.llamadas}</b>LLAMADAS</div><div class="st"><b>${s.respuestas}</b>RESPUESTAS</div><div class="st"><b>${s.clientes}</b>CLIENTES</div><div class="st"><b>${(s.cop/1e6).toFixed(1)}M</b>COP</div><div class="st"><b>${p.prospects||0}</b>PROSPECTOS</div></div>
-  <div class="idea">💡 ${esc(p.idea||'Sin idea registrada')} ${p.idea?`<span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}${p.ideaScore?' · '+esc(p.ideaScore):''}</span>`:''}</div>
+  <div class="idea">💡 ${esc(p.idea||'Sin idea registrada')} ${p.idea?`<span class="badge ${esc(p.ideaStatus)}">${esc((p.ideaStatus||'').toUpperCase())}${p.ideaScore?' · '+esc(p.ideaScore):''}</span>`:''}${p.ideaPdf?' <span class="badge">PDF</span>':''}</div>
   <div class="idea">🛰️ ${w?'Trabajando: '+esc(p.workingOn):esc(p.status||'—')}</div>
   <div class="muted" style="letter-spacing:2px;margin-top:10px">CONTROLES DE TU PERSONAJE · ${GROUP_HINT}</div>
   <input class="inp" id="tk" placeholder="Escribe aquí (ej: busca 10 barberías en Pasto con WhatsApp)">
