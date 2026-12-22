@@ -100,7 +100,7 @@
           "task": "crea un pool sobre esto",
           "ok": true,
           "text": "Voten para cuadrar la hora de la llamada.",
-          "summary": "",
+          "summary": "Voten para cuadrar la hora de la llamada.",
           "secs": 6,
           "tools": 0
         },
