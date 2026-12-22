@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T12:39:09-05:00",
+  "updated": "2026-12-22T12:39:27-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: , cuanto invertir para que sea sustancia…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T12:39:09-05:00",
-      "working": true,
+      "working": false,
       "workingOn": ", cuanto invertir para que sea sustancial el ROI",
       "workingSince": "2026-12-22T12:39:09-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T12:39:27-05:00",
+          "kind": "tarea",
+          "task": ", cuanto invertir para que sea sustancial el ROI",
+          "ok": true,
+          "text": "Sobre la pregunta de cuánto invertir en ETFs de robots para que el ROI sea sustancial.\n\n*Ojo:* ningún monto garantiza ROI. Un ETF de robótica puede subir 20% o caer 40% en un año. Los números son ejemplos con supuestos, no promesas.\n\n*Ejemplos a 1 año:*\n- *Con 10% anual:* 5 millones dejan 500 mil, 20 millones dejan 2 millones, 100 millones dejan 10 millones.\n- *Con 15% (optimista):* 20 millones dejan 3 millones.\n- *Con -30% (malo, posible):* 20 millones quedan en 14 millones.\n\n*Regla práctica:*\n- *Para ganar 1 millón al mes* se necesitan entre 100 y 150 millones invertidos.\n- *No más del 5-10% de tu patrimonio* en este tema, es volátil y concentrado.\n- *Entra por partes:* aportes mensuales iguales durante 6-12 meses.\n- *Solo plata que no necesites en 5 años o más.*\n- *Ojo con el dólar:* el cambio COP/USD y las comisiones del broker pesan en el resultado.\n\n*Mi lectura:* con poco capital rinde más ponerlo en el negocio de la carrera, y dejar los ETFs como ahorro de largo plazo con una parte pequeña.\n\nEsto es análisis general, no asesoría financiera.",
+          "summary": "Sobre la pregunta de cuánto invertir en ETFs de robots para que el ROI sea sustancial.",
+          "secs": 16,
+          "tools": 0
+        },
         {
           "t": "2026-12-22T12:37:07-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre la propuesta de Mauro: construir una marca personal desde lo debatido hoy (empresas de una sola persona, el humano que \"da la cara\", l",
           "secs": 18,
           "tools": 0
-        },
-        {
-          "t": "2026-12-21T20:32:10-05:00",
-          "kind": "tarea",
-          "task": "resume y explica en español para el grupo",
-          "ok": true,
-          "text": "Sobre el tuit de Phoenix Yin (@Phoenixyin13) acerca de un paper de OpenAI y física teórica.\n\n*Qué dice el tuit:* Phoenix recomienda leer un paper reciente que firman físicos teóricos de OpenAI, Stanford y otras instituciones. Dice que un modelo de frontera de OpenAI, sin nombre público, guiado por físicos humanos, propuso un candidato concreto a contraejemplo de la \"conjetura del pantano de De Sitter\".\n\n*Contexto fácil:* hace unos 8 años, Cumrun Vafa (Harvard) y otros planteaban que un universo como el nuestro, que se expande, no cabría dentro de una teoría de gravedad cuántica coherente. Llevan más de 20 años discutiendo si eso es posible.\n\n*Lo llamativo:*\n- El modelo combinó mecanismos físicos que estaban regados en distintos grupos y teorías, de una forma que nadie había hecho antes.\n- Su primer argumento de estabilidad era tan raro que ni los autores lo entendían. Con una guía humana, el modelo rehízo la derivación.\n- Otro modelo interno de OpenAI revisó el trabajo por aparte y dio estimaciones de error más ajustadas.\n- En la página 72, los autores ya buscan en construcciones de teoría M las características del Modelo Estándar de partículas, y en algunas obtuvieron tres generaciones de quarks y leptones.\n- El plan es que la IA explore sistemáticamente los universos que permiten las leyes físicas y busque cuáles se parecen al nuestro.\n\n*La idea de fondo (página 10):* aunque la IA se quede dentro de lo que la humanidad ya sabe, puede hacer investigación original, porque nin",
-          "summary": "Sobre el tuit de Phoenix Yin (@Phoenixyin13) acerca de un paper de OpenAI y física teórica.",
-          "secs": 16,
-          "tools": 2
         }
       ],
       "auditing": false,
@@ -606,6 +606,11 @@
       "t": "2026-12-22T12:39:09-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: , cuanto invertir para que sea sustancial el ROI"
+    },
+    {
+      "t": "2026-12-22T12:39:27-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: , cuanto invertir para que sea sustancial el ROI"
     }
   ]
 }
