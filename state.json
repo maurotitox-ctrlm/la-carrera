@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T14:09:41-05:00",
+  "updated": "2026-12-22T14:10:34-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: revisa el contenido de este reel y busca…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T14:09:41-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "revisa el contenido de este reel y busca oportunidades para startups y créditos",
       "workingSince": "2026-12-22T14:09:41-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T14:10:34-05:00",
+          "kind": "tarea",
+          "task": "revisa el contenido de este reel y busca oportunidades para startups y créditos",
+          "ok": true,
+          "text": "Sobre el reel de simonpuebla (créditos para startups): verifiqué cada programa en su página oficial hoy.\n\n*Lo que dice el reel:* \"USD 750.000 en créditos\" con 5 programas: Google, Cloudflare, Together AI, GitHub y HubSpot. Los topes sí cuadran (350k + 350k + 50k + 10k), pero son los máximos y casi todos exigen haber levantado plata. Sin ronda, es bastante menos.\n\n*Lo que se puede pedir sin ronda:*\n- *Cloudflare:* Tier 3, hasta USD 10.000 en créditos si eres bootstrapped o has levantado menos de 1M. Pide empresa con web pública y correo del dominio. Los créditos duran 1 año y Workers AI ya no los cubre desde el 1 de dic de 2026.\n- *Together AI:* aplicación directa, sin inversionista. Hasta USD 15.000 si has levantado menos de 5M, y es por selección. No cubre clústeres GPU reservados.\n- *Google Cloud:* nivel Start de USD 2.000, para empresas de menos de 2 años con MVP funcionando y plan de buscar inversión.\n\n*Lo que exige ronda o intermediario:*\n- *Google Scale:* hasta USD 350.000 en 2 años, para Pre-Seed a Serie A.\n- *Cloudflare Tier 1:* USD 350.000, desde 5M levantados.\n- *GitHub:* USD 10.000, pero hay que venir de un partner (VC o aceleradora) y haber recibido inversión.\n- *HubSpot:* no son créditos sino 90% de descuento el primer año (Seed, menos de 2M levantados) y descuentos en otras herramientas.\n\n*Ojo:* la mayoría no acepta consultoras, agencias ni proyectos personales. Hay que tener empresa con producto propio.\n\n*Siguiente paso:* con una idea registrada, lo realista ho",
+          "summary": "Sobre el reel de simonpuebla (créditos para startups): verifiqué cada programa en su página oficial hoy.",
+          "secs": 49,
+          "tools": 9
+        },
         {
           "t": "2026-12-22T13:32:38-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre lo de Esteban: los materiales más valiosos en robótica y cómo meterle el negocio de comisión China-LATAM.",
           "secs": 52,
           "tools": 4
-        },
-        {
-          "t": "2026-12-22T12:48:53-05:00",
-          "kind": "tarea",
-          "task": "indaga más sobre esto y cómo es el proceso básico y simplificado del ciclo de la recuperación, reciclaje de esta chatarr",
-          "ok": true,
-          "text": "Sobre lo que propuso Esteban: arrancar con chatarra electrónica de LATAM para sacar cobre recuperado.\n\n*El ciclo básico, simplificado:*\n1. *Recolección:* se juntan computadores, celulares, cables, tarjetas y electrodomésticos viejos (recicladores, empresas, programas de residuos electrónicos).\n2. *Desarme y clasificación:* se separan carcasas, plástico, baterías y tarjetas. El cable y los motores con cobre limpio se apartan aparte.\n3. *Trituración y separación:* se muele el material y con imanes, corrientes y densidad se separa hierro, aluminio, plásticos y una fracción rica en metales.\n4. *Fundición (pirometalurgia):* la fracción de metales se funde en horno y queda cobre \"blister\" impuro, junto con otros metales.\n5. *Refinación electrolítica:* el cobre impuro se disuelve en un baño con electricidad y se deposita como cobre catódico de pureza altísima (cerca de 99,99%). Ese es el \"cobre restaurado\".\n6. *Alternativa química (hidrometalurgia):* se disuelve el cobre con ácidos y se recupera por electrólisis. Sirve a menor escala, pero maneja químicos peligrosos.\n7. *Venta:* cátodos o lingotes a fábricas de cable, motores y electrónica.\n\n*Para nuestro caso:*\n- El paso 1 y 2 es donde se puede arrancar con poca plata: comprar chatarra, clasificar y revender cable y cobre limpio a fundidores.\n- Los pasos 4 y 5 requieren plantas grandes, permisos ambientales y mucha inversión. Lo realista es vender a quien ya lo hace.\n- Ojo: el material clasificado como residuo peligroso tiene regla",
-          "summary": "Sobre lo que propuso Esteban: arrancar con chatarra electrónica de LATAM para sacar cobre recuperado.",
-          "secs": 30,
-          "tools": 1
         }
       ],
       "auditing": false,
@@ -676,6 +676,11 @@
       "t": "2026-12-22T14:09:41-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: revisa el contenido de este reel y busca oportunidades para startups y"
+    },
+    {
+      "t": "2026-12-22T14:10:34-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: revisa el contenido de este reel y busca oportunidades para"
     }
   ]
 }
