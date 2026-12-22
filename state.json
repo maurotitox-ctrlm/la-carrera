@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T21:38:25-05:00",
+  "updated": "2026-12-22T00:22:24-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -59,7 +59,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T21:38:04-05:00",
+      "lastActive": "2026-12-22T00:22:24-05:00",
       "working": false,
       "workingOn": "para lo último mencionado en este mensaje propongo construir una marca personal",
       "workingSince": "2026-12-21T21:38:04-05:00",
@@ -126,7 +126,8 @@
         }
       ],
       "auditing": false,
-      "auditingSince": "2026-12-21T19:37:15-05:00"
+      "auditingSince": "2026-12-21T19:37:15-05:00",
+      "look": "0006b242"
     },
     {
       "id": "andres",
@@ -519,6 +520,11 @@
       "t": "2026-12-21T21:38:25-05:00",
       "who": "mauro",
       "text": "📦 entregó: para lo último mencionado en este mensaje propongo construir"
+    },
+    {
+      "t": "2026-12-22T00:22:24-05:00",
+      "who": "mauro",
+      "text": "cambió su apariencia"
     }
   ]
 }
