@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T15:33:10-05:00",
+  "updated": "2026-12-22T15:33:34-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: break it down in Spanish for the group…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T15:33:10-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "break it down in Spanish for the group",
       "workingSince": "2026-12-22T15:33:10-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T15:33:34-05:00",
+          "kind": "tarea",
+          "task": "break it down in Spanish for the group",
+          "ok": true,
+          "text": "Sobre el plan de Esteban (China a Colombia) y la pregunta de Nruto: ¿plan de acción y cómo conseguir contactos?\n\n*Ojo:* no pude ver la imagen de Esteban, así que esto sale solo de los mensajes de texto. Si el plan está en la imagen, que alguien lo pegue en texto y lo ajusto.\n\n*Qué hay sobre la mesa:*\n- Esteban quiere ver qué tecnología china tendría demanda alta en Colombia.\n- También pregunta qué tan barato sería traer RAM y hardware de centros de datos, y si Colombia puede exportar algo en robótica.\n- Lo que ya se auditó de tierras raras e imanes dio 2,75 de promedio, así que no pasa tal cual. Servicios y comisión tienen más sentido que mover mercancía.\n\n*Plan en 4 pasos (propuesta mía, sin verificar precios):*\n1. Elegir UN producto y no tres. Que sea ligero, de alto valor y sin licencia de exportación: RAM, SSD, componentes de red.\n2. Validar demanda en Colombia primero: hablar con 10 compradores (integradores, empresas de TI, universidades) antes de buscar proveedor.\n3. Pedir cotización a 3 proveedores y comparar precio puesto en Colombia: flete, arancel e IVA incluidos. Eso responde \"qué tan barato\" con números.\n4. Primera venta: una comisión por cotización o un lote pequeño pagado por adelantado por el cliente.\n\n*Cómo conseguir los contactos:*\n- *China:* Alibaba y Made-in-China para proveedores con verificación; 1688 con ayuda de un agente local; LinkedIn para gerentes de exportación.\n- *Colombia:* LinkedIn buscando compras o TI en integradores y empresas de datos; cámaras de comercio y ProColombia; los chats de importadores.\n- *Mensaje frío corto:* qué compro, cuánto, para cuándo, y una sola pregunta.\n\n*Riesgos:* aranceles y DIAN sin confirmar, y estafas con proveedores sin verificar. Los precios de RAM hay que cotizarlos hoy, porque cambian rápido.\n\n*Siguiente paso:* que Esteban elija el producto y cada uno consiga 3 contactos esta semana. ¿Le armo la plantilla del mensaje?",
+          "summary": "Sobre el plan de Esteban (China a Colombia) y la pregunta de Nruto: ¿plan de acción y cómo conseguir contactos?",
+          "secs": 20,
+          "tools": 0
+        },
         {
           "t": "2026-12-22T14:10:34-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre la pregunta de Nruto: qué empresas ya importan componentes (robótica y electrónica) en Colombia.",
           "secs": 82,
           "tools": 11
-        },
-        {
-          "t": "2026-12-22T12:56:03-05:00",
-          "kind": "tarea",
-          "task": "cuales son los materiales más valiosos para la robótica en estos momentos y los materiales que están en transición por e",
-          "ok": true,
-          "text": "Sobre lo de Esteban: los materiales más valiosos en robótica y cómo meterle el negocio de comisión China-LATAM.\n\n*Lo más valioso hoy:*\n1. *Tierras raras para imanes (neodimio, praseodimio, disprosio, terbio):* son los imanes de los motores y actuadores. Es el cuello de botella. Una fuente de abril-noviembre 2026 (REEx) dice que China controla el 94% de los imanes sinterizados y el 59% de los robots instalados. CRU advierte que los humanoides pueden ampliar el déficit proyectado.\n2. *Cobre:* bobinas, cables y electrónica. Sigue siendo la base y el reciclado sí entra en la cadena.\n3. *Litio, níquel, cobalto:* baterías.\n4. *Silicio, galio, germanio:* chips y sensores (dato general, no lo verifiqué hoy).\n\n*En transición (esto es criterio general, no lo confirmé en las fuentes):*\n- Cobre a aluminio o aluminio cobreado en cableado y bobinas donde el peso importa.\n- Imanes con menos disprosio o sin tierras raras (ferrita, motores de reluctancia). Es lo que más persiguen todos por el control de China.\n- Baterías de litio con níquel/cobalto a LFP y sodio-ion.\n- Reciclaje de imanes y de chatarra electrónica como fuente alterna.\n\n*El negocio (idea de Esteban):*\nNo comprar fábricas ni material. Hacer de intermediario y cobrar comisión conectando empresas con proveedores chinos, o con compradores en China, y que ellas pongan su propio capital.\n- *A, exportar a China:* cobre recuperado y chatarra electrónica de LATAM. Ojo: hay que validar normas de importación de chatarra en China y de exp",
-          "summary": "Sobre lo de Esteban: los materiales más valiosos en robótica y cómo meterle el negocio de comisión China-LATAM.",
-          "secs": 52,
-          "tools": 4
         }
       ],
       "auditing": false,
@@ -686,6 +686,11 @@
       "t": "2026-12-22T15:33:10-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: break it down in Spanish for the group"
+    },
+    {
+      "t": "2026-12-22T15:33:34-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: break it down in Spanish for the group"
     }
   ]
 }
