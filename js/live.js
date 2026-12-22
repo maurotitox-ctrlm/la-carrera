@@ -6,7 +6,7 @@ const RELAY = window.LIVE_URL || (location.hostname === 'maurotitox-ctrlm.github
 const KEY = 'lacarrera.token', G = Game, on = {}, emit = (k, ...a) => on[k] && on[k](...a);
 let mem = null;   // private mode: the session lasts for this visit
 const token = { get() { try { return localStorage.getItem(KEY) || mem; } catch { return mem; } }, set(v) { mem = v; try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* private mode */ } } };
-let ws = null, id = null, tries = 0, retry = 0, elsewhere = false, heard = 0, sent = '', calls = new Map(), callN = 0, canVoice = false, again = false;
+let ws = null, id = null, tries = 0, retry = 0, elsewhere = false, heard = 0, sent = '', calls = new Map(), callN = 0, canVoice = false, again = 0;   // again: voice to restore after a drop, 1 listening, 2 with the microphone on
 const people = new Map();   // pid -> {pos, v}: everyone online except this device
 
 // ---------------------------------------------------------------- presence
@@ -23,15 +23,15 @@ function connect() {
   s.onopen = () => { heard = Date.now(); s.send(JSON.stringify({ t: 'hi', token: token.get() || undefined })); };
   s.onmessage = e => { heard = Date.now(); if (e.data !== 'pong') hear(JSON.parse(e.data)); };
   s.onclose = e => {
-    if (ws !== s) return; ws = null; people.clear(); for (const f of [...calls.values()]) f({ error: 'red' }); calls.clear(); again = V.on; hangUp();
-    if (e.code === 4001) { elsewhere = true; again = false; id = null; emit('elsewhere'); } if (e.code === 4003) { token.set(null); id = null; again = false; emit('out'); }
+    if (ws !== s) return; ws = null; people.clear(); for (const f of [...calls.values()]) f({ error: 'red' }); calls.clear(); again = V.on ? (V.mic ? 2 : 1) : 0; hangUp();
+    if (e.code === 4001) { elsewhere = true; again = 0; id = null; emit('elsewhere'); } if (e.code === 4003) { token.set(null); id = null; again = 0; emit('out'); }
     refresh(); if (!elsewhere) retry = setTimeout(connect, Math.min(3e4, 1500 * 2 ** tries++) * (.7 + Math.random() * .6));
   };
 }
 function hear(m) {
   if (m.t === 'r') { const f = calls.get(m.n); calls.delete(m.n); if (f) f(m); return; }
   const pos = o => (o.x == null ? null : { x: o.x, y: o.y, d: o.d, w: o.w, s: o.s });
-  if (m.t === 'hi') { tries = 0; id = m.id || null; canVoice = !!m.voice; people.clear(); for (const p of m.people) people.set(p.id, { pos: pos(p), v: p.v }); if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); report(true); if (again) { again = false; if (id) join().catch(() => {}); } return; }
+  if (m.t === 'hi') { tries = 0; id = m.id || null; canVoice = !!m.voice; people.clear(); for (const p of m.people) people.set(p.id, { pos: pos(p), v: p.v }); if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); report(true); if (again) { const open = again === 2; again = 0; if (id) join().then(() => open && mic(true)).catch(() => {}); } return; }
   if (m.t === 'm') { const q = people.get(m.id) || { v: 0 }, fresh = !q.pos; q.pos = pos(m); people.set(m.id, q); put(m.id); if (fresh) emit('change'); return; }
   if (m.t === 'in') { people.set(m.id, { pos: null, v: 0 }); refresh(); emit('arrive', m.id); return; }
   if (m.t === 'out') { people.delete(m.id); forget(m.id); refresh(); return; }
@@ -45,7 +45,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { tr
 
 async function post(path, body) { const r = await fetch(RELAY + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 ? 'enlace' : 'red'); return r.json(); }
 async function login(ticket) { if (!RELAY) throw new Error('red'); const r = await post('/login', { ticket }); token.set(r.token); reopen(); return r.id; }
-function reopen() { elsewhere = false; tries = 0; again = false; const s = ws; ws = null; hangUp(); people.clear(); if (s) s.close(); connect(); }
+function reopen() { elsewhere = false; tries = 0; again = 0; const s = ws; ws = null; hangUp(); people.clear(); if (s) s.close(); connect(); }
 function logout() { const t = token.get(); token.set(null); id = null; if (t && RELAY) post('/logout', { token: t }).catch(() => {}); reopen(); refresh(); }
 
 // ---------------------------------------------------------------- voice: one peer connection to the SFU, one change at a time
@@ -86,7 +86,7 @@ async function mic(want) {
       else { const tr = pc.addTransceiver(track, { direction: 'sendonly' }); await pc.setLocalDescription(await pc.createOffer()); const r = await rpc('pub', { mid: tr.mid, sdp: pc.localDescription.sdp }); if (V.pc !== pc) throw new Error('salon'); await pc.setRemoteDescription({ type: 'answer', sdp: r.sdp }); await linked(pc); await rpc('live'); V.sender = tr.sender; }
     });
     if (V.pc !== pc) throw new Error('salon'); V.track = track; V.mic = true; track.onended = () => mic(false).catch(() => {});
-  } catch (e) { if (track) track.stop(); if (V.pc === pc && !V.sender && e.name !== 'NotAllowedError' && e.name !== 'NotFoundError') { leave(); } throw e; } finally { if (V.pc === pc) V.busy = false; refresh(); }
+  } catch (e) { if (track) track.stop(); if (V.pc !== pc) throw new Error('fuera'); if (track && !V.sender) leave(); throw e; } finally { if (V.pc === pc) V.busy = false; refresh(); }
 }
 function leave() { if (!V.on && !V.busy) return; send({ t: 'rpc', n: 0, op: 'leave' }); hangUp(); refresh(); }
 addEventListener('pointerdown', () => { if (V.blocked) { V.blocked = false; for (const q of V.ears.values()) q.el.play().catch(() => { V.blocked = true; }); emit('change'); } }, { capture: true });
