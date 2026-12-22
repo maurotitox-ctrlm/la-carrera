@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T01:42:02-05:00",
+  "updated": "2026-12-22T10:09:36-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,17 +52,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: highlight last @11411744886876 messages …",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T00:22:24-05:00",
-      "working": false,
-      "workingOn": "para lo último mencionado en este mensaje propongo construir una marca personal",
-      "workingSince": "2026-12-21T21:38:04-05:00",
+      "lastActive": "2026-12-22T10:09:36-05:00",
+      "working": true,
+      "workingOn": "highlight last @11411744886876 messages in the chat again",
+      "workingSince": "2026-12-22T10:09:36-05:00",
       "deliverables": [
         {
           "t": "2026-12-21T21:38:25-05:00",
@@ -561,6 +561,11 @@
       "t": "2026-12-22T01:42:02-05:00",
       "who": "yerika",
       "text": "salió del grupo 👋"
+    },
+    {
+      "t": "2026-12-22T10:09:36-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: highlight last @11411744886876 messages in the chat again"
     }
   ]
 }
