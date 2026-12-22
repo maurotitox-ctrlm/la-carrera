@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T18:51:18-05:00",
+  "updated": "2026-12-22T18:51:39-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Recuerda a todos sobre la reunión en el …",
+      "status": "⚠️ Tarea falló",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T18:51:18-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Recuerda a todos sobre la reunión en el salón a las 8:30 una hora antes",
       "workingSince": "2026-12-22T18:51:18-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T18:51:39-05:00",
+          "kind": "tarea",
+          "task": "Recuerda a todos sobre la reunión en el salón a las 8:30 una hora antes",
+          "ok": false,
+          "text": "",
+          "summary": "",
+          "secs": 12,
+          "tools": 0
+        },
         {
           "t": "2026-12-22T15:33:34-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre lo de Nruto: modelo de propuesta comercial para las empresas importadoras (cambien lo que va entre corchetes).",
           "secs": 13,
           "tools": 0
-        },
-        {
-          "t": "2026-12-22T13:06:36-05:00",
-          "kind": "tarea",
-          "task": "cuales son esas empresas que ya importan componentes?",
-          "ok": true,
-          "text": "Sobre la pregunta de Nruto: qué empresas ya importan componentes (robótica y electrónica) en Colombia.\n\n*Dicen importar directo (leí sus páginas):*\n- *Electrónica China (Bogotá):* más de 15 años, se presenta como \"grandes importadores directos de partes y componentes electrónicos\". Vende al por mayor y al detal, tiene marca propia (TEC 21, sobre todo iluminación LED) y envía a toda Colombia.\n- *Witroni:* dice \"Importamos productos de China y USA\", con encargos sin cantidad mínima. Es distribuidor de Seeed Studio y vende tarjetas IoT, sensores y SMD.\n- *Autoriente SAS (Bogotá):* representante oficial de marcas chinas de robots (humanoides, cuadrúpedos, industriales). Instala y da soporte local. Tel. +57 601 743 0890.\n\n*Venden componentes, pero no dicen de dónde importan:*\n- *yorobotics (Bogotá):* sensores, servos, motores paso a paso y repuestos de impresoras 3D. WhatsApp 301 505 6350.\n- *Ja-Bots:* 7 años en el mercado, SMD, baterías LiPo, drivers y motores para robots de competencia.\n\n*Ayudan a importar (posible aliado):*\n- *Angela Global:* verifica fábricas en China, hace control de calidad y logística hacia Colombia. Se enfoca en hogar y retail, no en electrónica.\n\n*Para el negocio de Esteban:*\n- Estas ya tienen resuelto traer cosas de China. Son clientes o aliados posibles para cobrar comisión.\n- Ninguna menciona chatarra electrónica ni cobre reciclado. Ahí puede estar el hueco.\n- Falta el directorio de la DIAN para ver quién más importa y en qué volumen. Mouser y DigiKey ",
-          "summary": "Sobre la pregunta de Nruto: qué empresas ya importan componentes (robótica y electrónica) en Colombia.",
-          "secs": 82,
-          "tools": 11
         }
       ],
       "auditing": false,
@@ -702,6 +702,11 @@
       "t": "2026-12-22T18:51:18-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: Recuerda a todos sobre la reunión en el salón a las 8:30 una hora ante"
+    },
+    {
+      "t": "2026-12-22T18:51:39-05:00",
+      "who": "mauro",
+      "text": "⚠️ no pudo completar: Recuerda a todos sobre la reunión en el salón a las 8:30 una"
     }
   ]
 }
