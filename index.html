@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#050403">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffaa33' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23190f02' d='M4 3h3v7h5v3H4z'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estacion.css?v=12212340">
+<link rel="stylesheet" href="css/estacion.css?v=12220100">
 </head>
 <body>
 <div class="app">
@@ -24,6 +24,7 @@
     <div class="room" id="room" aria-live="polite"></div>
     <div class="tools"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="snd" aria-label="Sonido" style="font-size:18px">SON</button></div>
     <button class="map" id="map" aria-label="Mapa: ir a una sala"><canvas width="288" height="240"></canvas></button>
+    <div class="voice" id="voice" aria-live="polite" hidden></div>
     <button class="btn prompt" id="prompt" hidden></button>
   </main>
   <aside class="frame side sidebox" id="sidebox" aria-label="Actividad del grupo"><div class="tabs" role="tablist"><button role="tab" data-tab="feed">Actividad</button><button role="tab" data-tab="rank">Ranking</button><button role="tab" data-tab="ideas">Ideas</button></div><div class="scroll" id="side" role="tabpanel"></div></aside>
@@ -36,6 +37,6 @@
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button class="btn x" id="dx" aria-label="Cerrar">×</button></header><div class="body" id="db"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>La estación necesita JavaScript para mostrarse.</noscript>
-<script defer src="js/sprites.js?v=12212340"></script><script defer src="js/audio.js?v=12212340"></script><script defer src="js/map.js?v=12212340"></script><script defer src="js/tsunami.js?v=12212340"></script><script defer src="js/game.js?v=12212340"></script><script defer src="js/ui.js?v=12212340"></script>
+<script defer src="js/sprites.js?v=12220100"></script><script defer src="js/audio.js?v=12220100"></script><script defer src="js/map.js?v=12220100"></script><script defer src="js/tsunami.js?v=12220100"></script><script defer src="js/game.js?v=12220100"></script><script defer src="js/live.js?v=12220100"></script><script defer src="js/ui.js?v=12220100"></script>
 </body>
 </html>

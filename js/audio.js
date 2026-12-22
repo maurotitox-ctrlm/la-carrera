@@ -3,7 +3,7 @@
 (() => {
 const KEY = 'lacarrera.audio', def = { music: 45, sfx: 70, track: 'orbita', on: true };
 let P; try { P = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { P = { ...def }; }
-let ac = null, mus, fx, echo, timer = 0, step = 0, next = 0, noise, room = '';
+let ducked = false, ac = null, mus, fx, echo, timer = 0, step = 0, next = 0, noise, room = '';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch { /* private mode: settings last for this visit */ } };
 const hz = n => 440 * 2 ** ((n - 69) / 12);
 
@@ -23,7 +23,7 @@ function boot() {
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   levels(); return true;
 }
-function levels() { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(P.on ? (P.music / 100) ** 1.6 * .5 : 0, t, .15); fx.gain.setTargetAtTime(P.on ? (P.sfx / 100) ** 1.6 * .8 : 0, t, .05); }
+function levels() { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(P.on ? (P.music / 100) ** 1.6 * (ducked ? .14 : .5) : 0, t, .15); fx.gain.setTargetAtTime(P.on ? (P.sfx / 100) ** 1.6 * .8 : 0, t, .05); }
 
 function tone(out, f, t, len, vol, type = 'sine', o = {}) {
   const v = ac.createOscillator(), a = ac.createGain(); v.type = type; v.frequency.setValueAtTime(f, t); if (o.to) v.frequency.exponentialRampToValueAtTime(o.to, t + len); if (o.det) v.detune.value = o.det;
@@ -53,7 +53,7 @@ window.Sound = {
   TRACKS, get prefs() { return P; }, get running() { return !!ac && ac.state === 'running'; },
   unlock() { if (!P.on || !boot()) return; if (ac.state !== 'running') ac.resume(); if (!timer) timer = setInterval(pump, 90); },
   set(k, v) { P[k] = v; save(); if (k === 'track') { step = 0; } if (k === 'on' && v) this.unlock(); levels(); },
-  room(id) { room = id; }, fx(k) { if (ac && ac.state === 'running' && P.on && P.sfx > 0 && SFX[k]) SFX[k](ac.currentTime + .005); },
+  room(id) { room = id; }, duck(v) { ducked = v; levels(); }, fx(k) { if (ac && ac.state === 'running' && P.on && P.sfx > 0 && SFX[k]) SFX[k](ac.currentTime + .005); },
 };
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (P.on) ac.resume(); });
 })();

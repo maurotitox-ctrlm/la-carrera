@@ -16,7 +16,7 @@ const lvl = x => 1 + Math.floor(Math.sqrt(x / 5));
 const recent = (t, ms) => !!t && Date.now() - new Date(t) < ms;
 const working = p => !!p.working && recent(p.workingSince, 12e5);
 const audited = p => !!p.auditing && recent(p.auditingSince, 12e5);
-const asleep = p => !p.ceo && !working(p) && !recent(p.lastActive, 3 * 864e5);
+const asleep = p => !p.ceo && !(actors[p.id] && actors[p.id].online) && !working(p) && !recent(p.lastActive, 3 * 864e5);
 const clean = s => String(s ?? '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu, '').replace(/\s*\[MENSAJE CITADO\][\s\S]*$/, '').replace(/\s{2,}/g, ' ').trim();
 const lookOf = p => (preview && preview.id === p.id && S2.decode(preview.code)) ? preview.code : S2.codeOf(p);
 
@@ -32,7 +32,7 @@ function sync(state) {
   }
   for (const id of Object.keys(actors)) if (!S.players.some(p => p.id === id)) delete actors[id];
   for (const a of Object.values(actors)) { const g = a.p.lastGain; if (!g || !g.pts) continue; const k = a.p.id + g.t; if (seen.has(k)) continue; seen.add(k);
-    if (recent(g.t, 9e5)) { FX.push({ a, txt: `+${g.pts} PTS`, t0: performance.now() }); Sound.fx('points'); if (a.p.id !== meId) { a.party = performance.now() + 14e3; go(a, World.SPOTS.ranking); } } }
+    if (recent(g.t, 9e5)) { FX.push({ a, txt: `+${g.pts} PTS`, t0: performance.now() }); Sound.fx('points'); if (a.p.id !== meId && !a.live) { a.party = performance.now() + 14e3; go(a, World.SPOTS.ranking); } } }
 }
 function go(a, [tx, ty], then) { const [x, y] = tileOf(a); a.path = World.path(x, y, tx, ty); a.seat = false; a.sofa = null; a.then = then || null; return a.path.length > 0; }
 function toSeat(a) { if (a.seat || a.goingHome) return; a.goingHome = true; go(a, [a.desk.sx, a.desk.sy], () => { a.x = a.sx; a.y = a.sy; a.seat = true; a.goingHome = false; a.dir = 'u'; }); if (!a.path.length) { a.x = a.sx; a.y = a.sy; a.seat = true; a.goingHome = false; a.dir = 'u'; } }
@@ -45,6 +45,11 @@ function routine(a, now) {   // everyone except the visitor's own character
   if (now < a.next) return; a.next = now + 9e3 + Math.random() * 2e4;
   if (!a.seat && Math.random() < .55) return toSeat(a);
   if (Math.random() < .5) { const h = HAUNTS[Math.random() * HAUNTS.length | 0], t = World.nearest(h[0] + (Math.random() * 3 | 0) - 1, h[1] + (Math.random() * 3 | 0) - 1); if (t) go(a, t, () => { a.dir = 'dlr'[Math.random() * 3 | 0]; }); }
+}
+function remote(a, dt) {   // someone connected from another device: glide to where they say they are
+  const q = a.live, dx = q.x - a.x, dy = q.y - a.y, d = Math.hypot(dx, dy); a.path = []; a.then = null; a.goingHome = false; a.party = 0; a.dir = q.d;
+  if (d > 110) { a.x = q.x; a.y = q.y; } else if (d > .5) { const k = Math.min(d, dt * Math.max(.105, d / 170)); a.x += dx / d * k; a.y += dy / d * k; }
+  a.moving = !!q.w || d > 1.5; a.seat = q.s === 1 && !a.moving; a.sofa = q.s === 2 && !a.moving;
 }
 function follow(a, dt, speed) {
   let left = speed * dt; a.moving = false;
@@ -130,6 +135,9 @@ let capsBlocked = 0;
 function capsule(p, [x, y], arca) { const X = x * T + 1, Y = (y + 1) * T - 42, k = Math.min(1, pts(p) / arca), ok = k >= 1; px(X, Y, 22, 42, '#15181a'); px(X + 1, Y + 1, 20, 40, '#4a5158'); px(X + 1, Y + 1, 20, 1, '#8a929a'); px(X + 3, Y + 4, 16, 28, ok ? '#1d5a44' : '#101c1a'); const h = Math.round(28 * k); px(X + 3, Y + 32 - h, 16, h, ok ? '#3fb487' : '#23604c'); px(X + 5, Y + 6, 2, 20, 'rgba(210,255,235,.28)'); px(X + 3, Y + 35, 16, 3, '#17191b'); px(X + 4, Y + 36, Math.round(14 * k), 1, ok ? '#7bc88a' : '#ffaa33'); if (ok) cx.drawImage(S2.sprite(S2.codeOf(p), 'd', 0, 'stand', p.ceo), 0, 0, 24, 30, X, Y + 5, 22, 27); }
 function holo(x, y, c, title, rows) { const X = x * T, Y = y * T - 62, w = 96, h = 46; cx.globalAlpha = .16; px(X, Y, w, h, c); cx.globalAlpha = .7; px(X, Y, w, 1, c); px(X, Y + h - 1, w, 1, c); cx.globalAlpha = 1; label(X + w / 2, Y + 7, title, c, { size: 10, plain: true, min: 1.6 }); rows.forEach((r, i) => label(X + w / 2, Y + 18 + i * 9, r, '#ffe7c2', { size: 9, plain: true, min: 1.6 })); }
 
+// microphone beside the head: grey and crossed = listening, gold = open, green with waves = talking
+function micMark(a, t) { const x = Math.round(a.x) + 13, y = Math.round(a.y) - 38, talk = a.talk > t, c = talk ? '#9be3a8' : a.voice === 2 ? '#ffd34a' : '#8f979e'; px(x - 2, y - 2, 11, 14, 'rgba(8,7,6,.86)'); px(x + 2, y, 3, 6, c); px(x, y + 4, 1, 3, c); px(x + 6, y + 4, 1, 3, c); px(x + 1, y + 7, 5, 1, c); px(x + 3, y + 8, 1, 2, c); if (a.voice === 1) for (let i = 0; i < 8; i++) px(x + i, y + 8 - i, 1, 1, '#ff7a6b'); if (talk) { const k = calm.matches ? 1 : Math.floor(t / 160) % 2; px(x + 10, y + 1, 1, 5, c); if (k) px(x + 12, y - 1, 1, 9, c); } }
+
 function drawStation(t) {
   const z = cam.z, ox = Math.round(cv.width / 2 - cam.x * z), oy = Math.round(cv.height / 2 - cam.y * z); TX = [];
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#040506'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z, 0, 0, z, ox, oy);
@@ -146,8 +154,9 @@ function drawStation(t) {
   const rank = [...S.players].sort((a, b) => pts(b) - pts(a)).slice(0, 3), ideas = S.players.filter(p => p.idea), voting = ideas.filter(p => p.ideaStatus === 'auditoria').length;
   holo(27, 25.6, '#ffaa33', 'RANKING', rank.map((p, i) => `${i + 1}. ${(p.alias || p.name).slice(0, 10)} · ${pts(p)}`)); holo(17, 25.6, '#ffd34a', 'IDEAS', [`${ideas.length} registradas`, `${voting} en votación`, `${ideas.filter(p => p.ideaStatus === 'aprobada').length} aprobadas`]);
   if (meId && near && near.at) { const y = near.y * T - 34 + (calm.matches ? 0 : Math.sin(t / 260) * 2), x = near.x * T + 12; px(x - 3, y, 6, 6, '#190f02'); px(x - 2, y + 1, 4, 4, '#ffd34a'); }
+  for (const a of all) if (a.voice) micMark(a, t);
   label(7 * T, 5 * T - 40, 'EL JUEZ', '#d9b98a'); label(40 * T, 36 * T - 41, 'MAO MERIN', '#ffd34a');
-  for (const a of all) { const p = a.p, me = p.id === meId, zz = asleep(p); label(a.x, a.y + 7, (p.alias || p.name).toUpperCase() + (p.ceo ? ' · CEO' : ''), me ? '#ffffff' : p.ceo ? '#ffd34a' : zz ? '#a08a68' : '#ffd9a3', { me });
+  for (const a of all) { const p = a.p, me = p.id === meId, zz = asleep(p); label(a.x, a.y + 7, (p.alias || p.name).toUpperCase() + (p.ceo ? ' · CEO' : ''), me ? '#ffffff' : a.online ? '#a9efb6' : p.ceo ? '#ffd34a' : zz ? '#a08a68' : '#ffd9a3', { me });
     if (zz && !a.moving) { const k = calm.matches ? 2 : Math.floor(t / 800) % 3; label(a.x + 12 + k * 2, a.y - 36 - k * 4, 'z'.repeat(k + 1), '#a08a68', { plain: true, size: 11 }); }
     const say = working(p) ? clean(p.workingOn) || 'Trabajando' : audited(p) ? 'El Juez revisa su idea' : recent(p.lastActive, 216e5) ? clean(p.status) : ''; if (say) label(a.x, a.y - 43 - (p.ceo ? 6 : 0), say.length > 30 ? say.slice(0, 29) + '…' : say, '#190f02', { bubble: true }); }
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], age = (t - f.t0) / 1000; if (age > 4) { FX.splice(i, 1); continue; } label(f.a.x, f.a.y - 52 - age * 7, f.txt, '#9be3a8', { size: 13 }); }
@@ -173,7 +182,7 @@ function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(60, t - last); last = t; if (!S) return; resize();
   if (S.players.length > capsBlocked) { for (const [x, y] of CAPS.slice(capsBlocked, S.players.length)) World.blockTile(x, y); capsBlocked = S.players.length; }
   const me = actors[meId];
-  for (const a of Object.values(actors)) { if (a === me) { if (view !== 'station' || !steer(a, dt)) follow(a, dt, .105); } else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me ? .055 : .035); }
+  for (const a of Object.values(actors)) { if (a === me) { if (view !== 'station' || !steer(a, dt)) follow(a, dt, .105); } else if (a.live) remote(a, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live ? .055 : .035); }
   if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); }
     const n = me.moving && me.path.length ? null : nearest(me), key = n ? n.k + (n.id || '') + n.name : ''; if (key !== (near ? near.k + (near.id || '') + near.name : '')) { near = n; emit('prompt', n); } }
   moveCam(dt); if (view === 'tsunami') Tsunami.draw(cv, cx, S, mini, t, dt, dpr); else drawStation(t);
@@ -201,10 +210,10 @@ function tap(p) { if (view === 'tsunami') return setView('station'); if (!S) ret
 
 window.Game = {
   on, sync, setView, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, recent, actors, mini, cam, ITEMS,
-  get state() { return S; }, get view() { return view; }, get me() { return meId; }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
+  get state() { return S; }, get view() { return view; }, get me() { return meId; }, get room() { return meId ? roomId : ''; }, sendHome(id) { const a = actors[id]; if (a && id !== meId) { a.live = null; a.sofa = null; toSeat(a); } }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
   enter(id) { meId = id && actors[id] ? id : null; near = null; roomId = ''; const a = actors[meId]; if (a) { a.path = []; a.then = null; a.goingHome = false; a.party = 0; cam.free = false; cam.x = a.x; cam.y = a.y; resize(); cam.tz = homeZoom(); } else { cam.free = true; cam.tz = fitZoom(); } emit('prompt', null); },
   tryLook(id, code) { preview = id && code ? { id, code } : null; },
-  walkTo(roomIdent) { const r = World.ROOMS.find(q => q.id === roomIdent), a = actors[meId]; if (!r) return; if (view !== 'station') setView('station'); const c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
+  walkTo(roomIdent) { const r = World.ROOMS.find(q => q.id === roomIdent), a = actors[meId]; if (!r) return; if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
   focus(id) { const a = actors[id]; if (a) { cam.free = true; cam.x = a.x; cam.y = a.y; cam.tz = homeZoom(); } }, press(k, v) { v ? keys.add(k) : keys.delete(k); },
   start() { paintMini(); requestAnimationFrame(frame); },
 };
