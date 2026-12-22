@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T19:38:14-05:00",
+  "updated": "2026-12-21T19:41:09-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -259,6 +259,26 @@
       "lastActive": "2026-12-21T17:45:44-05:00",
       "joined": "2026-12-21T17:45:44-05:00",
       "agent": "franco"
+    },
+    {
+      "id": "manuel",
+      "name": "Manuel",
+      "alias": "Manuel",
+      "role": "Arquitecto",
+      "shirt": "#e8743b",
+      "hair": "#2b1d14",
+      "skin": "#c68863",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Instalando su Arquitecto IA… 🛠️",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": "2026-12-21T19:41:09-05:00",
+      "joined": "2026-12-21T19:41:09-05:00"
     }
   ],
   "npcs": [
@@ -395,6 +415,11 @@
       "t": "2026-12-21T19:38:14-05:00",
       "who": "juez",
       "text": "⚖️ pre-auditó la idea de Nruto_Marin"
+    },
+    {
+      "t": "2026-12-21T19:41:09-05:00",
+      "who": "manuel",
+      "text": "abordó la estación 🚀 (nuevo integrante)"
     }
   ]
 }
