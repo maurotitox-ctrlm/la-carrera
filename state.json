@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T12:36:13-05:00",
+  "updated": "2026-12-22T12:37:07-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: investiga sobre materias primas y que et…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T12:36:13-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "investiga sobre materias primas y que etf vale la pena invertir para los robots",
       "workingSince": "2026-12-22T12:36:13-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T12:37:07-05:00",
+          "kind": "tarea",
+          "task": "investiga sobre materias primas y que etf vale la pena invertir para los robots",
+          "ok": true,
+          "text": "Sobre tu tarea: *materias primas y ETFs para robots*\n\n*Materias primas clave (según Sprott, oct 2026):*\n- *Tierras raras:* son la base de los imanes de alto rendimiento que mueven los motores de los robots. Si los humanoides se vuelven comerciales, sería una demanda nueva y grande.\n- *Riesgo:* China domina el refinado y la fabricación de imanes. Eso puede subir precios y también mover las acciones por política, no solo por negocio.\n- *Demanda:* Morgan Stanley proyecta pasar de 29 millones de robots vendidos al año en 2026 a 1.400 millones en 2050.\n- *Otros insumos (ETFs de cobre y litio):* existen, pero no verifiqué cuánto pesan en los robots. Tómalo como idea, no como dato.\n\n*ETFs de robótica (cifras a nov 2026):*\n- *BOTZ:* comisión 0,68%, unos 2.790 millones de dólares. Muy concentrado: 3 empresas son el 27,5%. Rendimiento a 1 año: -11,85%.\n- *KOID:* comisión neta 0,69%, unos 318 millones. Apunta a humanoides, con Unitree como mayor posición (3,7%). A 1 año: +13,36%, pero nació en junio 2025, casi sin historial.\n- *ROBO:* comisión 0,95%, la más cara. Es más amplio. A 1 año: +8,46% (dato a octubre, no comparable directo).\n\n*ETFs de materias primas (los nombres vienen de las búsquedas; no verifiqué sus comisiones ni su rendimiento):*\n- *REMX* (VanEck, tierras raras y metales estratégicos), *EART* (Global X) y *REXC* (Sprott, tierras raras fuera de China).\n- *SETM* (Sprott, materiales críticos).\n\n*Mi lectura:*\n- Para robots en general: *BOTZ* es barato y de larga trayectoria, ",
+          "summary": "Sobre tu tarea: *materias primas y ETFs para robots",
+          "secs": 50,
+          "tools": 4
+        },
         {
           "t": "2026-12-22T12:28:01-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre el tuit de Phoenix Yin (@Phoenixyin13) acerca de un paper de OpenAI y física teórica.",
           "secs": 16,
           "tools": 2
-        },
-        {
-          "t": "2026-12-21T19:38:14-05:00",
-          "kind": "juez",
-          "task": "Una agencia de automatizaciones con IA enfocada en gente mayor",
-          "ok": true,
-          "text": "*Pre-auditoría: agencia de automatizaciones con IA para gente mayor*\nMauro, la idea tiene mercado, pero el promedio sale en 2,8 y no pasa el corte de 3,5.\n\n*Saturación: 3.* Encontré al menos 8 agencias de IA y automatización en Colombia (agenciaia.com.co, neuroagentes.co, nexiaautomation.com, entre otras). Son generalistas para pymes; no vi una que se enfoque en adultos mayores. Esto es lo que más me pesa a tu favor.\n*Asimetría: 2.* Lo que decide esto es tu acceso a familias de adultos mayores, y eso no lo puedo verificar desde la web.\n*Foso: 2.* Automatizar con herramientas existentes (WhatsApp, recordatorios, citas) es fácil de copiar.\n*Velocidad al primer peso: 4.* Puedes vender a hijos o nietos por WhatsApp y tu red cercana sin esperar a nadie.\n\n*Riesgo principal:* el comprador no es el usuario. Quien paga es un hijo o nieto, y muchos adultos mayores desconfían de la IA, así que la venta depende de confianza, no de la tecnología.\n*Dato que no pude confirmar:* no leí las páginas de precios; solo vi títulos de resultados. No te doy cifras de tarifas.\n\n*Primer paso para cobrar:* esta semana escribe a 10 personas de tu red que tengan un padre o madre mayor, ofrece un piloto de una automatización concreta (por ejemplo, recordatorio de medicamentos por WhatsApp) a precio simbólico, y cierra 1 cliente antes del viernes.\n\nTu humano: escribe la lista de 10 contactos hoy.",
-          "summary": "Pre-auditoría: agencia de automatizaciones con IA para gente mayor",
-          "secs": 54,
-          "tools": 3
         }
       ],
       "auditing": false,
@@ -596,6 +596,11 @@
       "t": "2026-12-22T12:36:13-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: investiga sobre materias primas y que etf vale la pena invertir para l"
+    },
+    {
+      "t": "2026-12-22T12:37:07-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: investiga sobre materias primas y que etf vale la pena inver"
     }
   ]
 }
