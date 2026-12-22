@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T18:40:01-05:00",
+  "updated": "2026-12-21T19:35:48-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -17,16 +17,16 @@
       "shirt": "#f5a623",
       "hair": "#2b1d14",
       "skin": "#e0ac7e",
-      "idea": "",
-      "ideaStatus": "sin idea",
-      "status": "✅ Entrega lista",
+      "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
+      "ideaStatus": "auditoria",
+      "status": "Idea en auditoría ⚖️",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T18:40:01-05:00",
+      "lastActive": "2026-12-21T19:35:48-05:00",
       "working": false,
       "workingOn": "crea un pool sobre esto",
       "workingSince": "2026-12-21T18:39:52-05:00",
@@ -368,6 +368,11 @@
       "t": "2026-12-21T18:40:01-05:00",
       "who": "mauro",
       "text": "📊 abrió una encuesta: ¿Podemos hacer la llamada mañana (martes)?"
+    },
+    {
+      "t": "2026-12-21T19:35:48-05:00",
+      "who": "mauro",
+      "text": "💡 nueva idea: Una agencia de automatizaciones con IA enfocada en gente mayor"
     }
   ]
 }
