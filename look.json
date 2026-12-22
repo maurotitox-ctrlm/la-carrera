@@ -1,0 +1,298 @@
+{
+ "v": 1,
+ "fields": [
+  {
+   "k": "skin",
+   "n": "Piel",
+   "o": [
+    {
+     "n": "Porcelana",
+     "c": "#f6d7bd"
+    },
+    {
+     "n": "Clara",
+     "c": "#ecc09a"
+    },
+    {
+     "n": "Trigueña clara",
+     "c": "#e0ac7e"
+    },
+    {
+     "n": "Trigueña",
+     "c": "#d09a6a"
+    },
+    {
+     "n": "Canela",
+     "c": "#b97c52"
+    },
+    {
+     "n": "Morena",
+     "c": "#99623c"
+    },
+    {
+     "n": "Oscura",
+     "c": "#74462b"
+    },
+    {
+     "n": "Ébano",
+     "c": "#52301f"
+    }
+   ]
+  },
+  {
+   "k": "hairStyle",
+   "n": "Peinado",
+   "o": [
+    {
+     "n": "Corto"
+    },
+    {
+     "n": "Raya al lado"
+    },
+    {
+     "n": "Rizado"
+    },
+    {
+     "n": "Afro"
+    },
+    {
+     "n": "Largo"
+    },
+    {
+     "n": "Cola"
+    },
+    {
+     "n": "Moño"
+    },
+    {
+     "n": "Cresta"
+    },
+    {
+     "n": "Rapado"
+    },
+    {
+     "n": "Calvo"
+    }
+   ]
+  },
+  {
+   "k": "hair",
+   "n": "Color de pelo",
+   "o": [
+    {
+     "n": "Negro",
+     "c": "#17130f"
+    },
+    {
+     "n": "Castaño oscuro",
+     "c": "#2f1f15"
+    },
+    {
+     "n": "Castaño",
+     "c": "#523420"
+    },
+    {
+     "n": "Caoba",
+     "c": "#6e2f1c"
+    },
+    {
+     "n": "Cobrizo",
+     "c": "#a8562a"
+    },
+    {
+     "n": "Rubio",
+     "c": "#cfa353"
+    },
+    {
+     "n": "Platino",
+     "c": "#ded6c4"
+    },
+    {
+     "n": "Gris",
+     "c": "#81858a"
+    },
+    {
+     "n": "Azul noche",
+     "c": "#2b4a78"
+    },
+    {
+     "n": "Verde mar",
+     "c": "#2b6e64"
+    }
+   ]
+  },
+  {
+   "k": "outfit",
+   "n": "Ropa",
+   "o": [
+    {
+     "n": "Camiseta"
+    },
+    {
+     "n": "Chaqueta"
+    },
+    {
+     "n": "Buzo con capota"
+    },
+    {
+     "n": "Traje"
+    },
+    {
+     "n": "Overol"
+    },
+    {
+     "n": "Bata"
+    },
+    {
+     "n": "Chaleco táctico"
+    },
+    {
+     "n": "Traje espacial"
+    }
+   ]
+  },
+  {
+   "k": "color",
+   "n": "Color principal",
+   "o": [
+    {
+     "n": "Ámbar",
+     "c": "#f5a623"
+    },
+    {
+     "n": "Rojo",
+     "c": "#c8413b"
+    },
+    {
+     "n": "Coral",
+     "c": "#e8743b"
+    },
+    {
+     "n": "Rosa",
+     "c": "#d8699a"
+    },
+    {
+     "n": "Violeta",
+     "c": "#8250df"
+    },
+    {
+     "n": "Azul",
+     "c": "#3f7fc9"
+    },
+    {
+     "n": "Cian",
+     "c": "#1f9fb3"
+    },
+    {
+     "n": "Verde",
+     "c": "#2e9a4f"
+    },
+    {
+     "n": "Oliva",
+     "c": "#7d8a3c"
+    },
+    {
+     "n": "Blanco",
+     "c": "#d9d6cc"
+    },
+    {
+     "n": "Gris",
+     "c": "#70767e"
+    },
+    {
+     "n": "Negro",
+     "c": "#2a2d33"
+    }
+   ]
+  },
+  {
+   "k": "pants",
+   "n": "Pantalón",
+   "o": [
+    {
+     "n": "Azul oscuro",
+     "c": "#2a3350"
+    },
+    {
+     "n": "Jean",
+     "c": "#3f5f8a"
+    },
+    {
+     "n": "Negro",
+     "c": "#1f2126"
+    },
+    {
+     "n": "Gris",
+     "c": "#595e66"
+    },
+    {
+     "n": "Caqui",
+     "c": "#8c7650"
+    },
+    {
+     "n": "Café",
+     "c": "#53392a"
+    },
+    {
+     "n": "Verde militar",
+     "c": "#48523a"
+    },
+    {
+     "n": "Vino",
+     "c": "#5c2530"
+    }
+   ]
+  },
+  {
+   "k": "hat",
+   "n": "Cabeza",
+   "o": [
+    {
+     "n": "Nada"
+    },
+    {
+     "n": "Gorra"
+    },
+    {
+     "n": "Gorro de lana"
+    },
+    {
+     "n": "Sombrero vueltiao"
+    },
+    {
+     "n": "Audífonos"
+    },
+    {
+     "n": "Casco de obra"
+    },
+    {
+     "n": "Visor"
+    }
+   ]
+  },
+  {
+   "k": "face",
+   "n": "Rostro",
+   "o": [
+    {
+     "n": "Sin nada"
+    },
+    {
+     "n": "Gafas"
+    },
+    {
+     "n": "Gafas oscuras"
+    },
+    {
+     "n": "Barba"
+    },
+    {
+     "n": "Bigote"
+    },
+    {
+     "n": "Barba y gafas"
+    }
+   ]
+  }
+ ]
+}
