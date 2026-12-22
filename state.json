@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T01:22:47-05:00",
+  "updated": "2026-12-22T01:23:00-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -345,7 +345,7 @@
       "skin": "#8d5524",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Instalando su Arquitecto IA… 🛠️",
+      "status": "Arquitecto listo en su escritorio 🛰️",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -353,7 +353,8 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T01:22:47-05:00",
-      "joined": "2026-12-22T01:22:47-05:00"
+      "joined": "2026-12-22T01:22:47-05:00",
+      "agent": "yerika"
     }
   ],
   "npcs": [
@@ -550,6 +551,11 @@
       "t": "2026-12-22T01:22:47-05:00",
       "who": "yerika",
       "text": "abordó la estación 🚀 (nuevo integrante)"
+    },
+    {
+      "t": "2026-12-22T01:23:00-05:00",
+      "who": "yerika",
+      "text": "recibió su Arquitecto en la estación 🛰️"
     }
   ]
 }
