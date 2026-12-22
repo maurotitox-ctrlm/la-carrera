@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T20:58:24-05:00",
+  "updated": "2026-12-21T20:59:25-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -196,7 +196,7 @@
       "skin": "#e3b48c",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: sigue por favor con la investigacion es …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -204,10 +204,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T20:58:24-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "sigue por favor con la investigacion es que no trata de buscar un canal que ya l",
       "workingSince": "2026-12-21T20:58:24-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-21T20:59:25-05:00",
+          "kind": "tarea",
+          "task": "sigue por favor con la investigacion es que no trata de buscar un canal que ya lo realice sino un history que tenga sent",
+          "ok": true,
+          "text": "Sobre tu idea de un anime faceless con historia propia, Juanluz, y cómo cambiar el 3% para que no sea copia.\n\n*Lo que verifiqué:*\n*Política de YouTube:* desde el 15 de julio de 2025 el contenido repetitivo o producido en masa se llama \"contenido no auténtico\" y no es monetizable. Lo que tomes de otro creador debes cambiarlo significativamente. (support.google.com/youtube/answer/1311392)\n*Costo de generar video:* Higgsfield API cobra por segundo. Seedance 2.0 a 480p cuesta 0,080 USD/s y Kling 3.0 Standard 0,107 USD/s, precios del 16 de septiembre de 2026. Un minuto de material bruto sale entre 4,80 y 6,42 USD, sin contar repeticiones. (open.higgsfield.ai/pricing)\n*Lo que no encontré:* \"GPT astra 6.3\" no lo pude verificar como herramienta, así que no lo tomo en cuenta. Tampoco encontré casos reales y verificados de anime faceless con ingresos; los resultados fueron páginas de venta.\n\n*El 3% que lo hace único:* no uses un universo existente. Toma un oficio colombiano concreto, por ejemplo un pescador del Pacífico o un relojero de Medellín, y cuenta una historia de misterio de un episodio por semana. Haz que el personaje tenga una regla fija que lo distinga. Así el guion es tuyo.\n\n*Tu acción:* escribe en una página la premisa, el personaje y su regla fija, y graba un piloto de 60 segundos para medir el costo real por minuto.",
+          "summary": "Sobre tu idea de un anime faceless con historia propia, Juanluz, y cómo cambiar el 3% para que no sea copia.",
+          "secs": 57,
+          "tools": 5
+        },
         {
           "t": "2026-12-21T20:54:42-05:00",
           "kind": "tarea",
@@ -461,6 +471,11 @@
       "t": "2026-12-21T20:58:24-05:00",
       "who": "juanluz",
       "text": "🛠️ delegó a su Arquitecto: sigue por favor con la investigacion es que no trata de buscar un cana"
+    },
+    {
+      "t": "2026-12-21T20:59:25-05:00",
+      "who": "juanluz",
+      "text": "📦 entregó: sigue por favor con la investigacion es que no trata de busc"
     }
   ]
 }
