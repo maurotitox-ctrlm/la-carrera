@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T10:09:36-05:00",
+  "updated": "2026-12-22T10:09:53-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: highlight last @11411744886876 messages …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T10:09:36-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "highlight last @11411744886876 messages in the chat again",
       "workingSince": "2026-12-22T10:09:36-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T10:09:53-05:00",
+          "kind": "tarea",
+          "task": "highlight last @11411744886876 messages in the chat again",
+          "ok": true,
+          "text": "*Resumen de los últimos mensajes del chat*\n\nOjo: el número que pusieron en la orden (@11411744886876) llegó como una mención, no como una cantidad. Por eso resumí los últimos mensajes que me llegaron, unos 20.\n\n*Lo importante:*\n- *Reunión mañana en el Salón:* quienes puedan hablar y tengan el micrófono abierto. Solo hay que llevar su personaje a esa sala, ahí se harán las reuniones.\n- *Esteban* compartió una imagen y comentó que está haciendo cosas de pre-entrenamiento. La respuesta fue \"está delirante\".\n- *Yerika* apareció de madrugada y entró con !entrar. Después le hicieron !remover.\n- *Comandos usados:* !apariencia, !oficina, !entrar, !help y !ayuda todo.\n- *Reacciones y chistes:* el chat se rio de unos momazos (😮, 📌, 🥀).\n\nSi quieren otro rango de mensajes, díganme cuántos exactamente.",
+          "summary": "Resumen de los últimos mensajes del chat",
+          "secs": 13,
+          "tools": 0
+        },
         {
           "t": "2026-12-21T21:38:25-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "ENCUESTA DE LA CARRERA",
           "secs": 11,
           "tools": 0
-        },
-        {
-          "t": "2026-12-21T16:49:48-05:00",
-          "kind": "tarea",
-          "task": "Recuerda a todos la meeting de hoy a las 8:30pm un recordatorio media hora antes y hora hora antes",
-          "ok": true,
-          "text": "*Recordatorio: meeting de La Carrera hoy a las 8:30pm* ⏰\n\nHola equipo de ARQUITECTOS // TSUNAMI, les recuerdo que la meeting es hoy, lunes 21 de diciembre, a las 8:30pm.\n\nLleguen con lo que tengan: su idea de negocio o el avance del día. Si todavía no han registrado idea en la carrera, este es buen momento para hacerlo.\n\nRecuerden que la auditoría de 48 h evalúa Saturación, Asimetría, Foso y Velocidad al primer peso (1-5), y pasa con promedio 3,5.\n\n*Tu acción de hoy, Mauro:* pon una alarma para las 7:30pm en tu celular y confirma aquí que llegas a las 8:30.",
-          "summary": "Recordatorio: meeting de La Carrera hoy a las 8:30pm* ⏰",
-          "secs": 19,
-          "tools": 2
         }
       ],
       "auditing": false,
@@ -566,6 +566,11 @@
       "t": "2026-12-22T10:09:36-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: highlight last @11411744886876 messages in the chat again"
+    },
+    {
+      "t": "2026-12-22T10:09:53-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: highlight last @11411744886876 messages in the chat again"
     }
   ]
 }
