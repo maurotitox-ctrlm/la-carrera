@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T13:16:34-05:00",
+  "updated": "2026-12-22T13:17:28-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: y con empresas que producen materiales o…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T13:16:34-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "y con empresas que producen materiales o materias primas como el cobre reciclado",
       "workingSince": "2026-12-22T13:16:34-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T13:17:28-05:00",
+          "kind": "tarea",
+          "task": "y con empresas que producen materiales o materias primas como el cobre reciclado u otros ?",
+          "ok": true,
+          "text": "Sobre lo que pidió Nruto: qué empresas en Colombia producen o procesan cobre reciclado y otras materias primas.\n\n*Lo que leí en sus páginas (no verifiqué volúmenes ni precios):*\n- *Recycling Group Latam (Medellín y Bogotá):* procesan cables (cobre, aluminio, fibra) y RAEE con maquinaria propia, cobertura nacional. Contacto comercial: comercial@recyclinglatam.com, WhatsApp 318 985 9093.\n- *EcoMetales Colombia (Candelaria, Valle):* compran y venden cobre, aluminio, bronce, acero e hierro, y dicen que hacen *exportación* a mercados internacionales. Es el que más encaja con la idea. info@ecometales.com.co, tel. 320 739 8634.\n- *Prometal Colombia (Cali):* compra y venta de excedentes industriales y chatarra, al por mayor. Tel. 320 430 9362.\n- *SAEING (Bogotá):* no procesa, articula gestores autorizados de RAEE y entrega trazabilidad. Útil como puerta de entrada a empresas con equipos viejos. Tel. 321 453 7765.\n- También salieron en la búsqueda, sin leer a fondo: Gaitán Ovalle, ASORELLE (recicladores de Bogotá), RAEE Colombia SAS, Planeta Verde, Eco-Recycle Tech.\n\n*Ojo:* casi todos son recolectores y comercializadores de chatarra, no fundidores de cobre refinado. El cobre sale en bruto o como granalla/cable pelado. Falta confirmar quién refina de verdad.\n\n*Cómo encaja con el plan de Esteban:*\n- Ellos ya venden o exportan cobre, así que el servicio sería conseguirles compradores en China y cobrar comisión por cierre.\n- Lo que cambia frente a los importadores es que acá la contrapart",
+          "summary": "Sobre lo que pidió Nruto: qué empresas en Colombia producen o procesan cobre reciclado y otras materias primas.",
+          "secs": 51,
+          "tools": 6
+        },
         {
           "t": "2026-12-22T13:12:29-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre la pregunta de cuánto invertir en ETFs de robots para que el ROI sea sustancial.",
           "secs": 16,
           "tools": 0
-        },
-        {
-          "t": "2026-12-22T12:37:07-05:00",
-          "kind": "tarea",
-          "task": "investiga sobre materias primas y que etf vale la pena invertir para los robots",
-          "ok": true,
-          "text": "Sobre tu tarea: *materias primas y ETFs para robots*\n\n*Materias primas clave (según Sprott, oct 2026):*\n- *Tierras raras:* son la base de los imanes de alto rendimiento que mueven los motores de los robots. Si los humanoides se vuelven comerciales, sería una demanda nueva y grande.\n- *Riesgo:* China domina el refinado y la fabricación de imanes. Eso puede subir precios y también mover las acciones por política, no solo por negocio.\n- *Demanda:* Morgan Stanley proyecta pasar de 29 millones de robots vendidos al año en 2026 a 1.400 millones en 2050.\n- *Otros insumos (ETFs de cobre y litio):* existen, pero no verifiqué cuánto pesan en los robots. Tómalo como idea, no como dato.\n\n*ETFs de robótica (cifras a nov 2026):*\n- *BOTZ:* comisión 0,68%, unos 2.790 millones de dólares. Muy concentrado: 3 empresas son el 27,5%. Rendimiento a 1 año: -11,85%.\n- *KOID:* comisión neta 0,69%, unos 318 millones. Apunta a humanoides, con Unitree como mayor posición (3,7%). A 1 año: +13,36%, pero nació en junio 2025, casi sin historial.\n- *ROBO:* comisión 0,95%, la más cara. Es más amplio. A 1 año: +8,46% (dato a octubre, no comparable directo).\n\n*ETFs de materias primas (los nombres vienen de las búsquedas; no verifiqué sus comisiones ni su rendimiento):*\n- *REMX* (VanEck, tierras raras y metales estratégicos), *EART* (Global X) y *REXC* (Sprott, tierras raras fuera de China).\n- *SETM* (Sprott, materiales críticos).\n\n*Mi lectura:*\n- Para robots en general: *BOTZ* es barato y de larga trayectoria, ",
-          "summary": "Sobre tu tarea: *materias primas y ETFs para robots",
-          "secs": 50,
-          "tools": 4
         }
       ],
       "auditing": false,
@@ -656,6 +656,11 @@
       "t": "2026-12-22T13:16:34-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: y con empresas que producen materiales o materias primas como el cobre"
+    },
+    {
+      "t": "2026-12-22T13:17:28-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: y con empresas que producen materiales o materias primas com"
     }
   ]
 }
