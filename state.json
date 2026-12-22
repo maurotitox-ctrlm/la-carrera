@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T00:22:24-05:00",
+  "updated": "2026-12-22T01:22:47-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -334,6 +334,26 @@
       "lastActive": "2026-12-21T19:41:09-05:00",
       "joined": "2026-12-21T19:41:09-05:00",
       "agent": "manuel"
+    },
+    {
+      "id": "yerika",
+      "name": "Yerika",
+      "alias": "Yerika",
+      "role": "Arquitecto",
+      "shirt": "#19a979",
+      "hair": "#111111",
+      "skin": "#8d5524",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Instalando su Arquitecto IA… 🛠️",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": "2026-12-22T01:22:47-05:00",
+      "joined": "2026-12-22T01:22:47-05:00"
     }
   ],
   "npcs": [
@@ -525,6 +545,11 @@
       "t": "2026-12-22T00:22:24-05:00",
       "who": "mauro",
       "text": "cambió su apariencia"
+    },
+    {
+      "t": "2026-12-22T01:22:47-05:00",
+      "who": "yerika",
+      "text": "abordó la estación 🚀 (nuevo integrante)"
     }
   ]
 }
