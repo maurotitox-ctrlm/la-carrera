@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T12:28:01-05:00",
+  "updated": "2026-12-22T12:36:13-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,17 +52,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: investiga sobre materias primas y que et…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T12:27:42-05:00",
-      "working": false,
-      "workingOn": "si, esvalúa esto como idea y explica",
-      "workingSince": "2026-12-22T12:27:42-05:00",
+      "lastActive": "2026-12-22T12:36:13-05:00",
+      "working": true,
+      "workingOn": "investiga sobre materias primas y que etf vale la pena invertir para los robots",
+      "workingSince": "2026-12-22T12:36:13-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T12:28:01-05:00",
@@ -591,6 +591,11 @@
       "t": "2026-12-22T12:28:01-05:00",
       "who": "mauro",
       "text": "📦 entregó: si, esvalúa esto como idea y explica"
+    },
+    {
+      "t": "2026-12-22T12:36:13-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: investiga sobre materias primas y que etf vale la pena invertir para l"
     }
   ]
 }
