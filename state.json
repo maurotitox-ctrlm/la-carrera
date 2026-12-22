@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T16:56:58-05:00",
+  "updated": "2026-12-22T18:51:18-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Recuerda a todos sobre la reunión en el …",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T15:33:10-05:00",
-      "working": false,
-      "workingOn": "break it down in Spanish for the group",
-      "workingSince": "2026-12-22T15:33:10-05:00",
+      "lastActive": "2026-12-22T18:51:18-05:00",
+      "working": true,
+      "workingOn": "Recuerda a todos sobre la reunión en el salón a las 8:30 una hora antes",
+      "workingSince": "2026-12-22T18:51:18-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T15:33:34-05:00",
@@ -697,6 +697,11 @@
       "t": "2026-12-22T15:33:34-05:00",
       "who": "mauro",
       "text": "📦 entregó: break it down in Spanish for the group"
+    },
+    {
+      "t": "2026-12-22T18:51:18-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: Recuerda a todos sobre la reunión en el salón a las 8:30 una hora ante"
     }
   ]
 }
