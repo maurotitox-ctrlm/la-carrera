@@ -1,6 +1,6 @@
 // Characters: original pixel art drawn in code from a "look" (see look.json). One canvas per look + pose, cached.
 (() => {
-const SW = 24, SH = 38, FOOT = 36;   // sprite size; FOOT = the row where the shoes touch the floor
+const SW = 24, SH = 38, FOOT = 36, BODY = 8;   // sprite size; FOOT = the row where the shoes touch the floor
 let CAT = null;                      // look.json
 const cache = new Map();
 
@@ -11,16 +11,16 @@ const okHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
 
 // "32514072" -> {skin:'#..', hairStyle:2, ...}; null when the code does not fit the catalogue
 function decode(code) {
-  if (!CAT || !/^[0-9a-z]+$/.test(code || '') || code.length !== CAT.fields.length) return null;
+  if (!CAT || !/^[0-9a-z]+$/.test(code || '') || code.length < BODY || code.length > CAT.fields.length) return null;   // looks saved before pets existed have fewer digits
   const out = {};
-  for (let i = 0; i < code.length; i++) {
-    const f = CAT.fields[i], n = parseInt(code[i], 36), o = f.o[n];
+  for (let i = 0; i < CAT.fields.length; i++) {
+    const f = CAT.fields[i], n = parseInt(code[i] || '0', 36), o = f.o[n];
     if (!o) return null;
     out[f.k] = o.c || n;
   }
   return out;
 }
-const encode = idx => idx.map(n => n.toString(36)).join('');
+const encode = idx => idx.map(n => n.toString(36)).join(''), full = code => code.padEnd(CAT.fields.length, '0');
 
 function nearest(field, c) {
   const a = hex(c); let best = 0, bd = 1e9;
@@ -132,7 +132,7 @@ function outline(c, col = [9, 8, 8]) {
   g.putImageData(im, 0, 0); return c;
 }
 function sprite(code, dir, fr, pose, crown) {
-  const flip = dir === 'l', d = flip ? 's' : dir === 'r' ? 's' : dir, key = [code, dir, fr, pose, crown ? 1 : 0].join();
+  code = code.slice(0, BODY); const flip = dir === 'l', d = flip ? 's' : dir === 'r' ? 's' : dir, key = [code, dir, fr, pose, crown ? 1 : 0].join();
   let c = cache.get(key); if (c) return c;
   c = paint(decode(code) || decode('2010a000'), d, fr, pose, crown);
   if (flip) { const f = document.createElement('canvas'); f.width = SW; f.height = SH; const g = f.getContext('2d'); g.translate(SW, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); c = f; }
@@ -158,5 +158,5 @@ function portrait(code, crown, size = 1) {   // head and shoulders for the side 
   const c = document.createElement('canvas'); c.width = 22; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#3a3732'; g.fillRect(0, 0, 22, 22);
   const s = sprite(code, 'd', 0, 'stand', crown); g.drawImage(s, 1, 0, 22, 25, 0, crown ? 2 : 1, 22, 25); return c;
 }
-window.Sprites = { SW, SH, FOOT, shade, hash, outline, decode, encode, codeOf, sprite, juez, mao, portrait, setCatalogue(c) { CAT = c; }, get cat() { return CAT; } };
+window.Sprites = { SW, SH, FOOT, shade, hash, outline, decode, encode, full, codeOf, sprite, juez, mao, portrait, setCatalogue(c) { CAT = c; }, get cat() { return CAT; } };
 })();

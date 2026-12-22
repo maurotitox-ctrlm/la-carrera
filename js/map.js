@@ -1,7 +1,7 @@
 // The station: rooms, walls, furniture, lights and collisions. Everything is original art drawn in code.
 // Units: 1 tile = 24 world pixels. Rooms are floor rectangles; the three rows above a room are its back wall.
 (() => {
-const T = 24, W = 48, H = 40, PW = W * T, PH = H * T, { shade, outline } = Sprites;
+const T = 24, W = 48, H = 47, PW = W * T, PH = H * T, { shade, outline } = Sprites;
 
 const ROOMS = [
   { id: 'tribunal', name: 'Tribunal', x: 1, y: 3, w: 13, h: 7, tint: '#2b2522', about: 'El Juez revisa las ideas' },
@@ -11,7 +11,7 @@ const ROOMS = [
   { id: 'vestuario', name: 'Vestuario', x: 1, y: 18, w: 9, h: 11, tint: '#25262b', about: 'Cambia la apariencia de tu personaje' },
   { id: 'sala', name: 'Sala de arquitectos', x: 11, y: 18, w: 26, h: 11, tint: '#282624', about: 'Los puestos de trabajo y los tableros' },
   { id: 'arca', name: 'Arca', x: 38, y: 18, w: 9, h: 11, tint: '#1f2826', about: 'Las cápsulas de quienes se salvan' },
-  { id: 'salon', name: 'Salón', x: 1, y: 32, w: 15, h: 7, tint: '#2c2521', about: 'Descanso y música' },
+  { id: 'salon', name: 'Salón', x: 1, y: 32, w: 15, h: 14, tint: '#2c2521', about: 'Debates, pitch, juegos y voz' },
   { id: 'esclusa', name: 'Esclusa', x: 17, y: 32, w: 14, h: 7, tint: '#25272a', about: 'Entrada a la estación' },
   { id: 'archivo', name: 'Archivo', x: 32, y: 32, w: 15, h: 7, tint: '#262521', about: 'Entregas de los agentes. Aquí atiende Mao Merin' },
 ];
@@ -23,6 +23,13 @@ const DESKS = [];
 for (const [y, xs] of [[18, [20, 25, 16, 29]], [21, [20, 25, 16, 29]], [18, [12, 33]], [21, [12, 33]], [27, [20, 25, 16, 29, 12, 33]], [24, [12, 33]]]) for (const x of xs) DESKS.push({ x, y, sx: x + 1, sy: y + 1 });
 const CEO_SEAT = { x: 22, y: 5, sx: 23, sy: 6 };
 const SPOTS = { juez: [7, 7], ranking: [28, 26], ideas: [18, 26], spawn: [23, 36], ark: [42, 21], sofa: [[4, 35], [6, 35], [9, 36], [11, 34]], stars: [[37, 5], [43, 5]], bench: [[3, 9], [11, 9]] };
+
+// the Salon's stage, in world pixels: a table with two chairs, twelve seats around it and a podium. The numbers of the
+// seats are the ones relay/src/stage.js hands out. The game table has two chairs
+const STAGE = { x: 204, y: 1000, star: { x: 158, y: 1004, dir: 'r' }, chair: { x: 250, y: 1004, dir: 'l' }, host: { x: 204, y: 884, dir: 'd' }, seats: [] };
+for (let k = 0; k < 12; k++) { const a = (k + .5) * Math.PI / 6; STAGE.seats.push({ x: Math.round(204 + 144 * Math.sin(a)), y: Math.round(998 - 84 * Math.cos(a)), dir: 'dllllu'[k] || 'urrrrd'[k - 6] }); }
+const FOUR = { x: 264, y: 862, seats: [{ x: 228, y: 860, dir: 'r' }, { x: 300, y: 860, dir: 'l' }] };
+const outer = (x, y) => x >= 17 && y >= 40;   // outside the hull: the ship docked at the airlock
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rnd = (() => { let s = 90210; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -40,7 +47,8 @@ const block = (x, y, w = 1, h = 1) => { for (let j = y; j < y + h; j++) for (let
 const roomAt = (x, y) => ROOMS.find(r => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) || null;
 
 // ---------------------------------------------------------------- floor and walls
-const isFloor = new Uint8Array(W * H);
+const isFloor = new Uint8Array(W * H), face = new Uint8Array(W * H);   // face: the two rows of a back wall
+const STRIPE = { tribunal: '#6b3a2c', observatorio: '#2c5866', arca: '#2c6650', vestuario: '#4b4a78', salon: '#7a4a2a' };
 for (const [x, y, w, h] of [...ROOMS.map(r => [r.x, r.y, r.w, r.h]), ...DOORS]) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { solid[j * W + i] = 0; isFloor[j * W + i] = 1; }
 
 function floorPlates(g, r) {
@@ -56,6 +64,18 @@ function floorPlates(g, r) {
   }
 }
 function carpet(g, x, y, w, h, c) { const X = x * T, Y = y * T; R(g, X, Y, w * T, h * T, c); for (let j = 0; j < h * T; j += 2) for (let i = (j / 2) % 2 * 2; i < w * T; i += 4) R(g, X + i, Y + j, 1, 1, shade(c, .09)); g.strokeStyle = shade(c, .3); g.strokeRect(X + 3.5, Y + 3.5, w * T - 7, h * T - 7); grit(g, X, Y, w * T, h * T, w * h * 12, .13); }
+
+const oval = (g, x, y, rx, ry, c, dots) => { for (let j = -ry; j < ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((j + .5) / ry) ** 2))); R(g, x - w, y + j, w * 2, 1, c); if (dots && j % 2 === 0) for (let i = -w + 2 + (j / 2 & 1) * 2; i < w - 1; i += 4) R(g, x + i, y + j, 1, 1, dots); } };
+function arena(g) { const { x, y } = STAGE; oval(g, x, y, 173, 103, '#241512'); oval(g, x, y, 171, 101, '#8a6526'); oval(g, x, y, 169, 99, '#43231f', '#532d28'); oval(g, x, y, 112, 62, '#8a6526'); oval(g, x, y, 110, 60, '#2f1a17', '#3a211d'); }
+function space(g) {   // seen from the overview: stars, the docked shuttle, a dish and the solar wings
+  const X = 17 * T, Y = 40 * T, w = 31 * T, h = 7 * T; R(g, X, Y, w, h, '#05070b'); for (let i = 0; i < 90; i++) R(g, X + (rnd() * w | 0), Y + (rnd() * h | 0), 1, 1, i % 5 ? '#46515e' : '#ffe2b8');
+  const s = 576; bev(g, s - 18, Y, 36, 20, '#4a4e55'); R(g, s - 14, Y + 7, 28, 2, '#17191b'); R(g, s - 14, Y + 13, 28, 2, '#b9791c');
+  for (const k of [-1, 1]) for (let i = 0; i < 46; i++) R(g, k < 0 ? s - 34 - i : s + 33 + i, Y + 62 + (i >> 1), 1, 40 - (i >> 1), i % 9 ? (k < 0 ? '#6f767e' : '#4f555c') : '#3a3e44');
+  for (let j = 0; j < 118; j++) { const m = j < 12 ? 22 + j : j < 74 ? 34 : Math.round(34 - (j - 74) ** 1.6 / 22); if (m < 3) break; R(g, s - m, Y + 20 + j, m * 2, 1, '#8b929a'); R(g, s - m, Y + 20 + j, Math.ceil(m * .5), 1, '#a9b0b7'); R(g, s + m - Math.ceil(m * .4), Y + 20 + j, Math.ceil(m * .4), 1, '#5f666e'); }
+  R(g, s - 34, Y + 48, 68, 3, '#d98a1f'); R(g, s - 34, Y + 53, 68, 1, '#5f666e'); for (const i of [-20, -6, 8]) R(g, s + i, Y + 60, 11, 7, '#17212b'); bev(g, s - 14, Y + 86, 28, 13, '#1b3140'); R(g, s - 11, Y + 88, 9, 3, '#6fb0c4'); for (const i of [-26, 18]) bev(g, s + i, Y + 24, 9, 12, '#3a3e44');
+  bev(g, X + 34, Y, 6, 26, '#4a4e55'); oval(g, X + 37, Y + 34, 21, 12, '#6f767e'); oval(g, X + 37, Y + 36, 17, 9, '#3a3f46'); R(g, X + 36, Y + 30, 2, 16, '#c9ced3'); R(g, X + 35, Y + 45, 4, 3, '#c8413b');
+  bev(g, 40 * T, Y, 8, 126, '#4a4e55'); for (const [px, py] of [[33.2, 18], [33.2, 74], [41, 18], [41, 74]]) { const a = px * T, b = Y + py; bev(g, a, b, 148, 40, '#2c3a4a'); for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) R(g, a + 4 + i * 16, b + 4 + j * 17, 14, 15, (i + j) % 3 ? '#16304a' : '#1c3d5c'); R(g, a + 4, b + 4, 142, 1, '#4d7da3'); }
+}
 
 function wallFace(g, x, y, w, style) {   // w tiles wide, 2 tiles tall
   const X = x * T, Y = y * T, PX = w * T, c = '#33363b';
@@ -74,13 +94,13 @@ function lamp(g, px, py, c = '#ffc56b', r = 105, a = .8) { bev(g, px - 13, py, 2
 function buildShell(g) {
   for (const r of ROOMS) floorPlates(g, r);
   for (const [x, y, w, h] of DOORS) { const X = x * T, Y = y * T; R(g, X, Y, w * T, h * T, '#1d1f22'); for (let i = 0; i < h * T; i += 6) R(g, X, Y + i, w * T, 1, '#2c2f33'); grit(g, X, Y, w * T, h * T, 60); }
-  carpet(g, 2, 34, 9, 4, '#3b2420'); carpet(g, 5, 6, 5, 3, '#33201f'); carpet(g, 21, 6, 6, 2, '#332a18');
+  carpet(g, 2, 33, 6, 4, '#3b2420'); arena(g); space(g); carpet(g, 5, 6, 5, 3, '#33201f'); carpet(g, 21, 6, 6, 2, '#332a18');
   // back walls: any floor cell whose upper neighbour is not floor gets a two-tile face above it
-  for (const r of ROOMS) { let run = null; const st = { tribunal: '#6b3a2c', observatorio: '#2c5866', arca: '#2c6650', vestuario: '#4b4a78', salon: '#7a4a2a' }[r.id];
+  for (const r of ROOMS) { let run = null; const st = STRIPE[r.id];
     for (let x = r.x; x <= r.x + r.w; x++) { const open = x < r.x + r.w && !isFloor[(r.y - 1) * W + x]; if (open && run === null) run = x; if (!open && run !== null) { wallFace(g, run, r.y - 2, x - run, st); run = null; } } }
   // wall tops: every solid cell that touches floor or a wall face
-  const face = new Uint8Array(W * H); for (const r of ROOMS) for (let x = r.x; x < r.x + r.w; x++) for (const y of [r.y - 1, r.y - 2]) if (y >= 0 && !isFloor[y * W + x]) face[y * W + x] = 1;
-  const top = (x, y) => inside(x, y) && !isFloor[y * W + x] && !face[y * W + x];
+  for (const r of ROOMS) for (let x = r.x; x < r.x + r.w; x++) for (const y of [r.y - 1, r.y - 2]) if (y >= 0 && !isFloor[y * W + x]) face[y * W + x] = 1;
+  const top = (x, y) => inside(x, y) && !isFloor[y * W + x] && !face[y * W + x] && !outer(x, y);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (top(x, y)) {
     const X = x * T, Y = y * T, c = '#3d4147'; R(g, X, Y, T, T, c); R(g, X + 4, Y + 4, T - 8, T - 8, '#34373c'); grit(g, X, Y, T, T, 8);
     if (!top(x, y - 1)) { R(g, X, Y, T, 2, '#6a6f77'); R(g, X, Y + 2, T, 2, '#4a4e55'); } if (!top(x, y + 1)) { R(g, X, Y + T - 3, T, 3, '#1b1d20'); R(g, X, Y + T - 4, T, 1, '#575c64'); }
@@ -102,7 +122,7 @@ function buildShell(g) {
 // prop(): a sprite standing on the floor. (x, y) = its left tile and the tile row where it touches the ground.
 function prop(x, y, w, h, fn, o = {}) {
   const c = cv(w + 2, h + 2), g = c.getContext('2d'); g.translate(1, 1); fn(g); if (!o.soft) outline(c);
-  const px = x * T + (o.dx || 0) - 1, base = (y + 1) * T + (o.dy || 0); props.push({ c, x: px, y: base - h - 1, base: base + (o.z || 0) });
+  const px = x * T + (o.dx || 0) - 1, base = (y + 1) * T + (o.dy || 0); props.push({ c, x: px, y: base - h - 1, base: base + (o.z || 0), at: base, tall: o.tall || Math.min(47, h > 38 ? h : h * .8), box: 30 });
   if (o.solid !== false) block(Math.round(x), y, Math.max(1, Math.round((o.sw || w) / T)), o.sh || 1);
 }
 const plant = (x, y, big) => prop(x, y, 22, big ? 44 : 34, g => { const b = big ? 44 : 34; bev(g, 5, b - 12, 12, 11, '#5b4a35'); R(g, 4, b - 13, 14, 3, '#75603f'); for (let i = 0; i < 26; i++) { const a = rnd() * 3.1 + 3.2, d = 5 + rnd() * (b - 20) * .55, px = 10 + Math.cos(a) * d * .7, py = b - 15 + Math.sin(a) * d; R(g, px | 0, py | 0, 3, 4, ['#2f6b3a', '#3f8a4a', '#24532d', '#57a45c'][i % 4]); } }, { sw: 24 });
@@ -116,14 +136,22 @@ function deskArt(g, w, wide) {
   bev(g, 4, 0, w - 8, 27, '#4d525a'); R(g, 7, 3, w - 14, 20, '#0d1114'); if (wide) { R(g, w / 2 - 2, 2, 4, 23, '#4d525a'); }
   R(g, 7, 3, w - 14, 1, '#1f272c'); R(g, 6, 24, w - 12, 2, '#2c3036');
 }
+function seatArt(dir, c, trim) {   // a chair by the way it faces; its feet are 2 px above the bottom edge
+  const k = cv(28, 32), g = k.getContext('2d'); if (dir === 'l') { g.translate(28, 0); g.scale(-1, 1); } const legs = () => { R(g, 5, 25, 3, 4, '#17181a'); R(g, 20, 25, 3, 4, '#17181a'); };
+  if (dir === 'd') { bev(g, 2, 2, 24, 18, c); R(g, 5, 6, 18, 12, shade(c, -.22)); R(g, 2, 2, 24, 2, trim); bev(g, 3, 19, 22, 6, shade(c, .1)); legs(); }
+  else if (dir === 'u') { bev(g, 4, 9, 20, 15, c); R(g, 7, 13, 14, 8, shade(c, -.2)); R(g, 4, 9, 20, 2, trim); legs(); }
+  else { bev(g, 2, 4, 6, 19, c); R(g, 2, 4, 6, 2, trim); bev(g, 4, 19, 19, 6, shade(c, .1)); legs(); }
+  return outline(k);
+}
+const setSeat = (s, c, trim) => { const art = Object.fromEntries([...'udlr'].map(d => [d, seatArt(d, c, trim)])); props.push({ c: art[s.dir], x: s.x - 14, y: s.y - 28, base: s.y + (s.dir === 'u' ? 3 : -5), at: s.y, tall: 27, seat: { dir: s.dir, art } }); };
 const deskSprite = cv(74, 50), ceoDesk = cv(98, 50);
 { let g = deskSprite.getContext('2d'); g.translate(1, 1); deskArt(g, 72); outline(deskSprite); g = ceoDesk.getContext('2d'); g.translate(1, 1); deskArt(g, 96, true); R(g, 0, 26, 96, 2, '#d9a53a'); outline(ceoDesk); }
 const chairSprite = cv(22, 26); { const g = chairSprite.getContext('2d'); g.translate(1, 1); chair(g, 0, 0); outline(chairSprite); }
 
 function furnish(g) {
   // -- tribunal
-  prop(5, 5, 96, 40, q => { bev(q, 0, 6, 96, 34, '#5a3a26'); R(q, 0, 4, 96, 5, '#8a5c38'); R(q, 0, 4, 96, 1, '#b98252'); for (let i = 6; i < 90; i += 22) bev(q, i, 14, 18, 21, '#4a2f1e'); R(q, 40, 15, 16, 16, '#b9791c'); R(q, 42, 17, 12, 12, '#4a2f1e'); R(q, 47, 18, 2, 10, '#ffd08a'); R(q, 43, 20, 10, 1, '#ffd08a'); R(q, 43, 21, 3, 3, '#ffd08a'); R(q, 50, 21, 3, 3, '#ffd08a'); });
-  for (const x of [2, 10]) prop(x, 8, 70, 22, q => { bev(q, 0, 0, 70, 9, '#6a4529'); bev(q, 0, 10, 70, 6, '#7d5434'); R(q, 4, 16, 4, 6, '#3a2517'); R(q, 62, 16, 4, 6, '#3a2517'); });
+  prop(5, 5, 96, 40, q => { bev(q, 0, 6, 96, 34, '#5a3a26'); R(q, 0, 4, 96, 5, '#8a5c38'); R(q, 0, 4, 96, 1, '#b98252'); for (let i = 6; i < 90; i += 22) bev(q, i, 14, 18, 21, '#4a2f1e'); R(q, 40, 15, 16, 16, '#b9791c'); R(q, 42, 17, 12, 12, '#4a2f1e'); R(q, 47, 18, 2, 10, '#ffd08a'); R(q, 43, 20, 10, 1, '#ffd08a'); R(q, 43, 21, 3, 3, '#ffd08a'); R(q, 50, 21, 3, 3, '#ffd08a'); }, { tall: 25 });
+  for (const x of [2, 10]) prop(x, 8, 70, 22, q => { bev(q, 0, 0, 70, 9, '#6a4529'); bev(q, 0, 10, 70, 6, '#7d5434'); R(q, 4, 16, 4, 6, '#3a2517'); R(q, 62, 16, 4, 6, '#3a2517'); }, { tall: 13 });
   for (const x of [2, 11]) { const X = x * T; bev(g, X, 28, 42, 26, '#3a2517'); for (let i = 0; i < 12; i++) R(g, X + 3 + i * 3, 31, 2, 9, ['#8a3b32', '#b9791c', '#3f5f8a', '#5c7a45'][i % 4]); for (let i = 0; i < 12; i++) R(g, X + 3 + i * 3, 43, 2, 9, ['#5c7a45', '#8a3b32', '#c9b48a'][i % 3]); }
   plant(1, 4); plant(13, 4);
   // -- bridge: wall screens (the live numbers are drawn on them each frame)
@@ -141,21 +169,33 @@ function furnish(g) {
   for (let x = 2; x < 46; x += 3) { R(g, x * T, 14 * T - 1, 30, 2, '#4a3a1c'); R(g, x * T + 4, 14 * T - 1, 22, 1, '#8a6526'); }
   // -- wardrobe: lockers on the wall, mirror, racks
   for (let i = 0; i < 8; i++) { if (i > 0 && i < 5) continue; const X = (1.2 + i * 1.08) * T; bev(g, X, 16 * T + 6, 24, 40, ['#4b4a6b', '#454462'][i % 2]); for (let k = 0; k < 3; k++) R(g, X + 6, 16 * T + 12 + k * 3, 12, 1, '#23223a'); R(g, X + 18, 16 * T + 26, 2, 5, '#c49a4e'); }
+  R(g, 62, 16 * T + 8, 52, 36, '#8a8f96'); R(g, 65, 16 * T + 11, 46, 30, '#5d7d88'); R(g, 68, 16 * T + 13, 9, 26, '#7fa3ae'); R(g, 80, 16 * T + 13, 3, 26, '#7fa3ae');
   prop(1, 25, 46, 48, q => { R(q, 2, 4, 3, 44, '#5b616a'); R(q, 41, 4, 3, 44, '#5b616a'); R(q, 2, 4, 42, 3, '#7a8089'); ['#c8413b', '#e2b32c', '#3f7fc9', '#2e9a4f', '#d9d6cc'].forEach((c, i) => { R(q, 7 + i * 7, 8, 6, 22 + (i % 2) * 5, c); R(q, 7 + i * 7, 8, 1, 22, shade(c, .25)); R(q, 9 + i * 7, 6, 1, 3, '#17181a'); }); });
   prop(7, 27, 60, 20, q => { bev(q, 0, 0, 60, 9, '#6a4529'); R(q, 4, 9, 4, 10, '#3a2517'); R(q, 52, 9, 4, 10, '#3a2517'); });
   prop(1, 21, 30, 30, q => { bev(q, 0, 4, 30, 26, '#5b4a35'); R(q, 2, 6, 26, 4, '#2a2219'); R(q, 4, 0, 12, 8, '#c8413b'); R(q, 14, 2, 10, 6, '#e6d9b8'); });
   // -- architects' hall
-  const holo = (x, y, c) => prop(x, y, 96, 30, q => { bev(q, 4, 8, 88, 21, '#3f444b'); bev(q, 0, 4, 96, 9, '#5b616a'); R(q, 5, 5, 86, 5, shade(c, -.55)); R(q, 5, 7, 86, 1, c); R(q, 10, 18, 14, 4, '#17191b'); R(q, 72, 18, 14, 4, '#17191b'); R(q, 12, 19, 4, 1, c); }, { sw: 96 });
+  const holo = (x, y, c) => prop(x, y, 96, 30, q => { bev(q, 4, 8, 88, 21, '#3f444b'); bev(q, 0, 4, 96, 9, '#5b616a'); R(q, 5, 5, 86, 5, shade(c, -.55)); R(q, 5, 7, 86, 1, c); R(q, 10, 18, 14, 4, '#17191b'); R(q, 72, 18, 14, 4, '#17191b'); R(q, 12, 19, 4, 1, c); }, { sw: 96, tall: 19 });
   holo(17, 25, '#ffd34a'); holo(27, 25, '#ffaa33');
   for (const [x, y] of [[11, 28], [36, 28], [11, 18], [36, 18]]) plant(x, y, 1);
   // -- ark
   bev(g, 39 * T, 27.2 * T, 7 * T, 16, '#2c4a40'); block(39, 27, 7, 1); R(g, 39 * T + 4, 27.2 * T + 4, 7 * T - 8, 4, '#0e1f1a'); for (let i = 0; i < 20; i++) R(g, 39 * T + 6 + i * 8, 27.2 * T + 5, 4, 2, i % 4 ? '#2f7a5c' : '#7bc88a');
-  // -- lounge
-  prop(3, 34, 96, 34, q => { const c = '#7a3a2e'; bev(q, 0, 0, 96, 22, c); for (const x of [6, 50]) bev(q, x, 10, 40, 14, shade(c, .12)); bev(q, 0, 8, 7, 24, shade(c, -.1)); bev(q, 89, 8, 7, 24, shade(c, -.1)); R(q, 7, 24, 82, 8, shade(c, -.35)); });
-  prop(5, 37, 48, 20, q => { bev(q, 0, 0, 48, 12, '#6a4529'); R(q, 3, 12, 4, 8, '#3a2517'); R(q, 41, 12, 4, 8, '#3a2517'); R(q, 10, 2, 9, 6, '#e6d9b8'); R(q, 28, 2, 5, 5, '#d9d6cc'); R(q, 29, 3, 3, 3, '#3a1f10'); });
+  // -- lounge: sofa by the door, machines along the wall, the game table beside it and the stage below
+  prop(3, 34, 96, 34, q => { const c = '#7a3a2e'; bev(q, 0, 0, 96, 22, c); for (const x of [6, 50]) bev(q, x, 10, 40, 14, shade(c, .12)); bev(q, 0, 8, 7, 24, shade(c, -.1)); bev(q, 89, 8, 7, 24, shade(c, -.1)); R(q, 7, 24, 82, 8, shade(c, -.35)); }, { tall: 23 });
+  prop(4, 36, 48, 18, q => { bev(q, 0, 0, 48, 11, '#6a4529'); R(q, 3, 11, 4, 7, '#3a2517'); R(q, 41, 11, 4, 7, '#3a2517'); R(q, 10, 2, 9, 6, '#e6d9b8'); R(q, 28, 2, 5, 5, '#d9d6cc'); R(q, 29, 3, 3, 3, '#3a1f10'); }, { tall: 11 });
+  prop(8, 32, 34, 54, q => { bev(q, 1, 8, 32, 46, '#2f3a58'); R(q, 1, 2, 32, 9, '#d98a1f'); R(q, 1, 2, 32, 1, '#ffd08a'); R(q, 4, 5, 26, 3, '#4a2706'); R(q, 4, 13, 26, 18, '#0a1012'); q.fillStyle = '#1c7a93'; for (let i = 0; i < 24; i++) q.fillRect(5 + i, 29 - Math.round(10 * Math.exp(-i / 9)), 1, 1 + Math.round(10 * Math.exp(-i / 9))); R(q, 20, 24, 3, 5, '#ffd34a'); R(q, 26, 27, 2, 2, '#c8413b'); bev(q, 0, 32, 34, 7, '#45517a'); R(q, 5, 33, 2, 3, '#17181a'); R(q, 4, 32, 4, 2, '#c8413b'); for (const [i, c] of [[17, '#ffd34a'], [22, '#7bc88a'], [27, '#c8413b']]) R(q, i, 34, 3, 2, c); R(q, 12, 43, 10, 6, '#1b2236'); R(q, 14, 45, 6, 1, '#ffaa33'); });
   prop(12, 32, 34, 50, q => { bev(q, 0, 6, 34, 44, '#6a2f1c'); q.fillStyle = '#b9791c'; q.beginPath(); q.arc(17, 14, 16, Math.PI, 0); q.fill(); R(q, 3, 12, 28, 14, '#1a0f08'); R(q, 5, 14, 24, 10, '#ffaa33'); R(q, 7, 16, 9, 6, '#7a2f12'); R(q, 18, 16, 9, 6, '#2b6e64'); for (let i = 0; i < 6; i++) R(q, 6 + i * 4, 32, 2, 13, '#2a140a'); R(q, 3, 28, 28, 2, '#ffd08a'); });
   prop(14, 32, 40, 40, q => { bev(q, 0, 14, 40, 26, '#4a4e55'); bev(q, 5, 0, 18, 20, '#25282d'); R(q, 8, 4, 12, 3, '#c8413b'); R(q, 10, 12, 8, 6, '#0d0f12'); R(q, 12, 14, 4, 4, '#e6d9b8'); R(q, 27, 6, 6, 9, '#8a5c38'); R(q, 4, 24, 14, 12, '#3a3e44'); R(q, 22, 24, 14, 12, '#3a3e44'); }, { sw: 44 });
-  plant(1, 32, 1); plant(1, 37); plant(15, 38);
+  bev(g, 233, 30 * T + 8, 50, 30, '#4a4e55'); R(g, 236, 30 * T + 11, 44, 24, '#0a1012');   // the arcade's records: the names are drawn live
+  { const X = 180, Y = 30 * T + 8; R(g, X - 1, Y, 3, 6, '#5b616a'); R(g, X - 3, Y + 5, 7, 3, '#c49a4e'); R(g, X - 5, Y + 8, 11, 8, '#d9a53a'); R(g, X - 7, Y + 16, 15, 3, '#b9791c'); R(g, X - 4, Y + 8, 2, 8, '#ffe2a0'); R(g, X - 1, Y + 19, 3, 3, '#5b431e'); }
+  prop(10, 35, 48, 22, q => { bev(q, 0, 0, 48, 13, '#7d5434'); R(q, 4, 13, 4, 9, '#3a2517'); R(q, 40, 13, 4, 9, '#3a2517'); }, { dy: -2, tall: 16 });
+  for (const s of FOUR.seats) setSeat(s, '#4a4e55', '#8a929a');
+  // the stage: podium for the host, table with two microphones, twelve seats in a circle
+  prop(7, 37, 42, 32, q => { bev(q, 2, 8, 38, 24, '#5a3a26'); bev(q, 0, 4, 42, 6, '#8a5c38'); R(q, 0, 4, 42, 1, '#c08a55'); R(q, 14, 14, 14, 13, '#b9791c'); R(q, 16, 16, 10, 9, '#4a2f1e'); R(q, 18, 18, 6, 1, '#ffd08a'); R(q, 18, 21, 6, 1, '#ffd08a'); R(q, 32, 0, 1, 5, '#17181a'); R(q, 31, 0, 3, 3, '#30353b'); }, { dx: 15, sw: 72, tall: 27 });
+  { const k = cv(66, 46), q = k.getContext('2d'); R(q, 26, 24, 14, 16, '#3a2517'); oval(q, 33, 41, 16, 4, '#4a2f1e'); oval(q, 33, 17, 31, 12, '#4a2f1e'); oval(q, 33, 14, 31, 12, '#8a5c38'); oval(q, 33, 14, 28, 10, '#75492b'); R(q, 21, 11, 24, 10, '#17191b'); R(q, 22, 12, 22, 8, '#0a1012');
+    for (const s of [1, -1]) { const x = v => (s > 0 ? v : 65 - v); R(q, x(12) - (s > 0 ? 0 : 1), 11, 2, 2, '#17181a'); R(q, x(11), 6, 1, 6, '#5b616a'); R(q, x(10) - (s > 0 ? 0 : 1), 5, 2, 1, '#5b616a'); R(q, x(9) - (s > 0 ? 1 : 1), 3, 3, 4, '#30353b'); R(q, x(9) - (s > 0 ? 1 : 1), 3, 3, 1, '#ffaa33'); }
+    outline(k); props.push({ c: k, x: STAGE.x - 33, y: STAGE.y - 30, base: STAGE.y + 13, at: STAGE.y + 2, tall: 19, box: 66 }); block(7, 41, 3, 1); }
+  for (const s of STAGE.seats) setSeat(s, '#6b4128', '#a8743f'); for (const s of [STAGE.star, STAGE.chair]) setSeat(s, '#7a3a2e', '#d9a53a');
+  plant(1, 32, 1); plant(1, 45); plant(15, 45);
   // -- airlock
   bev(g, 21 * T, 30 * T + 2, 2 * T - 8, 40, '#3a3e44'); bev(g, 25 * T + 8, 30 * T + 2, 2 * T - 8, 40, '#3a3e44');
   for (const x of [18, 28]) prop(x, 33, 44, 46, q => { bev(q, 0, 0, 44, 46, '#3a3e44'); R(q, 3, 3, 38, 38, '#1a1c1f'); for (const i of [5, 24]) { R(q, i + 1, 7, 13, 12, '#cfd3d6'); R(q, i + 3, 10, 9, 6, '#d98a1f'); R(q, i, 19, 15, 18, '#b9bec2'); R(q, i + 4, 23, 7, 5, '#4a5058'); } });
@@ -169,7 +209,7 @@ function furnish(g) {
 function lampsAll(g) {
   for (const r of ROOMS) { const n = Math.max(1, Math.round(r.w / 6)); for (let i = 0; i < n; i++) { let x = (r.x + (i + .5) * r.w / n) * T; const tx = x / T | 0; if (isFloor[(r.y - 1) * W + tx]) x += 2 * T;
     const c = { observatorio: '#7fd6e6', arca: '#86e0b0', vestuario: '#cfd0ff', salon: '#ffa04d' }[r.id] || '#ffc56b'; lamp(g, x, (r.y - 2) * T + 1, c, r.h > 8 ? 150 : 115, .75); } if (r.h > 8) for (let i = 0; i < n; i++) lights.push({ x: (r.x + (i + .5) * r.w / n) * T, y: (r.y + 8) * T, r: 140, c: '#ffc56b', a: .42 }); }
-  lights.push({ x: 13 * T - 8, y: 33.4 * T, r: 70, c: '#ff9a3d', a: .7 }, { x: 40 * T, y: 35 * T, r: 80, c: '#ffd34a', a: .5 }, { x: 19 * T, y: 24 * T, r: 60, c: '#ffd34a', a: .55 }, { x: 29 * T, y: 24 * T, r: 60, c: '#ffaa33', a: .6 }, { x: 24 * T, y: 5 * T, r: 90, c: '#ffbe5c', a: .5 });
+  lights.push({ x: 13 * T - 8, y: 33.4 * T, r: 70, c: '#ff9a3d', a: .7 }, { x: STAGE.x, y: STAGE.y - 6, r: 118, c: '#ffd9a0', a: .62 }, { x: 208, y: 33.2 * T, r: 46, c: '#5fb7cf', a: .5 }, { x: 40 * T, y: 35 * T, r: 80, c: '#ffd34a', a: .5 }, { x: 19 * T, y: 24 * T, r: 60, c: '#ffd34a', a: .55 }, { x: 29 * T, y: 24 * T, r: 60, c: '#ffaa33', a: .6 }, { x: 24 * T, y: 5 * T, r: 90, c: '#ffbe5c', a: .5 });
 }
 
 // ---------------------------------------------------------------- bake
@@ -190,5 +230,6 @@ function path(x0, y0, x1, y1) {   // breadth-first over tiles, 4 directions; to 
 }
 function nearest(x, y) { for (let r = 0; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && free(x + i, y + j)) return [x + i, y + j]; return null; }
 
-window.World = { T, W, H, PW, PH, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
+const wallArt = id => { const k = cv(144, 48); wallFace(k.getContext('2d'), 0, 0, 6, STRIPE[id]); return k; };   // the walls the map does not show
+window.World = { T, W, H, PW, PH, STAGE, FOUR, face, wallArt, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
 })();

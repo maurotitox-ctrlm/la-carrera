@@ -48,6 +48,9 @@ const SFX = {
   door: t => { hiss(fx, t, .32, .16, 500, 'bandpass', 2600); tone(fx, 90, t, .16, .12, 'sine', { to: 60 }); }, use: t => { tone(fx, 660, t, .09, .1, 'triangle'); tone(fx, 990, t + .07, .16, .09, 'triangle'); },
   points: t => [523, 659, 784, 1047].forEach((f, i) => tone(fx, f, t + i * .08, .24, .11, 'triangle', { send: .3 })), deliver: t => [784, 988, 1319].forEach((f, i) => tone(fx, f, t + i * .11, .4, .07, 'sine', { send: .4 })),
   dress: t => { hiss(fx, t, .16, .13, 1200, 'bandpass', 3400); tone(fx, 740, t + .08, .12, .06, 'triangle'); }, wave: t => { hiss(fx, t, 2.6, .3, 160, 'lowpass', 1500); tone(fx, 55, t, 2.4, .2, 'sine', { to: 34 }); }, no: t => tone(fx, 160, t, .16, .12, 'square', { cut: 700, to: 110 }),
+  count: t => tone(fx, 620, t, .16, .16, 'square', { cut: 1800 }), tick: t => tone(fx, 1180, t, .04, .08, 'square', { cut: 3000 }), gong: t => [98, 147, 233].forEach((f, i) => tone(fx, f, t, 1.6 - i * .3, .16 - i * .03, 'sine', { send: .5 })), sit: t => { tone(fx, 392, t, .12, .11, 'triangle'); tone(fx, 587, t + .1, .2, .11, 'triangle'); },
+  flag: t => { hiss(fx, t, .12, .12, 2400, 'bandpass', 900); tone(fx, 247, t, .14, .1, 'square', { cut: 900 }); }, bell: t => [0, .34].forEach(d => { tone(fx, 1319, t + d, .9, .13, 'sine', { send: .5 }); tone(fx, 2637, t + d, .4, .04, 'sine'); }),
+  jump: t => tone(fx, 330, t, .16, .09, 'square', { cut: 1500, to: 620 }), chip: t => { tone(fx, 988, t, .05, .08, 'square', { cut: 3200 }); tone(fx, 1319, t + .05, .1, .08, 'square', { cut: 3200 }); }, crash: t => { hiss(fx, t, .5, .26, 900, 'lowpass', 160); tone(fx, 140, t, .4, .16, 'sawtooth', { cut: 700, to: 48 }); }, drop: t => tone(fx, 300, t, .09, .14, 'triangle', { to: 190 }),
 };
 window.Sound = {
   TRACKS, get prefs() { return P; }, get running() { return !!ac && ac.state === 'running'; },

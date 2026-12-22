@@ -1,7 +1,7 @@
 // The digital tsunami seen from outside: the station at sea and the wave that grows as the date gets closer.
 (() => {
 let S=null,cv=null,cx=null,D=1;
-const WW=480,WH=270,HZ=176,SR={x:353,y:106,w:58,h:48.3},STX=382,UP=16;
+const WW=480,WH=270,HZ=176,SR={x:357,y:106,w:50,h:49},STX=382,UP=16;
 const wo=document.createElement('canvas');wo.width=WW;wo.height=WH;const qo=wo.getContext('2d');let q=qo;
 const wv=document.createElement('canvas');wv.width=WW*2;wv.height=WH+UP;const qw=wv.getContext('2d');
 function hash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}

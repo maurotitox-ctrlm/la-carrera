@@ -293,6 +293,75 @@
      "n": "Barba y gafas"
     }
    ]
+  },
+  {
+   "k": "pet",
+   "n": "Mascota",
+   "o": [
+    {
+     "n": "Ninguna"
+    },
+    {
+     "n": "Gato"
+    },
+    {
+     "n": "Perro"
+    },
+    {
+     "n": "Chigüiro"
+    },
+    {
+     "n": "Rana"
+    },
+    {
+     "n": "Colibrí"
+    },
+    {
+     "n": "Dron"
+    }
+   ]
+  },
+  {
+   "k": "petColor",
+   "n": "Color de la mascota",
+   "o": [
+    {
+     "n": "Canela",
+     "c": "#b97c52"
+    },
+    {
+     "n": "Negro",
+     "c": "#33363d"
+    },
+    {
+     "n": "Blanco",
+     "c": "#e6e2d8"
+    },
+    {
+     "n": "Gris",
+     "c": "#81858a"
+    },
+    {
+     "n": "Crema",
+     "c": "#e0c79a"
+    },
+    {
+     "n": "Dorado",
+     "c": "#e2b32c"
+    },
+    {
+     "n": "Verde",
+     "c": "#3f9a55"
+    },
+    {
+     "n": "Azul",
+     "c": "#3f7fc9"
+    },
+    {
+     "n": "Rojo",
+     "c": "#c8413b"
+    }
+   ]
   }
  ]
 }

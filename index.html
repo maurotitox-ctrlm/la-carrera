@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#050403">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffaa33' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23190f02' d='M4 3h3v7h5v3H4z'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estacion.css?v=12220300">
+<link rel="stylesheet" href="css/estacion.css?v=12221700">
 </head>
 <body>
 <div class="app">
@@ -22,21 +22,21 @@
   <main class="frame stage">
     <canvas id="st" role="img" aria-label="Mapa de la estación con los personajes del grupo"></canvas>
     <div class="room" id="room" aria-live="polite"></div>
-    <div class="tools"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="snd" aria-label="Sonido" style="font-size:18px">SON</button></div>
-    <button class="map" id="map" aria-label="Mapa: ir a una sala"><canvas width="288" height="240"></canvas></button>
-    <div class="voice" id="voice" aria-live="polite" hidden></div>
-    <button class="btn prompt" id="prompt" hidden></button>
+    <div class="tools"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="eye" aria-pressed="false" hidden><svg viewBox="0 0 13 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h1v2H1zM11 2h1v2h-1zM0 4h1v1H0zM12 4h1v1h-1zM1 5h1v2H1zM11 5h1v2h-1zM2 7h2v1H2zM9 7h2v1H9zM4 8h5v1H4zM5 3h3v3H5z"/></svg></button><button class="btn" id="snd" aria-label="Sonido" style="font-size:18px">SON</button></div>
+    <button class="map" id="map" aria-label="Mapa: ir a una sala"><canvas width="288" height="282"></canvas></button>
+    <section class="hud" id="hud" aria-label="Escenario del Salón" hidden><div id="hudin" aria-live="polite"></div><span class="clock" id="hclock" role="timer"></span></section>
+    <div class="low" id="low"><div class="acts" id="acts" hidden></div><div class="voice" id="voice" aria-live="polite" hidden></div><div class="social" id="social" hidden></div><button class="btn prompt" id="prompt" hidden></button></div>
   </main>
   <aside class="frame side sidebox" id="sidebox" aria-label="Actividad del grupo"><div class="tabs" role="tablist"><button role="tab" data-tab="feed">Actividad</button><button role="tab" data-tab="rank">Ranking</button><button role="tab" data-tab="ideas">Ideas</button></div><div class="scroll" id="side" role="tabpanel"></div></aside>
   <nav class="frame dock" aria-label="Accesos">
     <button class="btn only-s" data-show="crewbox">Grupo</button><button class="btn only-s" data-show="sidebox">Actividad</button>
-    <button class="btn" data-open="puesto">Mi agente</button><button class="btn" data-open="espejo">Apariencia</button><button class="btn hide-s" data-open="mapa">Salas</button><button class="btn hide-s" data-open="tsunami" id="tsu">Tsunami</button><button class="btn hide-s" data-open="guia">Cómo se juega</button><button class="btn only-s" data-open="mas">Más</button>
+    <button class="btn" data-open="puesto">Mi agente</button><button class="btn" data-open="espejo">Apariencia</button><button class="btn hide-s" data-open="mapa">Salas</button><button class="btn hide-s" data-open="stage">Escenario</button><button class="btn hide-s" data-open="tsunami" id="tsu">Tsunami</button><button class="btn hide-s" data-open="guia">Cómo se juega</button><button class="btn only-s" data-open="mas">Más</button>
     <span class="sp hide-s"></span><p class="hide-m hide-s" id="hint"></p>
   </nav>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button class="btn x" id="dx" aria-label="Cerrar">×</button></header><div class="body" id="db"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>La estación necesita JavaScript para mostrarse.</noscript>
-<script defer src="js/sprites.js?v=12220300"></script><script defer src="js/audio.js?v=12220300"></script><script defer src="js/map.js?v=12220300"></script><script defer src="js/tsunami.js?v=12220300"></script><script defer src="js/game.js?v=12220300"></script><script defer src="js/live.js?v=12220300"></script><script defer src="js/ui.js?v=12220300"></script>
+<script defer src="js/sprites.js?v=12221700"></script><script defer src="js/audio.js?v=12221700"></script><script defer src="js/map.js?v=12221700"></script><script defer src="js/pets.js?v=12221700"></script><script defer src="js/fp.js?v=12221700"></script><script defer src="js/tsunami.js?v=12221700"></script><script defer src="js/game.js?v=12221700"></script><script defer src="js/live.js?v=12221700"></script><script defer src="js/salon.js?v=12221700"></script><script defer src="js/juegos.js?v=12221700"></script><script defer src="js/ui.js?v=12221700"></script>
 </body>
 </html>
