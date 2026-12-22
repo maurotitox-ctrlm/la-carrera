@@ -34,7 +34,7 @@ function login() {
   for (const p of S().players) { const b = document.createElement('button'); b.append(pic(p)); b.insertAdjacentHTML('beforeend', `<span>${esc(name(p))}</span><small>${p.ceo ? 'CEO' : p.lastActive ? 'Nivel ' + G.lvl(G.pts(p)) : 'Sin reclamar'}</small>`); b.onclick = () => enter(p.id, true); $('wl').append(b); }
   if ($('wc')) $('wc').onclick = join; $('wn').onclick = newcomer; $('wv').onclick = () => { store.set('me', 'visita'); enter(null); close(); };
 }
-const join = () => sendOne('Conectarte en vivo', '!entrar', 'Envía este mensaje en el grupo. El bot te manda un enlace por privado: ábrelo en este mismo dispositivo. Sirve una vez y vence en 15 minutos. Mientras estés conectado, cualquiera que abra la página verá tu personaje en línea.');
+const join = () => sendOne('Conectarte en vivo', '!entrar', 'Envía este mensaje en el grupo. El bot te manda un enlace por privado: ábrelo en este mismo dispositivo antes de 15 minutos. Solo se hace una vez: después este dispositivo entra solo. Mientras estés conectado, cualquiera que abra la página verá tu personaje en línea.');
 function newcomer() { show('new', 'Crear tu personaje', `<p>Escribe tu nombre. El bot crea tu personaje y tu agente en cerca de un minuto.</p><label class="f">Tu nombre<input id="nn" maxlength="30" autocomplete="given-name"></label>${sender('n')}`); wire('n', () => { const v = $('nn').value.trim(); return v ? `!soy nuevo ${v}` : ''; }); $('nn').focus(); }
 function enter(id, say) {
   G.enter(id); G.tryLook(...pendingArgs()); const p = me(); if (p) store.set('me', p.id); $('who').textContent = p ? name(p) : 'Entrar'; $('hint').textContent = p ? 'Flechas o WASD para caminar, E para usar' : 'Arrastra para mover el mapa'; crew(); roomCard(null);
@@ -110,12 +110,14 @@ G.on.view = v => { $('room').hidden = $('zin').hidden = $('zout').hidden = v !==
 const WHY = { salon: 'Para hablar tienes que estar en el Salón.', navegador: 'Este navegador no permite voz. Abre la página en Chrome, Edge o Safari.', NotAllowedError: 'El navegador no dio permiso para usar el micrófono. Actívalo en los permisos del sitio.', NotFoundError: 'No encontré un micrófono en este dispositivo.', NotReadableError: 'Otra aplicación está usando el micrófono.' };
 const why = e => toast(WHY[e.name] || WHY[e.message] || 'No se pudo conectar la voz. Intenta de nuevo.');
 let voiceKey = '';
+const micIcon = on => `<svg viewBox="0 0 10 10" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h2v5H4zM2 3h1v3H2zM7 3h1v3H7zM3 6h4v1H3zM4 7h2v2H4zM3 9h4v1H3z"/>${on ? '' : `<path fill="#ff7a6b" d="${Array.from({ length: 9 }, (_, i) => `M${i} ${8 - i}h2v1h-2z`).join('')}"/>`}</svg>`;
 function voice() {
   const box = $('voice'), show = Live.enabled && G.view === 'station' && G.room === 'salon' && G.me, v = Live.V, n = Live.inVoice(), ready = Live.id && Live.id === G.me, key = [show, ready, v.on, v.busy, v.mic, v.blocked, n, Live.canVoice, Live.online].join(); if (key === voiceKey) return; voiceKey = key; box.hidden = !show; if (!show) return;
   const had = document.activeElement && document.activeElement.dataset.v, count = n ? `${n} en la voz` : 'Nadie en la voz';
-  box.innerHTML = !ready ? '<small>Voz del Salón</small><button class="btn main" data-v="link">Conectarme para hablar</button>' : !Live.online || !Live.canVoice ? '<small>Voz no disponible en este momento</small>'
-    : v.on ? `<small>${v.blocked ? 'Toca la pantalla para oír' : count}</small><button class="btn ${v.mic ? 'on' : 'main'}" data-v="mic" aria-pressed="${v.mic}" ${v.busy ? 'disabled' : ''}>${v.busy ? 'Conectando' : v.mic ? 'Micrófono activo' : 'Activar micrófono'}</button><button class="btn" data-v="leave" aria-label="Salir de la voz">Salir</button>`
-    : `<small>${count}</small><button class="btn main" data-v="join" ${v.busy ? 'disabled' : ''}>${v.busy ? 'Conectando' : 'Unirme a la voz'}</button>`;
+  const micLabel = v.mic ? 'Apagar micrófono' : 'Activar micrófono';
+  box.innerHTML = !ready ? '<button class="btn main" data-v="link">Conectarme para hablar</button>' : !Live.online || !Live.canVoice ? '<small>Voz no disponible</small>'
+    : v.on ? `<small class="${v.blocked ? '' : 'hide-s'}">${v.blocked ? 'Toca para oír' : count}</small><button class="btn ${v.mic ? 'on' : ''}" data-v="mic" aria-label="${micLabel}" title="${micLabel}" ${v.busy ? 'disabled' : ''}>${micIcon(v.mic)}${v.mic || v.busy ? '' : 'Hablar'}</button><button class="btn" data-v="leave" aria-label="Salir de la voz" title="Salir de la voz">Salir</button>`
+    : `<small class="hide-s">${count}</small><button class="btn main" data-v="join" ${v.busy ? 'disabled' : ''}>${v.busy ? 'Conectando' : 'Unirme a la voz'}</button>`;
   if (had) { const b = box.querySelector(`[data-v="${had}"]`) || box.querySelector('button'); if (b) b.focus(); }
 }
 $('voice').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; ({ link: () => (Live.elsewhere ? Live.resume() : join()), join: () => Live.join().catch(why), leave: () => Live.leave(), mic: () => Live.mic(!Live.V.mic).catch(why) })[b.dataset.v](); };
