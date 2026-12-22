@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T13:17:28-05:00",
+  "updated": "2026-12-22T13:31:32-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,17 +52,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: haz un análisis y aplica auditoría…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T13:16:34-05:00",
-      "working": false,
-      "workingOn": "y con empresas que producen materiales o materias primas como el cobre reciclado",
-      "workingSince": "2026-12-22T13:16:34-05:00",
+      "lastActive": "2026-12-22T13:31:32-05:00",
+      "working": true,
+      "workingOn": "haz un análisis y aplica auditoría",
+      "workingSince": "2026-12-22T13:31:32-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T13:17:28-05:00",
@@ -661,6 +661,11 @@
       "t": "2026-12-22T13:17:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: y con empresas que producen materiales o materias primas com"
+    },
+    {
+      "t": "2026-12-22T13:31:32-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: haz un análisis y aplica auditoría"
     }
   ]
 }
