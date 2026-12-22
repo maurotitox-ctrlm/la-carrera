@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T21:37:45-05:00",
+  "updated": "2026-12-21T21:38:04-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,17 +52,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: para lo último mencionado en este mensaj…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T20:31:51-05:00",
-      "working": false,
-      "workingOn": "resume y explica en español para el grupo",
-      "workingSince": "2026-12-21T20:31:51-05:00",
+      "lastActive": "2026-12-21T21:38:04-05:00",
+      "working": true,
+      "workingOn": "para lo último mencionado en este mensaje propongo construir una marca personal",
+      "workingSince": "2026-12-21T21:38:04-05:00",
       "deliverables": [
         {
           "t": "2026-12-21T20:32:10-05:00",
@@ -509,6 +509,11 @@
       "t": "2026-12-21T20:59:25-05:00",
       "who": "juanluz",
       "text": "📦 entregó: sigue por favor con la investigacion es que no trata de busc"
+    },
+    {
+      "t": "2026-12-21T21:38:04-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: para lo último mencionado en este mensaje propongo construir una marca"
     }
   ]
 }
