@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T12:55:09-05:00",
+  "updated": "2026-12-22T12:56:03-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: cuales son los materiales más valiosos p…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -60,10 +60,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T12:55:09-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "cuales son los materiales más valiosos para la robótica en estos momentos y los ",
       "workingSince": "2026-12-22T12:55:09-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T12:56:03-05:00",
+          "kind": "tarea",
+          "task": "cuales son los materiales más valiosos para la robótica en estos momentos y los materiales que están en transición por e",
+          "ok": true,
+          "text": "Sobre lo de Esteban: los materiales más valiosos en robótica y cómo meterle el negocio de comisión China-LATAM.\n\n*Lo más valioso hoy:*\n1. *Tierras raras para imanes (neodimio, praseodimio, disprosio, terbio):* son los imanes de los motores y actuadores. Es el cuello de botella. Una fuente de abril-noviembre 2026 (REEx) dice que China controla el 94% de los imanes sinterizados y el 59% de los robots instalados. CRU advierte que los humanoides pueden ampliar el déficit proyectado.\n2. *Cobre:* bobinas, cables y electrónica. Sigue siendo la base y el reciclado sí entra en la cadena.\n3. *Litio, níquel, cobalto:* baterías.\n4. *Silicio, galio, germanio:* chips y sensores (dato general, no lo verifiqué hoy).\n\n*En transición (esto es criterio general, no lo confirmé en las fuentes):*\n- Cobre a aluminio o aluminio cobreado en cableado y bobinas donde el peso importa.\n- Imanes con menos disprosio o sin tierras raras (ferrita, motores de reluctancia). Es lo que más persiguen todos por el control de China.\n- Baterías de litio con níquel/cobalto a LFP y sodio-ion.\n- Reciclaje de imanes y de chatarra electrónica como fuente alterna.\n\n*El negocio (idea de Esteban):*\nNo comprar fábricas ni material. Hacer de intermediario y cobrar comisión conectando empresas con proveedores chinos, o con compradores en China, y que ellas pongan su propio capital.\n- *A, exportar a China:* cobre recuperado y chatarra electrónica de LATAM. Ojo: hay que validar normas de importación de chatarra en China y de exp",
+          "summary": "Sobre lo de Esteban: los materiales más valiosos en robótica y cómo meterle el negocio de comisión China-LATAM.",
+          "secs": 52,
+          "tools": 4
+        },
         {
           "t": "2026-12-22T12:48:53-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "summary": "Sobre tu tarea: *tecnología de punta de uso comercial que está dando de qué hablar",
           "secs": 58,
           "tools": 6
-        },
-        {
-          "t": "2026-12-22T10:09:53-05:00",
-          "kind": "tarea",
-          "task": "highlight last @11411744886876 messages in the chat again",
-          "ok": true,
-          "text": "*Resumen de los últimos mensajes del chat*\n\nOjo: el número que pusieron en la orden (@11411744886876) llegó como una mención, no como una cantidad. Por eso resumí los últimos mensajes que me llegaron, unos 20.\n\n*Lo importante:*\n- *Reunión mañana en el Salón:* quienes puedan hablar y tengan el micrófono abierto. Solo hay que llevar su personaje a esa sala, ahí se harán las reuniones.\n- *Esteban* compartió una imagen y comentó que está haciendo cosas de pre-entrenamiento. La respuesta fue \"está delirante\".\n- *Yerika* apareció de madrugada y entró con !entrar. Después le hicieron !remover.\n- *Comandos usados:* !apariencia, !oficina, !entrar, !help y !ayuda todo.\n- *Reacciones y chistes:* el chat se rio de unos momazos (😮, 📌, 🥀).\n\nSi quieren otro rango de mensajes, díganme cuántos exactamente.",
-          "summary": "Resumen de los últimos mensajes del chat",
-          "secs": 13,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -626,6 +626,11 @@
       "t": "2026-12-22T12:55:09-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: cuales son los materiales más valiosos para la robótica en estos momen"
+    },
+    {
+      "t": "2026-12-22T12:56:03-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: cuales son los materiales más valiosos para la robótica en e"
     }
   ]
 }
