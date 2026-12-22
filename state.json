@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T20:53:40-05:00",
+  "updated": "2026-12-21T20:54:42-05:00",
   "season": "Temporada 1 · Diciembre 2026",
   "rules": {
     "respuesta": 1,
@@ -196,7 +196,7 @@
       "skin": "#e3b48c",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: Quiero que investigues la posibilidad de…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -204,10 +204,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-21T20:53:40-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Quiero que investigues la posibilidad de éxito de generar un animé o seudónimo y",
       "workingSince": "2026-12-21T20:53:40-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-21T20:54:42-05:00",
+          "kind": "tarea",
+          "task": "Quiero que investigues la posibilidad de éxito de generar un animé o seudónimo y que sea monetizado por medio de YouTube",
+          "ok": true,
+          "text": "Sobre tu idea de un anime faceless monetizado en YouTube, Juanluz:\n\n*Veredicto:* es posible, pero no como lo hace MAPPA. Según Nao Hirasawa (CEO de Arch), citado por Kotaku, un episodio de alta gama puede costar hasta 1,9 millones de dólares (https://es.kotaku.com/el-fin-del-anime-barato-producir-un-solo-episodio-de-alta-gama-ya-cuesta-casi-2-millones-de-dolares-2000037718). Eso no aplica a un canal pequeño.\n\n*Lo que sí cambia la cuenta:* el anime cae en la banda de entretenimiento. 1of10 (2026) da para entretenimiento un RPM de 0,80 a 2,50 dólares por cada 1.000 vistas, y para gaming de 1 a 3 (https://www.1of10.com/blog/youtube-cpm-rpm-by-niche/). Son rangos orientativos, no datos de tu canal.\n\n*Cuenta simple:* 100.000 vistas a 1,5 dólares de RPM dan unos 150 dólares brutos. Para que pague algo serio necesitas publicar seguido y mantener vistas, no un solo video viral.\n\n*Lo que no encontré:* casos reales y verificados de canales faceless de anime con ingresos. Los resultados fueron páginas de herramientas que venden generadores de video. Tampoco verifiqué el costo de producir por minuto con IA.\n\n*Mi sugerencia de marca:* un estilo visual fijo, un personaje o universo reconocible y episodios cortos con calendario estable.\n\n*Tu siguiente paso:* busca tres canales pequeños de anime faceless en YouTube y anota sus vistas y frecuencia de subida. Así sabremos si hay público antes de invertir.",
+          "summary": "Sobre tu idea de un anime faceless monetizado en YouTube, Juanluz:",
+          "secs": 58,
+          "tools": 5
+        },
         {
           "t": "2026-12-21T16:07:45-05:00",
           "kind": "tarea",
@@ -441,6 +451,11 @@
       "t": "2026-12-21T20:53:40-05:00",
       "who": "juanluz",
       "text": "🛠️ delegó a su Arquitecto: Quiero que investigues la posibilidad de éxito de generar un animé o s"
+    },
+    {
+      "t": "2026-12-21T20:54:42-05:00",
+      "who": "juanluz",
+      "text": "📦 entregó: Quiero que investigues la posibilidad de éxito de generar un"
     }
   ]
 }
