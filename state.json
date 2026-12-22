@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T14:10:34-05:00",
+  "updated": "2026-12-22T15:33:10-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,17 +52,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: break it down in Spanish for the group…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T14:09:41-05:00",
-      "working": false,
-      "workingOn": "revisa el contenido de este reel y busca oportunidades para startups y créditos",
-      "workingSince": "2026-12-22T14:09:41-05:00",
+      "lastActive": "2026-12-22T15:33:10-05:00",
+      "working": true,
+      "workingOn": "break it down in Spanish for the group",
+      "workingSince": "2026-12-22T15:33:10-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T14:10:34-05:00",
@@ -681,6 +681,11 @@
       "t": "2026-12-22T14:10:34-05:00",
       "who": "mauro",
       "text": "📦 entregó: revisa el contenido de este reel y busca oportunidades para"
+    },
+    {
+      "t": "2026-12-22T15:33:10-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: break it down in Spanish for the group"
     }
   ]
 }
