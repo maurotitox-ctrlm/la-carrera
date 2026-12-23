@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T19:30:03-05:00",
+  "updated": "2026-12-22T20:54:31-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -217,14 +217,22 @@
       "skin": "#b97c52",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "¡Recién llegado a la estación!",
+      "status": "Trabajando: estamos reunidos algunos integrantes del…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T16:09:01-05:00"
+      "lastActive": "2026-12-22T20:54:31-05:00",
+      "working": true,
+      "workingOn": "estamos reunidos algunos integrantes del grupo en una llamada, y queremos aprove",
+      "workingSince": "2026-12-22T20:54:31-05:00",
+      "today": {
+        "d": "2026-12-22",
+        "n": 1,
+        "max": 5
+      }
     },
     {
       "id": "juanluz",
@@ -712,6 +720,11 @@
       "t": "2026-12-22T19:02:14-05:00",
       "who": "mauro",
       "text": "🔔 programó un recordatorio (22/12 19:30)"
+    },
+    {
+      "t": "2026-12-22T20:54:31-05:00",
+      "who": "jhon",
+      "text": "🛠️ delegó a su Arquitecto: estamos reunidos algunos integrantes del grupo en una llamada, y quere"
     }
   ]
 }
