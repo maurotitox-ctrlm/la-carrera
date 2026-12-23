@@ -14,8 +14,11 @@ let agreed; try { agreed = localStorage.getItem(OK) === 'si'; } catch { agreed =
 
 // ---------------------------------------------------------------- the player
 // loaded: number of the song it has; paused: someone stopped it on this device; blocked: the browser waits for a tap;
-// lead: how far ahead to aim when it has to jump, because every jump costs this device a moment
-let tv = null, up = false, born = 0, rest = 0, loaded = 0, state = -1, paused = false, blocked = false, broken = 0, again = 0, moved = 0, fixes = 0, lead = .5, vol = -1;
+// lead: how far ahead to aim when it has to jump, because every jump costs this device a moment;
+// ad: the last moment an advert was seen. YouTube does not say it: the song is 'not started' and yet its time moves
+let tv = null, up = false, born = 0, rest = 0, loaded = 0, state = -1, paused = false, blocked = false, broken = 0, again = 0, moved = 0, fixes = 0, lead = .5, vol = -1, clock = 0, ticks = 0, ad = -1e5;
+const START = 1.5;   // what a video takes to load. The relay starts a new song that much later, and whoever arrives in the middle aims that far ahead
+const advert = () => state === -1 && performance.now() - ad < 3e3;
 const song = () => { const m = Live.music; return m && m.on && m.on.at ? m.on : null; };
 const script = () => new Promise((ok, no) => {
   const late = setTimeout(() => no(new Error('tiempo')), 15e3), done = () => { clearTimeout(late); ok(window.YT); }; if (window.YT && window.YT.Player) return done();
@@ -34,13 +37,17 @@ function sync() {
   if (!s || !agreed) return; if (!up) return create();
   const t = performance.now(), at = (Live.now() - s.at) / 1e3, v = Math.round(Sound.prefs.music * (Live.V.on ? .3 : 1)); if (v !== vol) tv.setVolume(vol = v);   // lower while they talk
   if (loaded !== s.n) {
-    loaded = s.n; blocked = false; fixes = 0; moved = t; state = -1; if (at * 1e3 < s.len - 1500) tv[paused ? 'cueVideoById' : 'loadVideoById']({ videoId: s.id, startSeconds: Math.max(0, at) }); return paint();
+    loaded = s.n; blocked = false; fixes = 0; moved = t; state = -1; if (at * 1e3 < s.len - 1500) tv[paused ? 'cueVideoById' : 'loadVideoById']({ videoId: s.id, startSeconds: Math.max(0, at + START) }); return paint();
   }
   if (at * 1e3 > s.len) return;
-  if (!paused && !blocked && (state === -1 || state === 5) && t - moved > 6e3) { blocked = true; return paint(); }   // not every browser says that it is waiting for a tap
+  if (!paused && !blocked && (state === -1 || state === 5) && t - Math.max(moved, ad) > 6e3) { blocked = true; return paint(); }   // not every browser says that it is waiting for a tap
   if (state !== 1 || t - moved < 5e3) return;
   const d = tv.getCurrentTime() - at; if (Math.abs(d) < (fixes < 3 ? 2 : 6)) return;   // from one home to another nobody notices two seconds, and everybody notices a jump. A slow phone stops chasing
   if (fixes && Math.abs(d) < 4) lead = Math.max(0, Math.min(3, lead - d)); fixes++; moved = t; tv.seekTo(at + lead, true);
+}
+function pulse() {   // once a second
+  const now = up && loaded && tv.getCurrentTime() || 0; ticks = state === -1 && now !== clock ? ticks + 1 : 0; clock = now;
+  if (ticks > 1) { ad = performance.now(); blocked = false; }
 }
 function change(v) {
   state = v; if (v === 1) paused = blocked = false;
@@ -62,7 +69,7 @@ let drawn = '', voted = 0;
 const skipText = (s, m) => (s.who === Live.id ? 'Saltar' : `Saltar (${m.skips} de ${Math.floor(crew() / 2) + 1})`), skipOff = (s, m) => (voted === s.n && m.skips ? 'disabled' : '');
 function paint() {
   const s = song(), m = Live.music, box = $('tune'); if (!s || $('rock').hidden) return;
-  const note = performance.now() < rest ? 'No se pudo abrir YouTube en este dispositivo. Se reintenta solo.' : broken === s.n ? 'YouTube no deja oírla en este dispositivo.' : blocked ? 'Toca el video para oírla.' : paused ? 'En pausa en este dispositivo.' : from(s);
+  const note = performance.now() < rest ? 'No se pudo abrir YouTube en este dispositivo. Se reintenta solo.' : broken === s.n ? 'YouTube no deja oírla en este dispositivo.' : blocked ? 'Toca el video para oírla.' : advert() ? 'Primero va un anuncio de YouTube.' : paused ? 'En pausa en este dispositivo.' : from(s);
   const html = !agreed ? `<p>${esc(nm(s.who))} puso música en la rocola.</p><small>Suena con YouTube. Si la oyes, aceptas las ${TERMS} y el <button class="lnk" data-r="notice">aviso de privacidad</button>.</small><div class="row"><button class="btn main" data-r="yes">Oírla</button><button class="btn" data-r="off">Ahora no</button></div>`
     : `<p>${link(s)}</p><small>${icon('watch?v=' + esc(s.id))}${note}</small><div class="row">${tele ? '<button class="btn main" data-r="tele">Dejar la tele</button>' : ''}${paused ? '<button class="btn main" data-r="play">Seguir oyendo</button>' : ''}<button class="btn" data-r="ask">Pedir otra</button>${ready() && !(tele && paused) ? `<button class="btn" data-r="skip" ${skipOff(s, m)}>${skipText(s, m)}</button>` : ''}${tele ? '' : '<button class="btn" data-r="off" title="Dejar de oír la rocola en este dispositivo">Cerrar</button>'}</div>`;
   if (html === drawn) return; drawn = html; const had = box.contains(document.activeElement) && document.activeElement.dataset.r; box.innerHTML = html; if (had) { const b = box.querySelector(`[data-r="${had}"]`); if (b) b.focus(); }
@@ -155,6 +162,6 @@ function done(r) {   // the first match goes in at once; the others stay at hand
 
 new ResizeObserver(() => document.documentElement.style.setProperty('--rock', $('rock').offsetHeight + 'px')).observe($('rock'));   // the panels leave this much room, so they never cover the player
 Live.on.music = () => { sync(); paint(); list(); };
-setInterval(() => { sync(); paint(); }, 1000);
-window.Rocola = { panel, hear, privacy: () => privacy(), tele: () => watch(!tele), get agreed() { return agreed; }, get hears() { return hears; }, get tv() { return up ? tv : null; }, get now() { return { loaded, state, paused, blocked, broken, fixes, lead, tele }; } };
+setInterval(() => { pulse(); sync(); paint(); }, 1000);
+window.Rocola = { panel, hear, privacy: () => privacy(), tele: () => watch(!tele), get agreed() { return agreed; }, get hears() { return hears; }, get tv() { return up ? tv : null; }, get now() { return { loaded, state, paused, blocked, broken, fixes, lead, tele, ad: advert() }; } };
 })();
