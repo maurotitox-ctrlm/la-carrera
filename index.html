@@ -7,8 +7,22 @@
 <meta name="description" content="La estación en vivo del grupo Arquitectos: ideas, agentes, ranking y la cuenta regresiva del tsunami digital.">
 <meta name="theme-color" content="#050403">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffaa33' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23190f02' d='M4 3h3v7h5v3H4z'/%3E%3C/svg%3E">
+<script>
+// One file that does not arrive (a drop of the mobile network) leaves half a page that never connects. It opens again by itself, once; if that is not enough, it says so
+{
+  let missing = false;
+  const first = () => { try { if (sessionStorage.getItem('falta')) return false; sessionStorage.setItem('falta', '1'); return true; } catch { return false; } };   // without storage it could go round for ever, so it only says so
+  const say = () => { const t = document.getElementById('toast'), b = document.createElement('button'); t.textContent = 'La página no cargó completa.'; b.textContent = 'Recargar'; b.onclick = () => location.reload(); t.append(b); t.hidden = false; };
+  addEventListener('error', e => {
+    const s = e.target, url = s.tagName === 'SCRIPT' ? s.src : s.rel === 'stylesheet' ? s.href : ''; if (missing || !url || !url.startsWith(location.origin)) return;
+    missing = true; if (first()) { window.reopening = true; location.reload(); return; }
+    if (document.getElementById('toast')) say(); else addEventListener('DOMContentLoaded', say);
+  }, true);
+  addEventListener('load', () => { if (!missing) try { sessionStorage.removeItem('falta'); } catch { } });
+}
+</script>
 <link rel="preload" href="assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estacion.css?v=12230238">
+<link rel="stylesheet" href="css/estacion.css?v=12230310">
 </head>
 <body>
 <div class="app">
@@ -38,6 +52,6 @@
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button class="btn x" id="dx" aria-label="Cerrar">×</button></header><div class="body" id="db"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>La estación necesita JavaScript para mostrarse.</noscript>
-<script defer src="js/sprites.js?v=12230238"></script><script defer src="js/audio.js?v=12230238"></script><script defer src="js/map.js?v=12230238"></script><script defer src="js/pets.js?v=12230238"></script><script defer src="js/fp.js?v=12230238"></script><script defer src="js/tsunami.js?v=12230238"></script><script defer src="js/game.js?v=12230238"></script><script defer src="js/live.js?v=12230238"></script><script defer src="js/salon.js?v=12230238"></script><script defer src="js/juegos.js?v=12230238"></script><script defer src="js/rocola.js?v=12230238"></script><script defer src="js/ui.js?v=12230238"></script>
+<script defer src="js/sprites.js?v=12230310"></script><script defer src="js/audio.js?v=12230310"></script><script defer src="js/map.js?v=12230310"></script><script defer src="js/pets.js?v=12230310"></script><script defer src="js/fp.js?v=12230310"></script><script defer src="js/tsunami.js?v=12230310"></script><script defer src="js/game.js?v=12230310"></script><script defer src="js/live.js?v=12230310"></script><script defer src="js/salon.js?v=12230310"></script><script defer src="js/juegos.js?v=12230310"></script><script defer src="js/rocola.js?v=12230310"></script><script defer src="js/ui.js?v=12230310"></script>
 </body>
 </html>

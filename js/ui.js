@@ -207,6 +207,6 @@ async function boot() {
   mute(); try { Sprites.setCatalogue(await (await fetch('look.json', { cache: 'no-cache' })).json()); await document.fonts.load('16px VT323').catch(() => {}); } catch (e) { console.warn('catalogue', e); roomCardError(); setTimeout(boot, 2e4); return; }
   if (await load()) begin(); setInterval(async () => { if (document.hidden) return; if (await load()) begin(); }, 2e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) load().then(ok => ok && begin()); });
 }
-boot();
+if (!window.reopening) boot();   // index.html: a file is missing and the page is opening again
 window.UI = { route, enter, close, show, toast, tools, crew, esc, join, waLink, mute, get kind() { return dlg.open ? current : null; } };
 })();
