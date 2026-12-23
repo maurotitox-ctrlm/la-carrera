@@ -29,7 +29,7 @@ function report(force) { const m = where(); if (!m) return; const k = JSON.strin
 function connect() {
   clearTimeout(retry); if (!RELAY || elsewhere || (ws && ws.readyState < 2)) return;
   const s = ws = new WebSocket(RELAY.replace(/^http/, 'ws') + '/ws'); sent = '';
-  s.onopen = () => { heard = Date.now(); s.send(JSON.stringify({ t: 'hi', token: token.get() || undefined })); };
+  s.onopen = () => { heard = Date.now(); s.send(JSON.stringify({ t: 'hi', av: 1, token: token.get() || undefined })); };
   s.onmessage = e => { if (ws !== s) return; heard = Date.now(); if (e.data !== 'pong') hear(JSON.parse(e.data)); };
   s.onclose = e => ended(s, e.code); setTimeout(() => { if (ws === s && s.readyState === 0) { s.close(); ended(s, 0); } }, 9e3);
 }

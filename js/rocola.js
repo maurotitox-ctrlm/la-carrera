@@ -2,13 +2,15 @@
 // the same second. The relay decides what plays and since when (music.js); this file shows it, plays it and keeps it in time.
 // The sound comes from YouTube's own player, whose rules are: always in sight, at least 200 by 200 pixels, nothing on top.
 (() => {
-const $ = id => document.getElementById(id), G = Game, KEY = 'lacarrera.rocola', esc = s => UI.esc(s), nm = id => Salon.nm(id);
+const $ = id => document.getElementById(id), G = Game, KEY = 'lacarrera.rocola', OK = 'lacarrera.aviso', esc = s => UI.esc(s), nm = id => Salon.nm(id);
 const ready = () => !!Live.id && Live.id === G.me, crew = () => Live.people.size + (Live.id ? 1 : 0);
 const WHY = { nada: 'No encontré esa canción. Prueba con el nombre y el artista.', sitio: 'Ese enlace no sirve aquí. Pega uno de YouTube o escribe el nombre.', privada: 'No se puede abrir esa lista. Tiene que ser pública o no listada, y las mezclas automáticas de YouTube no sirven.', vacia: 'Esa lista no tiene canciones que se puedan poner aquí.', bloqueada: 'YouTube no deja reproducir esa fuera de su sitio. Prueba con otra versión.', larga: 'Dura más de 15 minutos. Busca una versión más corta.',
   repetida: 'Esa canción ya está sonando o en la fila.', tope: 'Ya tienes 5 canciones en la fila. Espera a que suene una.', lleno: 'La fila está llena.', lista: 'Ya hay una lista puesta. La cambia quien la puso.', rol: 'Esa lista la quita quien la puso.', fase: 'Esa canción ya cambió.', cupo: 'Hoy ya se usaron todas las búsquedas por nombre. Con un enlace de YouTube sí puedes.', llave: 'La rocola todavía no está activada.', youtube: 'YouTube no respondió. Intenta de nuevo.', rapido: 'Espera un segundo y vuelve a intentar.', salon: 'Acércate a la rocola para poner música.' };
 const why = e => WHY[e.message] || Salon.WHY[e.message] || 'No se pudo. Intenta de nuevo.';
+const TERMS = '<a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">condiciones de YouTube</a>', icon = to => `<a href="https://www.youtube.com/${to}" target="_blank" rel="noopener"><img class="yt" src="assets/youtube.svg" width="26" height="18" alt="YouTube"></a>`;   // YouTube asks for both: its terms and its icon, next to what comes from it
 const link = s => `<a href="https://www.youtube.com/watch?v=${esc(s.id)}" target="_blank" rel="noopener">${esc(s.title)}</a>`, from = s => `${s.list ? 'De la lista de' : 'La pidió'} ${esc(nm(s.who))}`;
 let hears; try { hears = localStorage.getItem(KEY) !== 'no'; } catch { hears = true; }   // whether this device wants the music
+let agreed; try { agreed = localStorage.getItem(OK) === 'si'; } catch { agreed = false; }   // whether someone accepted the notice on this device
 
 // ---------------------------------------------------------------- the player
 // loaded: number of the song it has; paused: someone stopped it on this device; blocked: the browser waits for a tap;
@@ -26,10 +28,10 @@ function create() {
     .catch(failed);
 }
 function sync() {
-  const s = hears && Sound.prefs.on ? song() : null, box = $('rock'); G.show.juke = !!song(); Sound.aside(!!s);
+  const s = hears && Sound.prefs.on ? song() : null, box = $('rock'); G.show.juke = !!song(); Sound.aside(!!s && agreed); box.classList.toggle('ask', !agreed);
   if (!s && loaded) { loaded = 0; if (up) tv.stopVideo(); }
   if (box.hidden === !!s) { box.hidden = !s; box.parentNode.classList.toggle('music', !!s); }
-  if (!s) return; if (!up) return create();
+  if (!s || !agreed) return; if (!up) return create();
   const t = performance.now(), at = (Live.now() - s.at) / 1e3, v = Math.round(Sound.prefs.music * (Live.V.on ? .3 : 1)); if (v !== vol) tv.setVolume(vol = v);   // lower while they talk
   if (loaded !== s.n) {
     loaded = s.n; blocked = false; fixes = 0; moved = t; state = -1; if (at * 1e3 < s.len - 1500) tv[paused ? 'cueVideoById' : 'loadVideoById']({ videoId: s.id, startSeconds: Math.max(0, at) }); return paint();
@@ -61,11 +63,12 @@ const skipText = (s, m) => (s.who === Live.id ? 'Saltar' : `Saltar (${m.skips} d
 function paint() {
   const s = song(), m = Live.music, box = $('tune'); if (!s || $('rock').hidden) return;
   const note = performance.now() < rest ? 'No se pudo abrir YouTube en este dispositivo. Se reintenta solo.' : broken === s.n ? 'YouTube no deja oírla en este dispositivo.' : blocked ? 'Toca el video para oírla.' : paused ? 'En pausa en este dispositivo.' : from(s);
-  const html = `<p>${link(s)}</p><small>${note}</small><div class="row">${tele ? '<button class="btn main" data-r="tele">Dejar la tele</button>' : ''}${paused ? '<button class="btn main" data-r="play">Seguir oyendo</button>' : ''}<button class="btn" data-r="ask">Pedir otra</button>${ready() && !(tele && paused) ? `<button class="btn" data-r="skip" ${skipOff(s, m)}>${skipText(s, m)}</button>` : ''}${tele ? '' : '<button class="btn" data-r="off" title="Dejar de oír la rocola en este dispositivo">Cerrar</button>'}</div>`;
+  const html = !agreed ? `<p>${esc(nm(s.who))} puso música en la rocola.</p><small>Suena con YouTube. Si la oyes, aceptas las ${TERMS} y el <button class="lnk" data-r="notice">aviso de privacidad</button>.</small><div class="row"><button class="btn main" data-r="yes">Oírla</button><button class="btn" data-r="off">Ahora no</button></div>`
+    : `<p>${link(s)}</p><small>${icon('watch?v=' + esc(s.id))}${note}</small><div class="row">${tele ? '<button class="btn main" data-r="tele">Dejar la tele</button>' : ''}${paused ? '<button class="btn main" data-r="play">Seguir oyendo</button>' : ''}<button class="btn" data-r="ask">Pedir otra</button>${ready() && !(tele && paused) ? `<button class="btn" data-r="skip" ${skipOff(s, m)}>${skipText(s, m)}</button>` : ''}${tele ? '' : '<button class="btn" data-r="off" title="Dejar de oír la rocola en este dispositivo">Cerrar</button>'}</div>`;
   if (html === drawn) return; drawn = html; const had = box.contains(document.activeElement) && document.activeElement.dataset.r; box.innerHTML = html; if (had) { const b = box.querySelector(`[data-r="${had}"]`); if (b) b.focus(); }
 }
 function skip() { const s = Live.music && Live.music.on; if (!s) return; voted = s.n; Live.act('music', 'skip', { s: s.n }).catch(e => { voted = 0; UI.toast(why(e)); paint(); list(); }); }
-$('tune').onclick = e => { const b = e.target.closest('[data-r]'); if (b) ({ play: resume, ask: panel, skip, tele: () => watch(false), off: () => { hear(false); UI.toast('Apagaste la rocola en este dispositivo.', ['Volver a oírla', () => hear(true)]); } })[b.dataset.r](); };
+$('tune').onclick = e => { const b = e.target.closest('[data-r]'); if (b) ({ play: resume, ask: panel, skip, tele: () => watch(false), yes: agree, notice: () => privacy(), off: () => { hear(false); UI.toast('Apagaste la rocola en este dispositivo.', ['Volver a oírla', () => hear(true)]); } })[b.dataset.r](); };
 
 // ---------------------------------------------------------------- the television of the Salon
 // Whoever comes up to it sees the video on its screen. The player stays where it is in the page, because moving it would load it
@@ -86,7 +89,7 @@ function put(q) {
   placed = css; box.style.cssText = css; const r = document.documentElement.style; if (q) r.setProperty('--tele', `${Math.round(s.top + (q.y + T.h * q.z) / d + 8)}px`); else r.removeProperty('--tele');   // the notices go below the picture
 }
 function watch(v) {
-  if (v && !song()) return; if (v && !Sound.prefs.on) return UI.toast('El sonido está apagado en este dispositivo.', ['Encender el sonido', () => { Sound.set('on', true); UI.mute(); watch(true); }]);
+  if (v && !song()) return; if (v && !agreed) return privacy(() => watch(true)); if (v && !Sound.prefs.on) return UI.toast('El sonido está apagado en este dispositivo.', ['Encender el sonido', () => { Sound.set('on', true); UI.mute(); watch(true); }]);
   if (v && !hears) hear(true); if (v === tele) return; tele = v; app.classList.remove('tight'); app.classList.toggle('tele', v); paint(); if (!v) { G.watch(null); return put(null); }
   placed = null; box.style.position = 'fixed'; const q = place(); put(q);   // measured without the room it takes beside the map
   if (!q) { watch(false); return UI.toast('En esta pantalla no cabe la tele. El video se ve junto al mapa.'); }
@@ -99,12 +102,27 @@ function follow() {
 }
 G.on.tele = v => { if (!v) watch(false); };
 
+// ---------------------------------------------------------------- the notice
+// YouTube asks for a privacy notice that is always at hand and accepted before the first use. Until then this device does not
+// open its player and shows nothing that came from it
+function agree() { agreed = true; try { localStorage.setItem(OK, 'si'); } catch { /* private mode */ } sync(); paint(); }
+function privacy(next) {
+  UI.show('privacidad', 'Privacidad', `<p>La rocola usa los servicios de la API de YouTube. Al usarla aceptas este aviso y las ${TERMS}. Lo que hace Google con los datos está en su <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad</a>.</p>${agreed ? '' : '<div class="row"><button class="btn main" id="qa">Aceptar</button></div>'}
+  <h3>Qué recibe YouTube</h3><p>Lo que se busca en la rocola, sin el nombre de quien lo busca. Cuando el video se abre en tu dispositivo, YouTube también recibe tu dirección IP, puede guardar cookies y puede mostrar anuncios.</p>
+  <h3>Qué guarda la estación</h3><p>Tu personaje, tus puntos, tu actividad en el juego, tus ideas y las canciones que pides, hasta que suenan. Las búsquedas se guardan sin tu nombre durante 29 días como máximo. En tu dispositivo quedan tus ajustes y tu conexión. Lo que escribes en esta página y la voz no se guardan.</p>
+  <h3>Quién lo ve</h3><p>Esta página es pública: cualquiera que la abra ve los personajes, los puntos, la actividad, el escenario y lo que suena. Lo que se escribe aquí y la voz solo llegan a quienes están conectados. GitHub publica la página y Cloudflare lleva la conexión en vivo y la voz, así que ambos reciben tu dirección IP.</p>
+  <p>Para preguntar algo o pedir que se borre, escríbele al CEO en el grupo de WhatsApp.</p>`);
+  if (!agreed) $('qa').onclick = () => { agree(); UI.close(); if (next) next(); };
+}
+
 // ---------------------------------------------------------------- asking for music
 let busy = false;
 function panel() {
   if (Live.online && !Live.music) return UI.route('sonido');   // the relay has no key yet
+  if (!agreed) return privacy(panel);
   if (ready() && G.room !== 'salon') { UI.close(); return G.useItem('rocola'); }   // the character walks there, and the panel opens on arrival
-  UI.show('rocola', 'Rocola', `<div id="qh"></div>${ready() ? '<form class="find" id="qf"><label class="f">Canción o enlace de YouTube<input id="qq" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="Karol G Provenza"></label><button class="btn main" id="qb">Poner</button></form><div id="qr" role="status"></div>' : '<p>Para poner música tienes que estar conectado.</p><div class="row"><button class="btn main" id="qc">Conectarme</button></div>'}<div id="ql"></div><p class="mut">Con el enlace de una lista de YouTube, sus canciones suenan una tras otra. La música viene de YouTube: al usar la rocola aceptas sus <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">condiciones</a> y la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad de Google</a>.</p>`);
+  UI.show('rocola', 'Rocola', `<div id="qh"></div>${ready() ? '<form class="find" id="qf"><label class="f">Canción o enlace de YouTube<input id="qq" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="Karol G Provenza"></label><button class="btn main" id="qb">Poner</button></form><div id="qr" role="status"></div>' : '<p>Para poner música tienes que estar conectado.</p><div class="row"><button class="btn main" id="qc">Conectarme</button></div>'}<div id="ql"></div><p class="mut">${icon('')}Con el enlace de una lista de YouTube, sus canciones suenan una tras otra. Al usar la rocola aceptas las ${TERMS} y el <button class="lnk" id="qp">aviso de privacidad</button>.</p>`);
+  $('qp').onclick = () => privacy();
   if ($('qc')) $('qc').onclick = () => { if (Live.elsewhere) { Live.resume(); UI.close(); } else UI.join(); };
   if ($('qf')) { $('qf').onsubmit = e => { e.preventDefault(); const q = $('qq').value.trim(); if (q) ask(q); }; $('qq').focus(); }
   $('ql').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; if (b.dataset.q === 'skip') return skip(); if (b.dataset.q === 'tele') { UI.close(); return ready() ? G.useItem('tele') : watch(true); } b.disabled = true; Live.act('music', b.dataset.q, { s: b.dataset.s }).catch(x => { UI.toast(why(x)); list(); }); };
@@ -138,5 +156,5 @@ function done(r) {   // the first match goes in at once; the others stay at hand
 new ResizeObserver(() => document.documentElement.style.setProperty('--rock', $('rock').offsetHeight + 'px')).observe($('rock'));   // the panels leave this much room, so they never cover the player
 Live.on.music = () => { sync(); paint(); list(); };
 setInterval(() => { sync(); paint(); }, 1000);
-window.Rocola = { panel, hear, tele: () => watch(!tele), get hears() { return hears; }, get tv() { return up ? tv : null; }, get now() { return { loaded, state, paused, blocked, broken, fixes, lead, tele }; } };
+window.Rocola = { panel, hear, privacy: () => privacy(), tele: () => watch(!tele), get agreed() { return agreed; }, get hears() { return hears; }, get tv() { return up ? tv : null; }, get now() { return { loaded, state, paused, blocked, broken, fixes, lead, tele }; } };
 })();
