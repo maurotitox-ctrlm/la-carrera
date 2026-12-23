@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T21:25:00-05:00",
+  "updated": "2026-12-22T21:25:38-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: revisa como va el proceso de la actualiz…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T21:25:00-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "revisa como va el proceso de la actualización en Hermes",
       "workingSince": "2026-12-22T21:25:00-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-22T21:25:38-05:00",
+          "kind": "tarea",
+          "task": "revisa como va el proceso de la actualización en Hermes",
+          "ok": true,
+          "text": "Sobre el proceso de actualización de Hermes: *no se ha actualizado, sigue en la v0.21.5* (compilación del 24 de sep de 2026).\n\n*Estado actual:*\n- Hermes está instalado y corriendo (5 procesos activos hoy desde las 12:13).\n- Dice que hay actualización pendiente: va atrasado unos 52.000 commits (el estado de git marca 62.669; la cifra cambia según la revisión, pero es un atraso enorme).\n\n*Qué pasó con los intentos:*\n- Solo hay dos intentos registrados, ambos el *5 de nov*, y ninguno aplicó nada.\n- El primero se frenó porque había procesos de Hermes abiertos (la app de escritorio y el backend), que bloquean archivos en Windows.\n- El segundo falló por tiempo: el git fetch al repositorio remoto no respondió en 300 segundos. Resultado: \"failed\", mismo commit antes y después.\n- Desde entonces no hay intentos nuevos.\n\n*Ojo:*\n- La copia de seguridad antes de actualizar está desactivada en la configuración.\n- Hay archivos locales modificados en el repo (uv.lock y algo de website), que podrían dar conflicto al actualizar.\n- Un salto tan grande puede romper cosas: lo prudente es respaldar primero.\n\n*Siguiente paso:* cerrar la app de Hermes y correr `hermes update` con buena conexión. No lo ejecuté porque detiene el servicio y cambia el PC; si Mauro lo autoriza, lo hago.",
+          "summary": "Sobre el proceso de actualización de Hermes: *no se ha actualizado, sigue en la v0.21.5* (compilación del 24 de sep de 2026).",
+          "secs": 34,
+          "tools": 14
+        },
         {
           "t": "2026-12-22T18:51:39-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre lo que pidió Nruto: qué empresas en Colombia producen o procesan cobre reciclado y otras materias primas.",
           "secs": 51,
           "tools": 6
-        },
-        {
-          "t": "2026-12-22T13:12:29-05:00",
-          "kind": "tarea",
-          "task": "dame un ejemplo de propuesta comercial para enviarles",
-          "ok": true,
-          "text": "Sobre lo de Nruto: modelo de propuesta comercial para las empresas importadoras (cambien lo que va entre corchetes).\n\n*Asunto:* Proveedores verificados en China para [componente], sin que usted ponga la logística\n\nHola [Nombre], buenas.\n\nSomos [nombre del grupo], un equipo que conecta empresas colombianas con fábricas y proveedores en China. Vimos que ustedes ya importan [componentes: motores, sensores, tarjetas, etc.] y creemos que podemos ayudarles a comprar mejor.\n\n*Qué hacemos:*\n- Buscamos y verificamos 2 o 3 proveedores para lo que usted necesita\n- Pedimos cotización y muestras a su nombre\n- Los acompañamos en la negociación y el seguimiento hasta el despacho\n\n*Cómo cobramos:* una comisión de [X]% sobre cada compra cerrada. Si usted no compra, no paga nada. La compra la hace usted directo con su propio capital.\n\n*Para empezar:* nos dice un producto que hoy le cueste caro o le cueste conseguir, y en [5] días hábiles le enviamos comparativo de precios y proveedores.\n\n¿Le sirve una llamada de 15 minutos esta semana?\n\nQuedamos atentos,\n[Nombre] · [WhatsApp] · [correo]\n\n*Ojo antes de enviar:* pongan un porcentaje real y tengan ya al menos un contacto en China comprobado, para no prometer algo que no pueden cumplir.",
-          "summary": "Sobre lo de Nruto: modelo de propuesta comercial para las empresas importadoras (cambien lo que va entre corchetes).",
-          "secs": 13,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -747,6 +747,11 @@
       "t": "2026-12-22T21:25:00-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: revisa como va el proceso de la actualización en Hermes"
+    },
+    {
+      "t": "2026-12-22T21:25:38-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: revisa como va el proceso de la actualización en Hermes"
     }
   ]
 }
