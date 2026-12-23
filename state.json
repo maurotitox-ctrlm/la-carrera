@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T20:54:48-05:00",
+  "updated": "2026-12-22T21:25:00-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "⚠️ Tarea falló",
+      "status": "Trabajando: revisa como va el proceso de la actualiz…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T19:02:14-05:00",
-      "working": false,
-      "workingOn": "Recuerda a todos sobre la reunión en el salón a las 8:30 una hora antes",
-      "workingSince": "2026-12-22T18:51:18-05:00",
+      "lastActive": "2026-12-22T21:25:00-05:00",
+      "working": true,
+      "workingOn": "revisa como va el proceso de la actualización en Hermes",
+      "workingSince": "2026-12-22T21:25:00-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T18:51:39-05:00",
@@ -742,6 +742,11 @@
       "t": "2026-12-22T20:54:48-05:00",
       "who": "jhon",
       "text": "📦 entregó: estamos reunidos algunos integrantes del grupo en una llamad"
+    },
+    {
+      "t": "2026-12-22T21:25:00-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: revisa como va el proceso de la actualización en Hermes"
     }
   ]
 }
