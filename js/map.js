@@ -29,6 +29,7 @@ const SPOTS = { juez: [7, 7], ranking: [28, 26], ideas: [18, 26], spawn: [23, 36
 const STAGE = { x: 204, y: 1000, star: { x: 158, y: 1004, dir: 'r' }, chair: { x: 250, y: 1004, dir: 'l' }, host: { x: 204, y: 884, dir: 'd' }, seats: [] };
 for (let k = 0; k < 12; k++) { const a = (k + .5) * Math.PI / 6; STAGE.seats.push({ x: Math.round(204 + 144 * Math.sin(a)), y: Math.round(998 - 84 * Math.cos(a)), dir: 'dllllu'[k] || 'urrrrd'[k - 6] }); }
 const FOUR = { x: 264, y: 862, seats: [{ x: 228, y: 860, dir: 'r' }, { x: 300, y: 860, dir: 'l' }] };
+const TELE = { x: 56, y: 726, w: 56, h: 35 };   // the picture of the television, on the wall by the door
 const outer = (x, y) => x >= 17 && y >= 40;   // outside the hull: the ship docked at the airlock
 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -188,6 +189,7 @@ function furnish(g) {
   bev(g, 233, 30 * T + 8, 50, 30, '#4a4e55'); R(g, 236, 30 * T + 11, 44, 24, '#0a1012');   // the arcade's records: the names are drawn live
   { const X = 180, Y = 30 * T + 8; R(g, X - 1, Y, 3, 6, '#5b616a'); R(g, X - 3, Y + 5, 7, 3, '#c49a4e'); R(g, X - 5, Y + 8, 11, 8, '#d9a53a'); R(g, X - 7, Y + 16, 15, 3, '#b9791c'); R(g, X - 4, Y + 8, 2, 8, '#ffe2a0'); R(g, X - 1, Y + 19, 3, 3, '#5b431e'); }
   prop(10, 35, 48, 22, q => { bev(q, 0, 0, 48, 13, '#7d5434'); R(q, 4, 13, 4, 9, '#3a2517'); R(q, 40, 13, 4, 9, '#3a2517'); }, { dy: -2, tall: 16 });
+  prop(2, 32, 64, 22, q => { bev(q, 0, 0, 64, 17, '#6a4529'); R(q, 0, 0, 64, 1, '#a8743f'); for (const x of [4, 44]) { R(q, x, 4, 16, 10, '#2a1a10'); for (let i = 0; i < 12; i++) R(q, x + 2 + i % 4 * 3 + 1, 5 + (i >> 2) * 3, 1, 2, '#5b3a22'); } R(q, 23, 4, 18, 10, '#17110c'); R(q, 25, 6, 9, 3, '#0e1a18'); R(q, 26, 7, 5, 1, '#7bc88a'); R(q, 36, 6, 2, 2, '#ffaa33'); R(q, 25, 11, 14, 1, '#30353b'); R(q, 4, 17, 4, 5, '#3a2517'); R(q, 56, 17, 4, 5, '#3a2517'); }, { dx: 4 });   // under the television
   for (const s of FOUR.seats) setSeat(s, '#4a4e55', '#8a929a');
   // the stage: podium for the host, table with two microphones, twelve seats in a circle
   prop(7, 37, 42, 32, q => { bev(q, 2, 8, 38, 24, '#5a3a26'); bev(q, 0, 4, 42, 6, '#8a5c38'); R(q, 0, 4, 42, 1, '#c08a55'); R(q, 14, 14, 14, 13, '#b9791c'); R(q, 16, 16, 10, 9, '#4a2f1e'); R(q, 18, 18, 6, 1, '#ffd08a'); R(q, 18, 21, 6, 1, '#ffd08a'); R(q, 32, 0, 1, 5, '#17181a'); R(q, 31, 0, 3, 3, '#30353b'); }, { dx: 15, sw: 72, tall: 27 });
@@ -206,6 +208,8 @@ function furnish(g) {
   prop(38, 36, 96, 28, q => { bev(q, 0, 6, 96, 22, '#4a4e55'); R(q, 0, 4, 96, 4, '#d9a53a'); R(q, 6, 13, 40, 9, '#14181a'); R(q, 9, 15, 20, 1, '#ffd34a'); R(q, 9, 18, 30, 1, '#ffd34a'); bev(q, 60, 12, 26, 12, '#3a3e44'); R(q, 70, 0, 12, 6, '#e6d9b8'); });
   plant(46, 38, 1); plant(32, 38);
 }
+// it hangs over the first lamp of the Salon, whose light stays. What it shows is drawn live
+function television(g) { const { x, y, w, h } = TELE; R(g, x - 5, y - 5, w + 10, h + 10, '#0c0d0e'); bev(g, x - 4, y - 4, w + 8, h + 8, '#30353b'); R(g, x - 1, y - 1, w + 2, h + 2, '#0c0d0e'); R(g, x, y, w, h, '#0a1012'); for (let i = 0; i < 9; i++) R(g, x + 34 + i, y + 3 + i, 9 - i, 1, '#16222a'); R(g, x + w - 5, y + h + 1, 4, 1, '#c8413b'); }
 function lampsAll(g) {
   for (const r of ROOMS) { const n = Math.max(1, Math.round(r.w / 6)); for (let i = 0; i < n; i++) { let x = (r.x + (i + .5) * r.w / n) * T; const tx = x / T | 0; if (isFloor[(r.y - 1) * W + tx]) x += 2 * T;
     const c = { observatorio: '#7fd6e6', arca: '#86e0b0', vestuario: '#cfd0ff', salon: '#ffa04d' }[r.id] || '#ffc56b'; lamp(g, x, (r.y - 2) * T + 1, c, r.h > 8 ? 150 : 115, .75); } if (r.h > 8) for (let i = 0; i < n; i++) lights.push({ x: (r.x + (i + .5) * r.w / n) * T, y: (r.y + 8) * T, r: 140, c: '#ffc56b', a: .42 }); }
@@ -214,7 +218,7 @@ function lampsAll(g) {
 
 // ---------------------------------------------------------------- bake
 const base = cv(PW, PH), light = cv(PW / 4, PH / 4);
-{ const g = base.getContext('2d'); buildShell(g); furnish(g); lampsAll(g); block(CEO_SEAT.x, CEO_SEAT.y, 4, 1);
+{ const g = base.getContext('2d'); buildShell(g); furnish(g); lampsAll(g); television(g); block(CEO_SEAT.x, CEO_SEAT.y, 4, 1);
   const l = light.getContext('2d'); l.fillStyle = '#8a8c92'; l.fillRect(0, 0, light.width, light.height); l.globalCompositeOperation = 'lighter';
   for (const q of lights) { const x = q.x / 4, y = q.y / 4, r = q.r / 4, k = l.createRadialGradient(x, y, 1, x, y, r); l.globalAlpha = q.a; k.addColorStop(0, q.c); k.addColorStop(.45, shade(q.c, -.55)); k.addColorStop(1, '#000'); l.fillStyle = k; l.fillRect(x - r, y - r, r * 2, r * 2); } }
 
@@ -231,5 +235,5 @@ function path(x0, y0, x1, y1) {   // breadth-first over tiles, 4 directions; to 
 function nearest(x, y) { for (let r = 0; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && free(x + i, y + j)) return [x + i, y + j]; return null; }
 
 const wallArt = id => { const k = cv(144, 48); wallFace(k.getContext('2d'), 0, 0, 6, STRIPE[id]); return k; };   // the walls the map does not show
-window.World = { T, W, H, PW, PH, STAGE, FOUR, face, wallArt, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
+window.World = { T, W, H, PW, PH, STAGE, FOUR, TELE, face, wallArt, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
 })();

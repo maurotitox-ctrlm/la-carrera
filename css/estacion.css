@@ -90,6 +90,7 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;color:var(--mut);ma
 @media (max-width:1180px){.app.music{grid-template-columns:220px minmax(0,1fr) 288px}}
 @media (max-width:900px){.app.music{grid-template:48px minmax(0,1fr) auto 56px/minmax(0,1fr);grid-template-areas:"top" "stage" "rock" "dock"}.rock{flex-direction:row}.tv{width:200px}.tune{flex:1}}
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){.app.music{grid-template:40px minmax(0,1fr) 48px/minmax(0,1fr) 204px;grid-template-areas:"top top" "stage rock" "dock dock"}.rock{flex-direction:column;overflow:auto}.tune{flex:none}}
+@media (max-width:900px) and (max-height:320px) and (orientation:landscape){.app.music{grid-template-areas:"top rock" "stage rock" "dock dock"}}
 @media (min-width:901px) and (max-height:500px){.app.music{grid-template:40px minmax(0,1fr) 48px/220px minmax(0,1fr) 288px;grid-template-areas:"top top top" "crew stage rock" "dock dock dock"}.app.music .sidebox{display:none}.rock{overflow:auto}}
 /* while it plays, panels open beside the player or above it, never over it */
 .app.music~dialog{right:344px;max-width:calc(100vw - 360px)}.app.music~dialog::backdrop{right:344px}
@@ -97,4 +98,12 @@ fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0;color:var(--mut);ma
 @media (max-width:900px){.app.music~dialog{right:0;bottom:calc(var(--rock,210px) + 72px);max-width:none;max-height:calc(100dvh - var(--rock,210px) - 80px)}.app.music~dialog::backdrop{right:0;bottom:calc(var(--rock,210px) + 72px)}.app.music~dialog .send{position:static}.app.music .crewbox,.app.music .sidebox{bottom:calc(var(--rock,210px) + 80px);height:min(62dvh,calc(100dvh - var(--rock,210px) - 142px))}}
 @media (max-width:900px) and (max-height:500px) and (orientation:landscape){.app.music~dialog{right:212px;bottom:0;max-width:calc(100vw - 220px);max-height:calc(100dvh - 8px)}.app.music~dialog::backdrop{right:212px;bottom:0}.app.music .crewbox,.app.music .sidebox{right:216px;bottom:58px;height:calc(100dvh - 110px)}.app.music~.toast,.app.music~dialog .toast{right:216px}}
 @media (min-width:901px) and (max-height:500px){.app.music~.toast,.app.music~dialog .toast{right:304px}}
+/* watching it on the television of the Salon: the player goes over the screen drawn on the map, and what could cover it steps aside */
+.app.tele .tv{z-index:3}.app.tele .room,.app.tele .tools,.app.tele .prompt{display:none}.app.tele .voice.in:not(.low){right:10px}.app.tele~.toast{top:var(--tele,8px)}
+@media (max-height:500px){.app.tele .social,.app.tele .voice.ask{display:none}.app.tele .voice.in:not(.low){right:6px;flex-direction:column;align-items:stretch;text-align:center}.app.tele .voice.in:not(.low) [data-v=mic]{font-size:0;gap:0}}
+@media (max-width:900px) and (max-height:500px){.app.tele .voice.in small{max-width:90px;white-space:normal}}
+@media (min-width:901px) and (max-height:500px){.app.music.tele{grid-template-columns:minmax(0,1fr) 288px;grid-template-areas:"top top" "stage rock" "dock dock"}.app.tele .crewbox{display:none}}
+@media (max-height:360px) and (orientation:landscape){.app.music.tele{grid-template-rows:minmax(0,1fr);grid-template-areas:"stage rock"}.app.tele .top,.app.tele .dock{display:none}}
+@media (max-width:600px){.app.tele .voice.ask{padding:0;border:0;background:none}.app.tele .voice.ask small{display:none}}
+.app.tight .social,.app.tight [data-r=ask]{display:none}.app.tight .tune a{-webkit-line-clamp:1}.app.tight .tune small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

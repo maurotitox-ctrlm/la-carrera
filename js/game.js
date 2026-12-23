@@ -1,6 +1,6 @@
 // The living part: camera, the member's own character, everyone else's routines, things to use, and drawing.
 (() => {
-const { T, W, H, PW, PH, STAGE, FOUR } = World, S2 = Sprites;
+const { T, W, H, PW, PH, STAGE, FOUR, TELE } = World, S2 = Sprites;
 const cv = document.getElementById('st'), main = cv.getContext('2d'); let cx = main;   // cx points elsewhere only while the wall screens are painted for the first-person view
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let S = null, meId = null, preview = null, view = 'station', fade = 0;
@@ -9,6 +9,7 @@ const cam = { x: 24 * T, y: 20 * T, z: 0, tz: 0, free: false };
 const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [], juke: false };   // set by salon.js, juegos.js and rocola.js: room taken by their panels, and what the Salon displays
 let scene = false, dimK = 0, first = false, ang = 0, looked = false;   // scene: the camera frames the stage; first: first-person view, looking towards ang; looked: they chose where to look, so walking no longer turns the view
 let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, stepAcc = 0;
+let tele = null, stood = null;              // watching the television of the Salon: {x, y, z}, where its picture goes on the canvas and how big; stood: where this person was then
 const on = {};                              // callbacks set by ui.js: use(kind, data), room(room), prompt(item), pick(id)
 const emit = (k, ...a) => on[k] && on[k](...a);
 
@@ -87,7 +88,9 @@ const ITEMS = [
   { k: 'juez', x: 7, y: 6.6, name: 'Hablar con El Juez', at: [7, 7] }, { k: 'mando', x: 19, y: 4, name: 'Ver el estado de la temporada', at: [19, 4] }, { k: 'mando', x: 28, y: 4, name: 'Ver el estado de la temporada', at: [28, 4] },
   { k: 'tsunami', x: 41, y: 7.6, name: 'Mirar por el telescopio', at: [41, 7] }, { k: 'espejo', x: 3.2, y: 18.6, name: 'Cambiar de apariencia', at: [3, 18], r: 40 },
   { k: 'ideas', x: 18.5, y: 26, name: 'Abrir el tablero de ideas', at: [18, 26] }, { k: 'ranking', x: 28.5, y: 26, name: 'Abrir el ranking', at: [28, 26] },
-  { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 }, { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
+  { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 },
+  { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : 'Ver la tele'; }, get off() { return !show.juke; }, get at() { return [[3, 33], [4, 33], [2, 33]].find(([x, y]) => !Object.values(actors).some(a => a.p.id !== meId && Math.abs(a.x - x * T - 12) < 12 && Math.abs(a.y - y * T - 18) < 14)) || [3, 33]; } },   // off while there is no music
+  { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
   { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
   { k: 'sofa', x: 3.6, y: 35.2, name: 'Sentarte', at: [3, 35], r: 22, sit: 98 }, { k: 'sofa', x: 5.4, y: 35.2, name: 'Sentarte', at: [5, 35], r: 22, sit: 142 },
@@ -95,7 +98,7 @@ const ITEMS = [
 function nearest(a) {
   if (a.chair && show.dim) return null;   // sitting in a debate
   let best = null, bd = 1e9; const test = (x, y, r, it) => { const d = Math.hypot(a.x - x, a.y - 6 - y); if (d < r && d < bd) { bd = d; best = it; } };
-  for (const it of ITEMS) test(it.x * T + 12, it.y * T + 6, it.r || 34, it);
+  for (const it of ITEMS) if (!it.off) test(it.x * T + 12, it.y * T + 6, it.r || 34, it);
   test(a.sx, a.desk.sy * T + 12, 30, { k: 'puesto', name: a.seat ? 'Dar trabajo a tu agente' : 'Usar tu puesto' });
   for (const b of Object.values(actors)) if (b !== a) test(b.x, b.y - 6, 26, { k: 'persona', id: b.p.id, name: `Ver a ${b.p.alias || b.p.name}` });
   return best;
@@ -133,12 +136,20 @@ function wrap(s, n) { const L = ['']; for (let q of s.split(' ')) { while (q.len
 const SCENE = { x: 204, y: 973, w: 344, h: 262 };
 function sceneCam() { const w = Math.max(cv.width * .3, cv.width - (pads.l + pads.r) * dpr), h = Math.max(cv.height * .3, cv.height - (pads.t + pads.b) * dpr), raw = Math.min(w / SCENE.w, h / SCENE.h, 3 * dpr), whole = Math.floor(raw), z = whole && raw / whole < 1.18 ? whole : raw; return [SCENE.x - (pads.l - pads.r) * dpr / 2 / z, SCENE.y - (pads.t - pads.b) * dpr / 2 / z, z]; }
 function setScene(v) { v = !!v; if (v === scene) return; scene = v; if (v) cam.free = false; else { cam.free = !meId; cam.tz = meId ? homeZoom() : fitZoom(); resize(); } emit('scene', v); }
+// the television. q: where rocola.js wants the picture on the canvas, because the video goes exactly over it; null to leave
+function watch(q) {
+  const was = !!tele, a = actors[meId]; tele = q || null; if (was === !!tele) return; fade = 1;
+  if (tele) { setScene(false); if (first) setFirst(false); if (view !== 'station') setView('station'); cam.free = false; keys.clear(); if (a) { a.path = []; a.then = null; } stood = a ? [a.x, a.y] : null; }
+  else { cam.free = !a; cam.z = cam.tz = a ? homeZoom() : fitZoom(); if (a) { cam.x = a.x; cam.y = a.y - 14; } }
+  emit('tele', !!tele);
+}
 const fitZoom = () => Math.max(.25, Math.min(cv.width / PW, cv.height / PH));
 const zoomSteps = () => [fitZoom(), ...[1, 2, 3, 4, 5, 6].filter(z => z > fitZoom() * 1.15 && z <= 3 * dpr)];
 const homeZoom = () => { const want = 2 * dpr; return zoomSteps().reduce((b, z) => Math.abs(z - want) < Math.abs(b - want) ? z : b); };
-function zoom(d) { if (first) return; if (scene) setScene(false); const s = zoomSteps(); let i = 0; s.forEach((z, k) => { if (Math.abs(z - cam.tz) < Math.abs(s[i] - cam.tz)) i = k; }); cam.tz = s[Math.max(0, Math.min(s.length - 1, i + d))]; if (d < 0 && cam.tz === s[0]) cam.free = true; else if (!meId) cam.free = true; else if (d > 0) cam.free = false; }
+function zoom(d) { if (first) return; if (tele) { if (d < 0) watch(null); return; } if (scene) setScene(false); const s = zoomSteps(); let i = 0; s.forEach((z, k) => { if (Math.abs(z - cam.tz) < Math.abs(s[i] - cam.tz)) i = k; }); cam.tz = s[Math.max(0, Math.min(s.length - 1, i + d))]; if (d < 0 && cam.tz === s[0]) cam.free = true; else if (!meId) cam.free = true; else if (d > 0) cam.free = false; }
 function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(3, window.devicePixelRatio || 1); const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr)); if (cv.width === w && cv.height === h) return; const overview = !cam.tz || (cam.tz <= cam.fit * 1.02); cv.width = w; cv.height = h; cam.fit = fitZoom(); if (overview && !scene) cam.z = cam.tz = meId ? homeZoom() : fitZoom(); }
 function moveCam(dt) {
+  if (tele) { cam.z = tele.z; cam.x = TELE.x + (cv.width / 2 - tele.x) / tele.z; cam.y = TELE.y + (cv.height / 2 - tele.y) / tele.z; return; }
   if (scene) { const k = calm.matches ? 1 : 1 - Math.exp(-dt / 200), [x, y, z] = sceneCam(); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; cam.z += (z - cam.z) * k; if (Math.abs(cam.z - z) < .004) cam.z = z; return; }
   const a = actors[meId]; if (a && !cam.free) { const k = calm.matches ? 1 : 1 - Math.exp(-dt / 170); cam.x += (a.x - cam.x) * k; cam.y += (a.y - 14 - cam.y) * k; }
   cam.z += (cam.tz - cam.z) * (calm.matches ? 1 : 1 - Math.exp(-dt / 130)); if (Math.abs(cam.z - cam.tz) < .004) cam.z = cam.tz;
@@ -184,13 +195,24 @@ function micMark(a, t) { const x = Math.round(a.x) + 13, y = Math.round(a.y) - 3
 
 const nameOf = a => (a.p.alias || a.p.name).toUpperCase() + (a.role ? ' · ' + a.role : a.p.ceo ? ' · CEO' : ''), tone = a => (a.p.id === meId ? '#ffffff' : a.online ? '#a9efb6' : a.p.ceo ? '#ffd34a' : asleep(a.p) ? '#a08a68' : '#ffd9a3');
 const liftOf = (a, t) => (calm.matches ? 6 : Math.min(6, (t - a.sign.t0) / 40));
+const lane = () => [tele.y + TELE.h * tele.z + 8 * dpr, cv.height - pads.b * dpr];   // watching the television, a written message goes between the picture and the buttons
+function inView(a) {   // is this person on the screen, and what they wrote too? If not, salon.js shows it as a notice
+  const x = (a.x - cam.x) * cam.z + cv.width / 2, y = (a.y - 30 - cam.y) * cam.z + cv.height / 2; if (!(x > 0 && y > 0 && x < cv.width && y < cv.height)) return false;
+  if (!tele || !a.said) return true; const [top, low] = lane(); return low - top >= (a.said.lines.length * 1.02 + .14) * 19 * dpr;
+}
 function bubble(a, x, y, t, down) {   // what they just wrote, or what their agent is doing
-  if (a.said && t < a.said.t) return label(x, y, '', '#190f02', { bubble: true, loud: true, down, lines: a.said.lines }); if (scene || (a.chair && show.dim)) return;
+  if (a.said && t < a.said.t) { if (!tele || inView(a)) label(x, y, '', '#190f02', { bubble: true, loud: true, down, lines: a.said.lines }); return; } if (scene || tele || (a.chair && show.dim)) return;
   const p = a.p, s = working(p) ? clean(p.workingOn) || 'Trabajando' : audited(p) ? 'El Juez revisa su idea' : recent(p.lastActive, 216e5) ? clean(p.status) : ''; if (s) label(x, y, '', '#190f02', { bubble: true, lines: [s.length > 30 ? s.slice(0, 29) + '…' : s] });
 }
 function records() { return show.top.length ? [['RÉCORD', '#ffaa33'], ...show.top.slice(0, 2).map(r => [`${(actors[r.id] ? actors[r.id].p.alias || actors[r.id].p.name : '?').slice(0, 7)} ${r.n}`, '#ffe7c2'])].map((q, i) => [258, 30 * T + 16 + i * 8, ...q]) : []; }   // the screen beside the arcade
 
 function juke(t) { for (let i = 0; i < 6; i++) { const h = calm.matches ? 4 + i % 3 * 2 : 2 + Math.round(3.5 * (1 + Math.sin(t / (150 + i * 23) + i * 1.7))); px(293 + i * 4, 756, 3, 10, '#ffaa33'); px(293 + i * 4, 766 - h, 3, h, i % 2 ? '#2b6e64' : '#7a2f12'); } }   // the window of the jukebox moves while there is music
+const teleArt = document.createElement('canvas'), teleCx = teleArt.getContext('2d'), SEA = [['#2c7da0', 16, 5, 900], ['#1f5f80', 22, 4, 1300], ['#163f58', 28, 3, 1900]]; teleArt.width = TELE.w; teleArt.height = TELE.h;
+function telly(t) {   // and the television shows the sea of the station, until someone comes to watch the video
+  const { w, h } = TELE, k = calm.matches ? 0 : t, r = (x, y, a, b, c) => { teleCx.fillStyle = c; teleCx.fillRect(x, y, a, b); }; r(0, 0, w, h, '#2a1a2e'); r(0, 9, w, 12, '#5a2f2a'); r(34, 5, 12, 12, '#ffaa33'); r(36, 3, 8, 16, '#ffaa33'); r(32, 7, 16, 8, '#ffaa33');
+  for (const [c, top, up, s] of SEA) for (let i = 0; i < w; i += 2) { const q = Math.round(top + up * Math.sin(i / 7 + k / s)); r(i, q, 2, h - q, c); }
+  return teleArt;
+}
 
 function drawStation(t) {
   const z = cam.z, ox = Math.round(cv.width / 2 - cam.x * z), oy = Math.round(cv.height / 2 - cam.y * z); TX = [];
@@ -207,16 +229,17 @@ function drawStation(t) {
   cx.globalCompositeOperation = 'multiply'; cx.imageSmoothingEnabled = true; cx.drawImage(World.light, 0, 0, PW, PH);
   if (dimK > .02) { const r = cx.createRadialGradient(204, 985, 70, 204, 975, 250), c = (v, k) => Math.round(255 - (255 - v) * k * dimK); r.addColorStop(0, '#fff'); r.addColorStop(.5, `rgb(${c(214, 1)},${c(204, 1)},${c(196, 1)})`); r.addColorStop(1, `rgb(${c(84, 1)},${c(80, 1)},${c(92, 1)})`); cx.fillStyle = r; cx.fillRect(T, 30 * T, 15 * T, 16 * T); }   // the room goes dark around the stage
   cx.globalCompositeOperation = 'lighter';
+  if (show.juke) { const r = cx.createRadialGradient(84, 786, 4, 84, 786, 66); r.addColorStop(0, 'rgba(95,183,207,.24)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(18, 768, 132, 84); }   // the light of the television on the floor
   for (const a of all) if (working(a.p)) { const x = a.sx, y = a.desk.y * T - 8, r = cx.createRadialGradient(x, y, 2, x, y, 62); r.addColorStop(0, 'rgba(255,170,51,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(x - 62, y - 62, 124, 124); }
   cx.globalCompositeOperation = 'source-over'; cx.imageSmoothingEnabled = false;
-  for (const q of boards()) holo(...q);
-  if (meId && near && near.at) { const y = near.y * T - 34 + (calm.matches ? 0 : Math.sin(t / 260) * 2), x = near.x * T + 12; px(x - 3, y, 6, 6, '#190f02'); px(x - 2, y + 1, 4, 4, '#ffd34a'); }
+  for (const q of boards()) holo(...q); if (show.juke) cx.drawImage(telly(t), TELE.x, TELE.y);
+  if (meId && near && near.at && !tele) { const y = near.y * T - 34 + (calm.matches ? 0 : Math.sin(t / 260) * 2), x = near.x * T + 12; px(x - 3, y, 6, 6, '#190f02'); px(x - 2, y + 1, 4, 4, '#ffd34a'); }
   for (const a of all) { if (a.voice) micMark(a, t); if (a.sign && t < a.sign.t1) cx.drawImage(sign(a.sign.k), Math.round(a.x) - 6, Math.round(a.y - 47 - liftOf(a, t))); }
   if (show.clock) label(204, 986, show.clock, show.hot ? '#ff7a6b' : '#ffd34a', { size: 11, plain: true }); if (show.count) label(204, 962, String(show.count), '#ffd34a', { size: 44, plain: true });
   label(7 * T, 5 * T - 40, 'EL JUEZ', '#d9b98a'); label(40 * T, 36 * T - 41, 'MAO MERIN', '#ffd34a');
   for (const a of all) { const p = a.p, me = p.id === meId, zz = asleep(p); label(a.x, a.y + 7, nameOf(a), tone(a), { me, on: a.online });
     if (zz && !a.moving) { const k = calm.matches ? 2 : Math.floor(t / 800) % 3; label(a.x + 12 + k * 2, a.y - 36 - k * 4, 'z'.repeat(k + 1), '#a08a68', { plain: true, size: 11 }); }
-    const down = a.chair && show.dim && a.y > STAGE.y + 40 && a.y < STAGE.y + 70; bubble(a, a.x, down ? a.y + 19 : a.y - 43 - (p.ceo ? 6 : 0), t, down); }   // from those two seats it would land on the table
+    const down = (a.chair && show.dim && a.y > STAGE.y + 40 && a.y < STAGE.y + 70) || (tele && a.y < 34 * T); bubble(a, a.x, down ? a.y + 19 : a.y - 43 - (p.ceo ? 6 : 0), t, down); }   // from those two seats it would land on the table, and in front of the television on the picture
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], age = (t - f.t0) / 1000; if (age > 4) { FX.splice(i, 1); continue; } label(f.a.x, f.a.y - 52 - age * 7, f.txt, '#9be3a8', { size: 13 }); }
   if (z < 1.6 * dpr || cam.free) for (const r of World.ROOMS) if (r.id !== 'pasillo') label((r.x + r.w / 2) * T, (r.y - 1.45) * T, r.name.toUpperCase(), '#f0c98a', { size: 12, room: true });
   text(z, ox, oy);
@@ -230,7 +253,7 @@ function text(z, ox, oy) {
     cx.fillStyle = q.me ? '#7a4a08' : 'rgba(8,7,6,.86)'; cx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); if (dot) { const d = Math.round(f * .36); cx.fillStyle = '#4fe07a'; cx.fillRect(Math.round(x - w / 2 + f * .28), Math.round(y - d / 2), d, d); } cx.fillStyle = q.col; cx.fillText(q.txt, Math.round(x + dot / 2), Math.round(y + 1)); }
   cx.font = Math.round(base) + 'px VT323'; const lh = base * 1.02;
   for (const q of TX.filter(q => q.bubble && (q.loud || z >= 1.2 * dpr)).sort((a, b) => (b.loud ? 1 : 0) - (a.loud ? 1 : 0) || b.y - a.y)) {
-    const L = q.lines, w = Math.max(...L.map(s => cx.measureText(s).width)) + base * .8, h = lh * L.length + base * .14, [x0, y0] = at(q), x = Math.max(w / 2 + 4, Math.min(cv.width - w / 2 - 4, x0)), box = y => [x - w / 2 - 2, y - h / 2 - 1, w + 4, h + 2]; if (x0 < 0 || x0 > cv.width) continue; const way = q.down ? 1 : -1; let y = y0 + way * (L.length - 1) * lh / 2, n = 0; while (hit(box(y)) && n < 3) { y += way * (lh + 3); n++; } if (hit(box(y)) && !q.loud) continue; boxes.push(box(y));
+    const L = q.lines, w = Math.max(...L.map(s => cx.measureText(s).width)) + base * .8, h = lh * L.length + base * .14, [x0, y0] = at(q), x = Math.max(w / 2 + 4, Math.min(cv.width - w / 2 - 4, x0)), box = y => [x - w / 2 - 2, y - h / 2 - 1, w + 4, h + 2]; if (x0 < 0 || x0 > cv.width) continue; const lid = tele && q.loud ? lane() : null, way = q.down ? 1 : -1; let y = y0 + way * (L.length - 1) * lh / 2, n = 0; if (lid) { y = Math.max(lid[0] + h / 2, Math.min(lid[1] - h / 2, y)); while (hit(box(y)) && y - lh - 3 >= lid[0] + h / 2) y -= lh + 3; } else while (hit(box(y)) && n < 3) { y += way * (lh + 3); n++; } if (hit(box(y)) && !q.loud) continue; boxes.push(box(y));
     cx.fillStyle = q.loud ? '#fff4d8' : '#ffd9a3'; cx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); cx.fillRect(Math.round(x0 - 2 * dpr), Math.round(q.down ? y - h / 2 - 4 * dpr : y + h / 2), 4 * dpr, 4 * dpr); cx.fillStyle = q.col; L.forEach((s, i) => cx.fillText(s, Math.round(x), Math.round(y + 1 + (i - (L.length - 1) / 2) * lh)));
   }
 }
@@ -256,7 +279,7 @@ function firstPerson(t, me) {
     if (a === me) continue; const sit = (a.seat || a.sofa || a.chair) && !a.moving, fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0;
     L.push({ c: v => S2.sprite(lookOf(a.p), seenAs(heading[a.dir], v), fr, sit ? 'sit' : 'stand', a.p.ceo), x: a.x, y: a.y, foot: 2, id: a.p.id }); if (a.flag) L.push({ c: flagArt, x: a.x, y: a.y, lift: 26, near: 2 }); if (a.sign && t < a.sign.t1) L.push({ c: sign(a.sign.k), x: a.x, y: a.y, lift: 36 + liftOf(a, t), near: 2 });
   }
-  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
+  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.juke) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
   for (const a of all) if (a !== me) { const q = tag(a.x, a.y, (a.seat || a.sofa || a.chair) && !a.moving ? 37 : 41, nameOf(a), tone(a), 340, null); if (q) { TX[TX.length - 1].on = a.online; if (q.d < 230) bubble(a, q.x / z, q.y / z - 15, t); } }
   tag(7 * T, 5 * T, 43, 'EL JUEZ', '#d9b98a', 300); tag(40 * T, 36 * T - 14, 52, 'MAO MERIN', '#ffd34a', 300);
@@ -274,7 +297,7 @@ function setView(v) { if (view === v) return; view = v; fade = 1; keys.clear(); 
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(60, t - last); last = t; if (!S) return; resize();
   if (S.players.length > capsBlocked) { for (const [x, y] of CAPS.slice(capsBlocked, S.players.length)) World.blockTile(x, y); capsBlocked = S.players.length; }
-  const me = actors[meId];
+  const me = actors[meId]; if (tele && (first || scene || view !== 'station' || (me && stood && Math.hypot(me.x - stood[0], me.y - stood[1]) > 4))) watch(null);   // whoever walks away stops watching
   for (const a of Object.values(actors)) { const x = a.x, y = a.y; if (a === me) { if (view !== 'station' || !(first ? steerFirst(a, dt) : steer(a, dt))) { follow(a, dt, .105); if (first && a.moving && !looked) ang += turnTo(ang, Math.atan2(a.y - y, a.x - x)) * (1 - Math.exp(-dt / 170)); } } else if (a.live) remote(a, t, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live ? .055 : .035); Pets.step(a, dress(a.p), dt, t, asleep(a.p)); }
   dimK += ((show.dim ? 1 : 0) - dimK) * (calm.matches ? 1 : 1 - Math.exp(-dt / 350));
   if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); }
@@ -287,7 +310,7 @@ function frame(t) {
 // ---------------------------------------------------------------- input
 const codes = new Set(), KEYMAP = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
 const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]');
-addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (view === 'tsunami') return setView('station'); if (first) return setFirst(false); } if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYMAP[e.code]; const inList = e.target.closest && e.target.closest('.side'); if (k && meId && view === 'station' && !(inList && e.code.startsWith('Arrow'))) { keys.add(k); codes.add(e.code); e.preventDefault(); } if (e.code === 'KeyV' && !e.repeat && meId && view === 'station') setFirst(!first); if (e.code === 'KeyE' && near && view === 'station') use(near); if (e.key === '+') zoom(1); if (e.key === '-') zoom(-1); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (view === 'tsunami') return setView('station'); if (first) return setFirst(false); if (tele) return watch(null); } if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYMAP[e.code]; const inList = e.target.closest && e.target.closest('.side'); if (k && meId && view === 'station' && !(inList && e.code.startsWith('Arrow'))) { keys.add(k); codes.add(e.code); e.preventDefault(); } if (e.code === 'KeyV' && !e.repeat && meId && view === 'station') setFirst(!first); if (e.code === 'KeyE' && near && view === 'station') use(near); if (e.key === '+') zoom(1); if (e.key === '-') zoom(-1); });
 addEventListener('keyup', e => { keys.delete(KEYMAP[e.code]); codes.delete(e.code); }); addEventListener('blur', () => { keys.clear(); codes.clear(); });
 const touches = new Map(); let drag = null, pinch = 0;
 const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
@@ -295,29 +318,29 @@ cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); tou
 cv.addEventListener('pointermove', e => { const p = at(e); if (!touches.has(e.pointerId)) { hoverAt(p); return; } touches.set(e.pointerId, p); if (view !== 'station') return;
   if (first) { if (drag) { if (!drag.moved && Math.abs(p[0] - drag.p[0]) > 8 * dpr) Object.assign(drag, { moved: true, p, a: ang }); if (drag.moved) { looked = true; ang = drag.a - (p[0] - drag.p[0]) / cv.width * (cv.width > cv.height ? 1.9 : 1.6); } } return; }
   if (touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (d / pinch > 1.3) { zoom(1); pinch = d; } else if (d / pinch < .75) { zoom(-1); pinch = d; } } else pinch = d; if (drag) drag.moved = true; return; }
-  if (drag) { const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1]; if (Math.hypot(dx, dy) > 8 * dpr) drag.moved = true; if (drag.moved) { if (scene) { setScene(false); drag.cx = cam.x; drag.cy = cam.y; drag.p = p; return; } cam.free = true; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } } });
+  if (drag) { const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1]; if (Math.hypot(dx, dy) > 8 * dpr) drag.moved = true; if (drag.moved) { if (scene || tele) { setScene(false); watch(null); drag.cx = cam.x; drag.cy = cam.y; drag.p = p; return; } cam.free = true; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } } });
 const lift = e => { touches.delete(e.pointerId); if (!drag) return; const d = drag; if (!touches.size) drag = null; if (!d.moved && e.type === 'pointerup') tap(at(e)); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (view === 'tsunami' || first) return; const now = performance.now(); if (now - (cv._w || 0) < 160) return; cv._w = now; zoom(e.deltaY > 0 ? -1 : 1); }, { passive: false });
-function target(p) { const [x, y] = toWorld(...p); for (const a of Object.values(actors)) if (a.p.id !== meId && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Usar tu puesto' }; return best; }
+function target(p) { const [x, y] = toWorld(...p); for (const a of Object.values(actors)) if (a.p.id !== meId && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (!it.off && d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Usar tu puesto' }; return best; }
 function hoverAt(p) { if (first && view === 'station') { cv.style.cursor = 'grab'; return; } if (view !== 'station' || !S) { cv.style.cursor = 'pointer'; return; } hover = target(p); cv.style.cursor = hover ? 'pointer' : 'default'; }
 function tap(p) { if (view === 'tsunami') return setView('station'); if (!S) return;
   if (first) { const q = FP.pick(...p), a = actors[meId]; if (q.id) return emit('use', 'persona', { id: q.id }); const n = a && World.nearest(Math.floor(q.x / T), Math.floor(q.y / T)); if (n) go(a, n); return; }
   const it = target(p); if (it && it.k === 'persona') return emit('use', 'persona', it); if (it) return walkAndUse(it); const me = actors[meId]; if (!me) return; const [x, y] = toWorld(...p), tx = Math.floor(x / T), ty = Math.floor(y / T), n = World.free(tx, ty) ? [tx, ty] : World.nearest(tx, ty); if (n) { cam.free = false; go(me, n); } }
 
 window.Game = {
-  on, sync, setView, setFirst, setScene, sitAt, react, say, sign, pads, show, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, recent, actors, mini, cam, ITEMS,
-  get state() { return S; }, get view() { return view; }, get me() { return meId; }, get room() { return meId ? roomId : ''; }, sendHome(id) { const a = actors[id]; if (a && id !== meId) { a.live = null; a.sofa = a.chair = null; a.role = ''; a.flag = false; toSeat(a); } }, get first() { return first; }, get scene() { return scene; }, get ang() { return ang; }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
-  enter(id) { if (first) setFirst(false); setScene(false); meId = id && actors[id] ? id : null; near = null; roomId = ''; const a = actors[meId]; if (a) { a.path = []; a.then = null; a.goingHome = false; a.party = 0; cam.free = false; cam.x = a.x; cam.y = a.y; resize(); cam.tz = homeZoom(); } else { cam.free = true; cam.tz = fitZoom(); } emit('prompt', null); },
+  on, sync, setView, setFirst, setScene, watch, sitAt, react, say, sign, pads, show, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, recent, actors, mini, cam, ITEMS,
+  get state() { return S; }, get view() { return view; }, get me() { return meId; }, get room() { return meId ? roomId : ''; }, sendHome(id) { const a = actors[id]; if (a && id !== meId) { a.live = null; a.sofa = a.chair = null; a.role = ''; a.flag = false; toSeat(a); } }, get first() { return first; }, get scene() { return scene; }, get tele() { return !!tele; }, get ang() { return ang; }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
+  enter(id) { if (first) setFirst(false); setScene(false); watch(null); meId = id && actors[id] ? id : null; near = null; roomId = ''; const a = actors[meId]; if (a) { a.path = []; a.then = null; a.goingHome = false; a.party = 0; cam.free = false; cam.x = a.x; cam.y = a.y; resize(); cam.tz = homeZoom(); } else { cam.free = true; cam.tz = fitZoom(); } emit('prompt', null); },
   tryLook(id, code) { preview = id && code ? { id, code } : null; },
   walkTo(roomIdent) { let r = World.ROOMS.find(q => q.id === roomIdent); const a = actors[meId]; if (!r) return; if (r.id === 'salon' && a) r = { ...r, y: 35, h: 4 };   // by the door, not on the stage
-    setScene(false); if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
+    setScene(false); watch(null); if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
   useItem(k) { const L = ITEMS.filter(i => i.k === k), a = actors[meId], d = i => Math.hypot(i.x * T - a.x, i.y * T - a.y); if (!L.length) return; if (view !== 'station') setView('station'); walkAndUse(a ? L.sort((p, q) => d(p) - d(q))[0] : L[0]); },
   standUp() { const a = actors[meId]; if (a && (a.chair || a.goal)) rise(a); },
   clearStage() { const a = actors[meId]; if (a && !a.path.length && ((a.x - STAGE.x) / 120) ** 2 + ((a.y - STAGE.y) / 72) ** 2 < 1) go(a, World.nearest(Math.max(2, Math.min(14, Math.floor(a.x / T))), 36)); },   // whoever has no part in it steps aside
-  visible(id) { const a = actors[id]; if (!a || view !== 'station') return false; if (first) return !!FP.at(a.x, a.y, 30); const x = (a.x - cam.x) * cam.z + cv.width / 2, y = (a.y - 30 - cam.y) * cam.z + cv.height / 2; return x > 0 && y > 0 && x < cv.width && y < cv.height; },
+  visible(id) { const a = actors[id]; if (!a || view !== 'station') return false; return first ? !!FP.at(a.x, a.y, 30) : inView(a); },
   walkTo2(id) { const a = actors[meId], b = actors[id]; if (!a || !b) return; if (view !== 'station') setView('station'); setScene(false); cam.free = false; const [x, y] = tileOf(b), d = q => Math.hypot(q[0] * T + 12 - a.x, q[1] * T + 18 - a.y), n = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1]].filter(q => World.free(...q)).sort((p, q) => d(p) - d(q))[0] || World.nearest(x, y); if (n) go(a, n, () => { a.dir = Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? 'r' : 'l') : b.y > a.y ? 'd' : 'u'; }); },
-  focus(id) { const a = actors[id]; if (a) { if (first) setFirst(false); setScene(false); cam.free = true; cam.x = a.x; cam.y = a.y; cam.tz = homeZoom(); } }, press(k, v) { v ? keys.add(k) : keys.delete(k); },
+  focus(id) { const a = actors[id]; if (a) { if (first) setFirst(false); setScene(false); watch(null); cam.free = true; cam.x = a.x; cam.y = a.y; cam.tz = homeZoom(); } }, press(k, v) { v ? keys.add(k) : keys.delete(k); },
   start() { paintMini(); requestAnimationFrame(frame); },
 };
 })();
