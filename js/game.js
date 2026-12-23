@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let S = null, meId = null, preview = null, view = 'station', fade = 0;
 const actors = {}, keys = new Set(), FX = [], seen = new Set();
 const cam = { x: 24 * T, y: 20 * T, z: 0, tz: 0, free: false };
-const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [] };   // set by salon.js and juegos.js: room taken by their panels, and what the Salon displays
+const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [], juke: false };   // set by salon.js, juegos.js and rocola.js: room taken by their panels, and what the Salon displays
 let scene = false, dimK = 0, first = false, ang = 0, looked = false;   // scene: the camera frames the stage; first: first-person view, looking towards ang; looked: they chose where to look, so walking no longer turns the view
 let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, stepAcc = 0;
 const on = {};                              // callbacks set by ui.js: use(kind, data), room(room), prompt(item), pick(id)
@@ -87,7 +87,7 @@ const ITEMS = [
   { k: 'juez', x: 7, y: 6.6, name: 'Hablar con El Juez', at: [7, 7] }, { k: 'mando', x: 19, y: 4, name: 'Ver el estado de la temporada', at: [19, 4] }, { k: 'mando', x: 28, y: 4, name: 'Ver el estado de la temporada', at: [28, 4] },
   { k: 'tsunami', x: 41, y: 7.6, name: 'Mirar por el telescopio', at: [41, 7] }, { k: 'espejo', x: 3.2, y: 18.6, name: 'Cambiar de apariencia', at: [3, 18], r: 40 },
   { k: 'ideas', x: 18.5, y: 26, name: 'Abrir el tablero de ideas', at: [18, 26] }, { k: 'ranking', x: 28.5, y: 26, name: 'Abrir el ranking', at: [28, 26] },
-  { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 }, { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, name: 'Elegir la música', at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
+  { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 }, { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
   { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
   { k: 'sofa', x: 3.6, y: 35.2, name: 'Sentarte', at: [3, 35], r: 22, sit: 98 }, { k: 'sofa', x: 5.4, y: 35.2, name: 'Sentarte', at: [5, 35], r: 22, sit: 142 },
@@ -190,6 +190,8 @@ function bubble(a, x, y, t, down) {   // what they just wrote, or what their age
 }
 function records() { return show.top.length ? [['RÉCORD', '#ffaa33'], ...show.top.slice(0, 2).map(r => [`${(actors[r.id] ? actors[r.id].p.alias || actors[r.id].p.name : '?').slice(0, 7)} ${r.n}`, '#ffe7c2'])].map((q, i) => [258, 30 * T + 16 + i * 8, ...q]) : []; }   // the screen beside the arcade
 
+function juke(t) { for (let i = 0; i < 6; i++) { const h = calm.matches ? 4 + i % 3 * 2 : 2 + Math.round(3.5 * (1 + Math.sin(t / (150 + i * 23) + i * 1.7))); px(293 + i * 4, 756, 3, 10, '#ffaa33'); px(293 + i * 4, 766 - h, 3, h, i % 2 ? '#2b6e64' : '#7a2f12'); } }   // the window of the jukebox moves while there is music
+
 function drawStation(t) {
   const z = cam.z, ox = Math.round(cv.width / 2 - cam.x * z), oy = Math.round(cv.height / 2 - cam.y * z); TX = [];
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#040506'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z, 0, 0, z, ox, oy);
@@ -200,6 +202,7 @@ function drawStation(t) {
   S.players.slice(0, CAPS.length).forEach((p, i) => add((CAPS[i][1] + 1) * T, () => cx.drawImage(capsuleArt(p, pts(p) / arca), CAPS[i][0] * T + 1, (CAPS[i][1] + 1) * T - 42)));
   add(5 * T, () => cx.drawImage(S2.juez(t), 7 * T - 15, 5 * T - 38 + 4)); add(36 * T, () => cx.drawImage(S2.mao(calm.matches ? 0 : t), 40 * T - 14, 36 * T - 38 + 4));
   if (show.board) add(FOUR.y - 1, () => cx.drawImage(show.board, FOUR.x - 9, FOUR.y - 28));
+  if (show.juke) add(33 * T + .5, () => juke(t));
   L.sort((a, b) => a[0] - b[0]); for (const [, f] of L) f();
   cx.globalCompositeOperation = 'multiply'; cx.imageSmoothingEnabled = true; cx.drawImage(World.light, 0, 0, PW, PH);
   if (dimK > .02) { const r = cx.createRadialGradient(204, 985, 70, 204, 975, 250), c = (v, k) => Math.round(255 - (255 - v) * k * dimK); r.addColorStop(0, '#fff'); r.addColorStop(.5, `rgb(${c(214, 1)},${c(204, 1)},${c(196, 1)})`); r.addColorStop(1, `rgb(${c(84, 1)},${c(80, 1)},${c(92, 1)})`); cx.fillStyle = r; cx.fillRect(T, 30 * T, 15 * T, 16 * T); }   // the room goes dark around the stage
