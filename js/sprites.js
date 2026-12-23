@@ -31,7 +31,7 @@ function nearest(field, c) {
 function defaultCode(p) {
   const h = hash(p.id || 'visita');
   return encode([nearest('skin', okHex(p.skin) ? p.skin : '#d09a6a'), h % 5, nearest('hair', okHex(p.hair) ? p.hair : '#2f1f15'),
-    (h >> 3) % 5, nearest('color', okHex(p.shirt) ? p.shirt : '#70767e'), (h >> 6) % 4, 0, (h >> 9) % 3 === 0 ? 1 : 0]);
+    (h >>> 3) % 5, nearest('color', okHex(p.shirt) ? p.shirt : '#70767e'), (h >>> 6) % 4, 0, (h >>> 9) % 3 === 0 ? 1 : 0]);
 }
 const codeOf = p => decode(p.look) ? p.look : defaultCode(p);
 
