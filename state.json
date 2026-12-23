@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T20:54:31-05:00",
+  "updated": "2026-12-22T20:54:48-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -217,7 +217,7 @@
       "skin": "#b97c52",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: estamos reunidos algunos integrantes del…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -225,9 +225,21 @@
         "cop": 0
       },
       "lastActive": "2026-12-22T20:54:31-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "estamos reunidos algunos integrantes del grupo en una llamada, y queremos aprove",
       "workingSince": "2026-12-22T20:54:31-05:00",
+      "deliverables": [
+        {
+          "t": "2026-12-22T20:54:48-05:00",
+          "kind": "tarea",
+          "task": "estamos reunidos algunos integrantes del grupo en una llamada, y queremos aprovechar el tiempo. Qué puntos sugieres toca",
+          "ok": true,
+          "text": "*Agenda de 30 min para la llamada*\nJhon, aquí va una propuesta para aprovechar esos 30 minutos. Te sugiero repartirlos así:\n\n1. *0-3 min:* cada uno dice en 15 segundos en qué va. Nada de debatir todavía.\n2. *3-10 min:* ronda de ideas. Cada persona presenta *una sola idea*, respetando la regla de una idea a la vez.\n3. *10-18 min:* auditoría rápida en vivo. Se califican Saturación, Asimetría, Foso y Velocidad al primer peso (1 a 5). Pasa la idea con promedio de 3,5 o más.\n4. *18-25 min:* compromisos. Cada uno define su primer paso de las próximas 48 horas y a quién va a llamar.\n5. *25-30 min:* cierre. Se acuerda cómo se registran las llamadas y respuestas para sumar puntos.\n\nTu siguiente paso: antes de la llamada, escribe tu idea en una sola frase para llevarla a la ronda de ideas, porque hoy todavía no tienes ninguna registrada.",
+          "summary": "Agenda de 30 min para la llamada",
+          "secs": 13,
+          "tools": 0
+        }
+      ],
       "today": {
         "d": "2026-12-22",
         "n": 1,
@@ -725,6 +737,11 @@
       "t": "2026-12-22T20:54:31-05:00",
       "who": "jhon",
       "text": "🛠️ delegó a su Arquitecto: estamos reunidos algunos integrantes del grupo en una llamada, y quere"
+    },
+    {
+      "t": "2026-12-22T20:54:48-05:00",
+      "who": "jhon",
+      "text": "📦 entregó: estamos reunidos algunos integrantes del grupo en una llamad"
     }
   ]
 }
