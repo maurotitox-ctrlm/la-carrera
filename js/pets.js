@@ -25,6 +25,10 @@ function paint(kind, C, pose) {
     r(6, 8, 7, 4, C); r(3, 10, 4, 2, D); r(1, 11, 3, 1, D); r(12, 5, 4, 5, C); r(16, 7, 5, 1, '#2a2d33'); r(13, 9, 3, 1, '#c8413b'); r(14, 6, 1, 1, EYE); r(8, 11, 5, 1, L); if (a) { r(6, 2, 4, 6, L); r(5, 1, 3, 2, L); } else { r(5, 10, 5, 4, L); r(4, 13, 3, 1, L); }
   } else if (kind === 6) {   // drone: the lens has the chosen colour
     r(5, 7, 12, 5, '#3a4048'); r(5, 7, 12, 1, '#6a727c'); r(5, 11, 12, 1, '#23272c'); r(13, 8, 3, 3, C); r(14, 8, 1, 1, L); r(7, 9, 2, 1, C); r(4, 5, 1, 3, '#3a4048'); r(17, 5, 1, 3, '#3a4048'); r(a ? 1 : 3, 4, a ? 7 : 3, 1, '#aab2bb'); r(a ? 14 : 16, 4, a ? 7 : 3, 1, '#aab2bb'); r(8, 12, 1, 2, '#23272c'); r(13, 12, 1, 2, '#23272c');
+  } else if (kind === 7) {   // Rocky: a stone that walks, with one eye and light in its cracks. Only the Emperor gives him
+    const y = pose === 'sit' || pose === 'zzz' ? 2 : 0, G = '#8dffb4'; r(7, 2 + y, 2, 3, D); r(10, 1 + y, 2, 3, D); r(10, 1 + y, 1, 1, G); r(6, 4 + y, 9, 1, L); r(5, 5 + y, 11, 2, C); r(4, 7 + y, 13, 5, C); r(5, 12 + y, 11, 1, D); r(4, 10 + y, 3, 2, D); r(6, 5 + y, 3, 1, L);
+    r(6, 7 + y, 1, 2, G); r(7, 9 + y, 1, 1, G); r(8, 10 + y, 2, 1, G); if (pose === 'zzz') r(11, 8 + y, 5, 1, EYE); else { r(11, 6 + y, 5, 4, '#f4fff6'); r(13, 7 + y, 2, 3, EYE); r(13, 7 + y, 1, 1, G); }
+    if (y) { r(5, 15, 3, 1, D); r(12, 15, 3, 1, D); } else { r(5 + a, 13, 2, 3, D); r(9 - a, 13, 3, 3, D); r(13 + a, 13, 2, 3, D); }
   }
   return outline(c);
 }

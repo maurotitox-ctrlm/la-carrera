@@ -52,16 +52,17 @@ function shaded(c, x, y, d) {
   m.set(key, o); return o;
 }
 // list: {c: canvas or f(view angle), x, y: where it stands, tall: height in world pixels, box: how deep it is (a sofa is
-// narrower from the side), lift: height above the floor, glow: gives its own light, foot: empty rows under the feet, near: bias for things that touch, id}
+// narrower from the side), wide: its width when it is not the one of the drawing, lift: height above the floor, glow: gives its own light, foot: empty rows under the feet, near: bias for things that touch, id}. Or {paint: f(context), x, y}: something drawn at that depth, with the coordinates that at() gives
 function stand(list) {
   const L = []; hits = []; bx.imageSmoothingEnabled = false;
   for (const s of list) {
-    const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < 9 || d > 1300) continue; const c = typeof s.c === 'function' ? s.c(Math.atan2(dy, dx)) : s.c; if (!c) continue;
-    const k = F / d, n = Math.hypot(dx, dy), sw = (s.box ? c.width * Math.abs(dy) / n + Math.min(c.width, s.box) * Math.abs(dx) / n : c.width) * k, sh = (s.tall || c.height) * k, X = w / 2 + (dy * ca - dx * sa) * k - sw / 2;
+    const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < 9 || d > 1300) continue; if (s.paint) { L.push({ s, d }); continue; } const c = typeof s.c === 'function' ? s.c(Math.atan2(dy, dx)) : s.c; if (!c) continue;
+    const k = F / d, n = Math.hypot(dx, dy), sw = (s.box ? c.width * Math.abs(dy) / n + Math.min(c.width, s.box) * Math.abs(dx) / n : s.wide || c.width) * k, sh = (s.tall || c.height) * k, X = w / 2 + (dy * ca - dx * sa) * k - sw / 2;
     if (X < w && X + sw > 0) L.push({ s, c, d: d - (typeof s.near === 'function' ? s.near(Math.atan2(dy, dx)) : s.near || 0), X, Y: hor + (eye.h - (s.lift || 0) + (s.foot || 0)) * k - sh, sw, sh });
   }
   L.sort((a, b) => b.d - a.d);
   for (const q of L) {
+    if (q.s.paint) { bx.save(); bx.scale(1 / K, 1 / K); q.s.paint(bx); bx.restore(); continue; }
     const x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), art = q.s.glow ? q.c : shaded(q.c, q.s.x, q.s.y, q.d), cw = q.c.width; let from = -1, a = w, b = -1;
     for (let x = x0; x <= x1; x++) {
       const seen = x < x1 && zb[x] > q.d - 3; if (seen && from < 0) from = x; if (seen || from < 0) continue;
