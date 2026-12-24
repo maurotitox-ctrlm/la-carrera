@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T00:05:14-05:00",
+  "updated": "2026-12-24T00:24:10-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: puedes pedirle a Hermes que me genere un…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-24T00:05:14-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "puedes pedirle a Hermes que me genere un vídeo de una prueba o test del evento q",
       "workingSince": "2026-12-24T00:05:14-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-24T00:24:10-05:00",
+          "kind": "tarea",
+          "task": "puedes pedirle a Hermes que me genere un vídeo de una prueba o test del evento que se creó ?",
+          "ok": true,
+          "text": "*No salió el vídeo.* Se lo pedí a Hermes y trabajó unos 17 minutos sin devolver nada. Lo detuve y no quedó ningún archivo de vídeo en La Carrera.\n\n*Qué le pedí:* un mp4 de 20 a 40 segundos del evento alien (apagón, entrada, barrido y salida), grabando la pantalla en un relay local de prueba. Sin tocar el relay publicado ni mandar nada al grupo.\n\n*Qué encontré antes:*\n- El evento alien existe y su prueba es `tests/test_alien_solo.py`, que usa un relay local.\n- La generación de vídeo con IA de Hermes está desactivada y no hay clave FAL, así que había que grabar la pantalla de verdad.\n- ffmpeg sí está instalado.\n\n*Ojo:* Hermes no escribió ni una línea de log, así que no sé si se trabó o estaba grabando sin avisar. Con poca RAM libre en el PC, lo más probable es que se quedara lento o pegado.\n\n*Siguiente paso:* si Mauro quiere, lo intento yo mismo. Corro la prueba local, grabo la pantalla con ffmpeg y armo el mp4, sin Hermes. Antes habría que cerrar ConnectUC o pestañas de Brave para liberar RAM.",
+          "summary": "No salió el vídeo.* Se lo pedí a Hermes y trabajó unos 17 minutos sin devolver nada. Lo detuve y no quedó ningún archivo de vídeo en La Car",
+          "secs": 1130,
+          "tools": 28
+        },
         {
           "t": "2026-12-23T23:20:20-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el estado de Hermes (revisión de hoy 23 dic).",
           "secs": 106,
           "tools": 2
-        },
-        {
-          "t": "2026-12-22T21:25:38-05:00",
-          "kind": "tarea",
-          "task": "revisa como va el proceso de la actualización en Hermes",
-          "ok": true,
-          "text": "Sobre el proceso de actualización de Hermes: *no se ha actualizado, sigue en la v0.21.5* (compilación del 24 de sep de 2026).\n\n*Estado actual:*\n- Hermes está instalado y corriendo (5 procesos activos hoy desde las 12:13).\n- Dice que hay actualización pendiente: va atrasado unos 52.000 commits (el estado de git marca 62.669; la cifra cambia según la revisión, pero es un atraso enorme).\n\n*Qué pasó con los intentos:*\n- Solo hay dos intentos registrados, ambos el *5 de nov*, y ninguno aplicó nada.\n- El primero se frenó porque había procesos de Hermes abiertos (la app de escritorio y el backend), que bloquean archivos en Windows.\n- El segundo falló por tiempo: el git fetch al repositorio remoto no respondió en 300 segundos. Resultado: \"failed\", mismo commit antes y después.\n- Desde entonces no hay intentos nuevos.\n\n*Ojo:*\n- La copia de seguridad antes de actualizar está desactivada en la configuración.\n- Hay archivos locales modificados en el repo (uv.lock y algo de website), que podrían dar conflicto al actualizar.\n- Un salto tan grande puede romper cosas: lo prudente es respaldar primero.\n\n*Siguiente paso:* cerrar la app de Hermes y correr `hermes update` con buena conexión. No lo ejecuté porque detiene el servicio y cambia el PC; si Mauro lo autoriza, lo hago.",
-          "summary": "Sobre el proceso de actualización de Hermes: *no se ha actualizado, sigue en la v0.21.5* (compilación del 24 de sep de 2026).",
-          "secs": 34,
-          "tools": 14
         }
       ],
       "auditing": false,
@@ -393,11 +393,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T14:38:06-05:00",
-      "who": "juanluz",
-      "text": "abordó la estación 🚀"
-    },
     {
       "t": "2026-12-21T16:00:39-05:00",
       "who": "mauro",
@@ -792,6 +787,11 @@
       "t": "2026-12-24T00:05:14-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: puedes pedirle a Hermes que me genere un vídeo de una prueba o test de"
+    },
+    {
+      "t": "2026-12-24T00:24:10-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: puedes pedirle a Hermes que me genere un vídeo de una prueba"
     }
   ]
 }
