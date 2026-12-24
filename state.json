@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T23:20:03-05:00",
+  "updated": "2026-12-23T23:20:20-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: revisa en mi PC si hay algo ejecutándose…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-23T23:20:03-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "revisa en mi PC si hay algo ejecutándose ahora mismo algún proceso que este cons",
       "workingSince": "2026-12-23T23:20:03-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-23T23:20:20-05:00",
+          "kind": "tarea",
+          "task": "revisa en mi PC si hay algo ejecutándose ahora mismo algún proceso que este consumiendo mucha ram?",
+          "ok": true,
+          "text": "*Sí, el PC está casi sin memoria:* de 5,8 GB de RAM solo quedan 0,2 GB libres (medido ahora, 11:20 p. m.).\n\n*Quienes más consumen (suma por programa):*\n- *ConnectUC:* 5 procesos, unos 1.095 MB. Es el que más gasta.\n- *msedgewebview2:* 16 procesos, unos 812 MB. Es el motor web que usan varias apps por dentro.\n- *Brave:* 21 procesos, unos 396 MB.\n- *Python:* 8 procesos, unos 394 MB.\n- *svchost (Windows):* 51 procesos, unos 384 MB.\n- *Hermes:* 5 procesos, unos 368 MB.\n- *Windows Defender (MsMpEng):* 237 MB.\n- *ProtonVPN:* 227 MB.\n- *PowerShell:* 3 procesos, unos 199 MB.\n- *Claude:* 179 MB.\n- *Node:* 3 procesos, unos 171 MB.\n- *MacroDeck:* 137 MB.\n\n*Ojo:* ninguno es un monstruo solo, lo que pasa es que el PC tiene poca RAM y todo suma. Los números son memoria en uso por grupo y algunos procesos comparten memoria, así que el total real puede ser un poco menor.\n\n*Lo que más alivia si cierran algo:* ConnectUC (si no lo están usando) y las pestañas de Brave. No cerré nada.\n\n*Siguiente paso:* si Mauro quiere, miro qué es exactamente ConnectUC y cuál de sus 5 procesos pesa más.",
+          "summary": "Sí, el PC está casi sin memoria:* de 5,8 GB de RAM solo quedan 0,2 GB libres (medido ahora, 11:20 p. m.).",
+          "secs": 16,
+          "tools": 1
+        },
         {
           "t": "2026-12-23T23:14:42-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el proceso de actualización de Hermes: *no se ha actualizado, sigue en la v0.21.5* (compilación del 24 de sep de 2026).",
           "secs": 34,
           "tools": 14
-        },
-        {
-          "t": "2026-12-22T18:51:39-05:00",
-          "kind": "tarea",
-          "task": "Recuerda a todos sobre la reunión en el salón a las 8:30 una hora antes",
-          "ok": false,
-          "text": "",
-          "summary": "",
-          "secs": 12,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -393,11 +393,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T18:00:00-05:00",
-      "who": "mao",
-      "text": "La estación Arquitectos · La Carrera está en línea. 🚀"
-    },
     {
       "t": "2026-12-21T14:37:01-05:00",
       "who": "esteban",
@@ -792,6 +787,11 @@
       "t": "2026-12-23T23:20:03-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: revisa en mi PC si hay algo ejecutándose ahora mismo algún proceso que"
+    },
+    {
+      "t": "2026-12-23T23:20:20-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: revisa en mi PC si hay algo ejecutándose ahora mismo algún p"
     }
   ]
 }
