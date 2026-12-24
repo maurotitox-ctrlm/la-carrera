@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T23:14:42-05:00",
+  "updated": "2026-12-23T23:20:03-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: revisa en mi PC si hay algo ejecutándose…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-23T23:14:21-05:00",
-      "working": false,
-      "workingOn": "como va el status ?",
-      "workingSince": "2026-12-23T23:14:21-05:00",
+      "lastActive": "2026-12-23T23:20:03-05:00",
+      "working": true,
+      "workingOn": "revisa en mi PC si hay algo ejecutándose ahora mismo algún proceso que este cons",
+      "workingSince": "2026-12-23T23:20:03-05:00",
       "deliverables": [
         {
           "t": "2026-12-23T23:14:42-05:00",
@@ -787,6 +787,11 @@
       "t": "2026-12-23T23:14:42-05:00",
       "who": "mauro",
       "text": "📦 entregó: como va el status ?"
+    },
+    {
+      "t": "2026-12-23T23:20:03-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: revisa en mi PC si hay algo ejecutándose ahora mismo algún proceso que"
     }
   ]
 }
