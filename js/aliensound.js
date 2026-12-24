@@ -1,5 +1,6 @@
-// The sounds of the alien event: original and synthesised, like the rest of the station, with no recordings. They reach every
-// room, the Salon included, and each person's own settings rule: the switch, the music volume and the effects volume.
+// The sounds of the alien event. The music and the voices are Mauro's files (assets/alien-*.mp3); the effects are synthesised, and
+// so are a music and voices that only play if a file does not load. They reach every room, the Salon included, and each person's own
+// settings rule: the switch, the music volume and the effects volume.
 (() => {
 let K = null, bus, band, space, air, timer = 0, next = 0, beat = 0, kind = 'gris', seed = 7, level = 0, alive = false;   // level: how present the music is, 0 to 1
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = L => L[Math.floor(rnd() * L.length)], hz = n => 440 * 2 ** ((n - 69) / 12);
@@ -32,7 +33,22 @@ function wail(t, a, b, len, vol, wave = 'sine', top = 2600) {   // a held note t
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + len * .35); g.gain.linearRampToValueAtTime(vol * .7, t + len * .75); g.gain.linearRampToValueAtTime(.0001, t + len); v.connect(f); f.connect(g); g.connect(band); for (const s of [v, l]) { s.start(t); s.stop(t + len + .05); }
 }
 
-// ---------------------------------------------------------------- music. Eight steps to the bar
+// ---------------------------------------------------------------- the files
+const LOOP = [.6, 87.8541];   // the track repeats every 87.2541 s
+const CUES = {   // where each phrase starts in alien-voces.mp3 and how long it lasts
+  gris: [[0.2, 2.44], [2.94, 1.74], [4.98, 1.39], [6.67, 2.12], [9.09, 1.55], [10.94, 1.73]],
+  emperador: [[12.97, 1.04], [14.31, 1.05], [15.66, 1.6], [17.56, 1.21], [19.07, 2.21], [21.58, 0.89], [22.77, 4.51], [27.58, 4.29], [32.17, 0.79]],
+}, ORDERS = { 4: 4, 7: 6, 6: 7 };   // which of the Emperor's phrases goes with each clear sentence, by its number of words: the long ones, kept for the ship
+const files = {}; let song = null;   // files: undefined, 'wait', 'no' or the sound itself
+function load(name) { if (files[name]) return; files[name] = 'wait'; fetch(`assets/alien-${name}.mp3`).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))).then(b => K.ac.decodeAudioData(b)).then(b => { files[name] = b; }).catch(() => { files[name] = 'no'; }); }
+const has = name => files[name] instanceof AudioBuffer;
+function turn(on) {   // the music, from its beginning each time he comes
+  if (on && !song) { song = K.ac.createBufferSource(); song.buffer = files.musica; song.loop = true; [song.loopStart, song.loopEnd] = LOOP; song.connect(bus); song.start(); }
+  else if (!on && song) { song.stop(K.ac.currentTime + (Sound.prefs.on ? 2 : .05)); song = null; }
+}
+function say(out, t, [at, len], vol) { const v = K.ac.createBufferSource(), g = K.ac.createGain(); v.buffer = files.voces; g.gain.value = vol; v.connect(g); g.connect(out); v.start(t, at, len); }
+
+// ---------------------------------------------------------------- the music that plays if the file does not load. Eight steps to the bar
 const HIGH = [62, 63, 66, 68, 69, 72, 74, 75], CHORDS = [[38, 45, 50, 53], [39, 46, 51, 54], [37, 44, 49, 52], [38, 44, 50, 56]];
 const SCORE = {
   gris: [.58, (t, at, bar, e) => {   // a slow heart, a bass that never settles and something singing far away
@@ -54,20 +70,21 @@ const SCORE = {
   }],
 };
 function pump() {
-  if (!ready()) return; const P = Sound.prefs, talking = window.Live && Live.V && Live.V.on; bus.gain.setTargetAtTime(alive ? (P.music / 100) ** 1.6 * .85 * level * (talking ? .35 : 1) : 0, K.ac.currentTime, .3);
-  if (!alive || level < .02) return; const [e, play] = SCORE[kind], T = K.ac.currentTime; if (next < T) next = T + .06; while (next < T + .4) { play(next, beat % 8, Math.floor(beat / 8), e); beat++; next += e; }
+  if (!ready()) { if (song) turn(false); return; } load('musica'); load('voces'); const P = Sound.prefs, talking = window.Live && Live.V && Live.V.on; bus.gain.setTargetAtTime(alive ? (P.music / 100) ** 1.6 * .85 * level * (talking ? .35 : 1) : 0, K.ac.currentTime, .3);
+  if (has('musica')) return turn(alive && (level > .02 || !!song)); if (!alive || level < .02 || files.musica === 'wait') return; const [e, play] = SCORE[kind], T = K.ac.currentTime; if (next < T) next = T + .06; while (next < T + .4) { play(next, beat % 8, Math.floor(beat / 8), e); beat++; next += e; }
 }
 
 // ---------------------------------------------------------------- voices and effects
 const FX = {
   talk(out, t, who) {
+    if (has('voces')) return say(out, t, who === 'emperador' ? pick(CUES.emperador.filter(q => q[1] < 2)) : pick(CUES.gris), .6);
     if (who === 'emperador') {   // a long howl over a rumble, and a few low words
       const len = 1.4 + rnd() * .9; syl(out, t, len, 235, 205, .42, { mid: 500 + rnd() * 60, ring: 23, deep: .34, atk: .2, forms: [[500, 760, 1, 4], [1150, 1700, .5, 6], [2700, 2300, .16, 8]] }); tone(out, 60, t, len + .3, .34, 'sawtooth', { atk: .3, cut: 160, to: 42 }); t += len + .12;
       for (let i = 0, n = 2 + Math.floor(rnd() * 2); i < n; i++) { const l = .2 + rnd() * .2, f = 150 - i * 12 + rnd() * 24; syl(out, t, l, f, f * .72, .5, { ring: 31, deep: .45, forms: [[420 + rnd() * 200, 380, 1, 5], [900 + rnd() * 500, 1100, .5, 7], [2300, 2000, .15, 8]] }); t += l + .06; } return;
     }
     for (let i = 0, n = 3 + Math.floor(rnd() * 3); i < n; i++) { const l = .09 + rnd() * .17, f = 470 - i * 34 + rnd() * 70; syl(out, t, l, f, f * (.5 + rnd() * .26), .5, { ring: 37 + rnd() * 34, forms: [[720 + rnd() * 480, 520 + rnd() * 300, 1, 6], [1900 + rnd() * 900, 1300 + rnd() * 700, .6, 8], [3500, 2700, .25, 9]] }); hiss(out, t, l, .05, 2700); t += l + .02 + rnd() * .07; }
   },
-  decree(out, t, n) { tone(out, 48, t, n * .3 + .8, .32, 'sawtooth', { atk: .2, cut: 140, to: 40 }); for (let i = 0; i < n; i++) { const l = .16 + rnd() * .1, f = 128 + rnd() * 26; syl(out, t + i * .3, l, f, f * .84, .55, { ring: 19, deep: .3, forms: [[380 + rnd() * 380, 420 + rnd() * 300, 1, 5], [950 + rnd() * 900, 1000 + rnd() * 600, .5, 7], [2500, 2200, .12, 8]] }); } },
+  decree(out, t, n) { if (has('voces')) return say(out, t, CUES.emperador[ORDERS[n] ?? 4], .8); tone(out, 48, t, n * .3 + .8, .32, 'sawtooth', { atk: .2, cut: 140, to: 40 }); for (let i = 0; i < n; i++) { const l = .16 + rnd() * .1, f = 128 + rnd() * 26; syl(out, t + i * .3, l, f, f * .84, .55, { ring: 19, deep: .3, forms: [[380 + rnd() * 380, 420 + rnd() * 300, 1, 5], [950 + rnd() * 900, 1000 + rnd() * 600, .5, 7], [2500, 2200, .12, 8]] }); } },
   fall(out, t) { tone(out, 420, t, 1.6, .22, 'sawtooth', { cut: 900, to: 30 }); hiss(out, t, 1.3, .2, 1800, 'lowpass', 90); hiss(out, t, .04, .3, 2400); tone(out, 47, t + .5, 3.4, .2, 'sawtooth', { atk: .8, cut: 120 }); },
   black(out, t) { hiss(out, t, .05, .34, 1900); tone(out, 96, t, .9, .4, 'sine', { to: 26 }); hiss(out, t + .02, .7, .12, 500, 'lowpass', 60); },
   rise(out, t) { tone(out, 46, t, 1.9, .18, 'sawtooth', { atk: .2, cut: 900, to: 380 }); hiss(out, t, 1.6, .06, 200, 'bandpass', 2400); [523, 784].forEach((f, i) => tone(out, f, t + 1.7 + i * .12, .5, .08, 'triangle')); },
@@ -89,7 +106,7 @@ const FX = {
 window.AlienSound = {
   start(k, s) { kind = k; seed = 1 + s % 2147483646; level = 0; beat = 0; next = 0; alive = true; Sound.hush(true); if (!timer) timer = setInterval(pump, 90); },
   stop() { alive = false; pump(); Sound.hush(false); setTimeout(() => { if (!alive) { clearInterval(timer); timer = 0; } }, 3e3); },
-  tune(k) { kind = k; beat = 0; }, level(v) { level = v; }, get kind() { return alive ? kind : ''; }, get level01() { return level; },
+  tune(k) { kind = k; beat = 0; }, level(v) { level = v; }, get kind() { return alive ? kind : ''; }, get level01() { return level; }, get files() { return { musica: has('musica'), voces: has('voces'), playing: !!song }; },
   play(name, o, ...rest) { if (ready()) FX[name](from(o), now(), ...rest); },
 };
 })();
