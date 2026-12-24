@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T00:42:18-05:00",
+  "updated": "2026-12-24T12:03:08-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: ?…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-24T00:05:14-05:00",
-      "working": false,
-      "workingOn": "puedes pedirle a Hermes que me genere un vídeo de una prueba o test del evento q",
-      "workingSince": "2026-12-24T00:05:14-05:00",
+      "lastActive": "2026-12-24T12:03:08-05:00",
+      "working": true,
+      "workingOn": "?",
+      "workingSince": "2026-12-24T12:03:08-05:00",
       "deliverables": [
         {
           "t": "2026-12-23T23:20:20-05:00",
@@ -353,11 +353,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T16:00:39-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: investiga quien es el más gay de los 7"
-    },
     {
       "t": "2026-12-21T16:00:53-05:00",
       "who": "mauro",
@@ -752,6 +747,11 @@
       "t": "2026-12-24T00:24:10-05:00",
       "who": "mauro",
       "text": "📦 entregó: puedes pedirle a Hermes que me genere un vídeo de una prueba"
+    },
+    {
+      "t": "2026-12-24T12:03:08-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: ?"
     }
   ]
 }
