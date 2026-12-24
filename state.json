@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T20:39:07-05:00",
+  "updated": "2026-12-23T20:40:56-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: revisa el estado de Hermes…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-23T20:39:07-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "revisa el estado de Hermes",
       "workingSince": "2026-12-23T20:39:07-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-23T20:40:56-05:00",
+          "kind": "tarea",
+          "task": "revisa el estado de Hermes",
+          "ok": true,
+          "text": "Sobre el estado de Hermes (revisión de hoy 23 dic).\n\n*Hermes sigue sin actualizarse:* versión v0.21.5 (compilación del 24 de sep de 2026), igual que ayer.\n\n*Estado actual:*\n- Está corriendo: 5 procesos activos desde las 7:38 p. m. de hoy (se reiniciaron desde la última revisión).\n- Dice que hay actualización disponible: va 53.150 commits atrasado.\n- Instalación por git, con Python 3.11.16.\n\n*Intentos de actualización:*\n- Siguen siendo solo los dos del 5 de nov (a las 4:51 p. m. y 4:57 p. m.). No hay ninguno nuevo.\n- Esos dos no aplicaron nada: el primero se frenó por procesos abiertos y el segundo falló por tiempo de espera del git fetch.\n\n*Pendientes que siguen igual (según la revisión de ayer, hoy no las volví a verificar):*\n- La copia de seguridad previa a actualizar está desactivada.\n- Hay archivos locales modificados en el repo que podrían dar conflicto.\n\n*Siguiente paso:* cerrar la app de Hermes y correr `hermes update` con buena conexión, idealmente respaldando antes. No lo ejecuté porque detiene el servicio y cambia el PC; si Mauro da el visto bueno, lo hago.",
+          "summary": "Sobre el estado de Hermes (revisión de hoy 23 dic).",
+          "secs": 106,
+          "tools": 2
+        },
         {
           "t": "2026-12-22T21:25:38-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Antes de cualquier cosa: una sola fuente. El resumen sale de un artículo de Carra Globe, un operador logístico con interés comercial. Su fec",
           "secs": 63,
           "tools": 4
-        },
-        {
-          "t": "2026-12-22T13:17:28-05:00",
-          "kind": "tarea",
-          "task": "y con empresas que producen materiales o materias primas como el cobre reciclado u otros ?",
-          "ok": true,
-          "text": "Sobre lo que pidió Nruto: qué empresas en Colombia producen o procesan cobre reciclado y otras materias primas.\n\n*Lo que leí en sus páginas (no verifiqué volúmenes ni precios):*\n- *Recycling Group Latam (Medellín y Bogotá):* procesan cables (cobre, aluminio, fibra) y RAEE con maquinaria propia, cobertura nacional. Contacto comercial: comercial@recyclinglatam.com, WhatsApp 318 985 9093.\n- *EcoMetales Colombia (Candelaria, Valle):* compran y venden cobre, aluminio, bronce, acero e hierro, y dicen que hacen *exportación* a mercados internacionales. Es el que más encaja con la idea. info@ecometales.com.co, tel. 320 739 8634.\n- *Prometal Colombia (Cali):* compra y venta de excedentes industriales y chatarra, al por mayor. Tel. 320 430 9362.\n- *SAEING (Bogotá):* no procesa, articula gestores autorizados de RAEE y entrega trazabilidad. Útil como puerta de entrada a empresas con equipos viejos. Tel. 321 453 7765.\n- También salieron en la búsqueda, sin leer a fondo: Gaitán Ovalle, ASORELLE (recicladores de Bogotá), RAEE Colombia SAS, Planeta Verde, Eco-Recycle Tech.\n\n*Ojo:* casi todos son recolectores y comercializadores de chatarra, no fundidores de cobre refinado. El cobre sale en bruto o como granalla/cable pelado. Falta confirmar quién refina de verdad.\n\n*Cómo encaja con el plan de Esteban:*\n- Ellos ya venden o exportan cobre, así que el servicio sería conseguirles compradores en China y cobrar comisión por cierre.\n- Lo que cambia frente a los importadores es que acá la contrapart",
-          "summary": "Sobre lo que pidió Nruto: qué empresas en Colombia producen o procesan cobre reciclado y otras materias primas.",
-          "secs": 51,
-          "tools": 6
         }
       ],
       "auditing": false,
@@ -752,6 +752,11 @@
       "t": "2026-12-23T20:39:07-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: revisa el estado de Hermes"
+    },
+    {
+      "t": "2026-12-23T20:40:56-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: revisa el estado de Hermes"
     }
   ]
 }
