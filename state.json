@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T00:24:10-05:00",
+  "updated": "2026-12-24T00:38:39-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -93,26 +93,6 @@
           "text": "*Estado de la tarea de Hermes (revisión de las 11:14 p. m.):*\n\n*El test `test_alien_solo.py` ya no está corriendo.* Arrancó a las 8:39 p. m. y hoy no aparece ningún proceso suyo, así que terminó en algún momento. No sé a qué hora exacta ni si salió bien o con error.\n\n*El aviso no salió.* No hay ningún vigilante activo esperando y en el grupo no llegó el mensaje de \"terminó\". O se perdió, o nunca quedó vivo como dije. Me equivoqué al darlo por programado sin comprobarlo.\n\n*Hermes sigue arriba:*\n- App de escritorio: sigue abierta (se reinició a las 7:38 p. m.).\n- Backend (`serve` y `gateway run`): activos.\n- Puente de WhatsApp: activo desde las 3:47 p. m.\n- Servidor de La Carrera: activo.\n\n*Sigue igual lo de la actualización:* Hermes en v0.21.5 con más de 53.000 commits de atraso. No he tocado nada.\n\n*Siguiente paso:* si Mauro quiere, mando ahora el aviso al grupo diciendo que el test terminó. Si prefiere, miro los logs de Hermes para saber si terminó bien.",
           "summary": "Estado de la tarea de Hermes (revisión de las 11:14 p. m.):",
           "secs": 17,
-          "tools": 1
-        },
-        {
-          "t": "2026-12-23T20:43:50-05:00",
-          "kind": "tarea",
-          "task": "informarme y programa una vez la tarea que esté corriendo en Hermes termine",
-          "ok": true,
-          "text": "*Sobre la orden de avisar cuando termine la tarea que corre en Hermes:*\n\n*Quedó programado.* La tarea activa que encontré es `test_alien_solo.py`, que arrancó a las 8:39 p. m. Tengo un vigilante esperando a que ese proceso termine.\n\n*Cuando termine,* manda solo un mensaje a este grupo de WhatsApp: \"la tarea que corría en Hermes (test_alien_solo.py) terminó a las HH:MM\". El aviso sale por `hermes send`.\n\n*Ojo:*\n- Es un aviso de una sola vez, no un recordatorio por hora.\n- Si el PC se apaga o se reinicia antes de que termine, el vigilante se pierde y no avisa.\n- Kanban de Hermes no tiene tareas, no hay trabajos programados y no encontré el archivo del test en la carpeta tests. Lo único que pude seguir fue el proceso en sí.\n- Si la tarea que querías vigilar era otra, dime cuál y cambio el vigilante.",
-          "summary": "Sobre la orden de avisar cuando termine la tarea que corre en Hermes:",
-          "secs": 59,
-          "tools": 18
-        },
-        {
-          "t": "2026-12-23T20:42:00-05:00",
-          "kind": "tarea",
-          "task": "cuales son esos 5 procesos activos ?",
-          "ok": true,
-          "text": "Sobre los \"5 procesos activos\" de Hermes que mencioné en la revisión de hoy.\n\n*Son los 5 Hermes.exe de la app de escritorio*, todos arrancados a las 7:38 p. m. Cada uno hace un trabajo distinto:\n- *Principal:* la ventana de la app.\n- *GPU:* dibuja la interfaz.\n- *Red:* maneja las conexiones.\n- *Renderer:* muestra la pantalla.\n- *Audio:* maneja el sonido.\n\n*Ojo:* mi conteo de \"5\" solo miraba esos. Hoy revisé todo lo que tiene \"hermes\" en el comando y hay bastante más corriendo:\n- *Backend de Hermes:* `hermes serve` (7:38 p. m.) y `hermes gateway run` (8:33 p. m.).\n- *Puente de WhatsApp:* un node.exe con bridge.js en el puerto 3000, desde las 3:47 p. m. Es el que conecta este grupo.\n- *Servidor de La Carrera:* `mcp_server.py`, desde las 8:33 p. m.\n- *Relay de La Carrera:* wrangler dev en el puerto 8798.\n- *Kernel de Python* de Hermes, desde las 8:17 p. m.\n- *Un test (test_alien_solo.py)* y su bash, de las 8:39 p. m.\n- *Esta misma orden:* el runner.py de La Carrera y el proceso de Claude que la está atendiendo.\n\nVarios aparecen duplicados porque cada Python corre con un lanzador y su intérprete real. Por eso la lista cruda pasa de 25 entradas.\n\n*Siguiente paso:* si quieren, la próxima revisión la hago separando solo los procesos que mantienen vivo a Hermes (app, backend y puente) de los temporales.",
-          "summary": "Sobre los \"5 procesos activos\" de Hermes que mencioné en la revisión de hoy.",
-          "secs": 13,
           "tools": 1
         },
         {
