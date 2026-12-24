@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T12:04:01-05:00",
+  "updated": "2026-12-24T16:14:53-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: investiga a fondo la veracidad de esto…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-24T12:03:08-05:00",
-      "working": false,
-      "workingOn": "?",
-      "workingSince": "2026-12-24T12:03:08-05:00",
+      "lastActive": "2026-12-24T16:14:53-05:00",
+      "working": true,
+      "workingOn": "investiga a fondo la veracidad de esto",
+      "workingSince": "2026-12-24T16:14:53-05:00",
       "deliverables": [
         {
           "t": "2026-12-24T12:04:01-05:00",
@@ -363,11 +363,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T16:06:43-05:00",
-      "who": "juanluz",
-      "text": "🛠️ delegó a su Arquitecto: Tarea de investigación: Análisis estratégico de hackatones de intelige"
-    },
     {
       "t": "2026-12-21T16:06:46-05:00",
       "who": "esteban",
@@ -762,6 +757,11 @@
       "t": "2026-12-24T12:04:01-05:00",
       "who": "mauro",
       "text": "📦 entregó: ?"
+    },
+    {
+      "t": "2026-12-24T16:14:53-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: investiga a fondo la veracidad de esto"
     }
   ]
 }
