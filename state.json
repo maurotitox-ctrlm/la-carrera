@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T20:41:46-05:00",
+  "updated": "2026-12-23T20:42:00-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: cuales son esos 5 procesos activos ?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-23T20:41:46-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "cuales son esos 5 procesos activos ?",
       "workingSince": "2026-12-23T20:41:46-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-23T20:42:00-05:00",
+          "kind": "tarea",
+          "task": "cuales son esos 5 procesos activos ?",
+          "ok": true,
+          "text": "Sobre los \"5 procesos activos\" de Hermes que mencioné en la revisión de hoy.\n\n*Son los 5 Hermes.exe de la app de escritorio*, todos arrancados a las 7:38 p. m. Cada uno hace un trabajo distinto:\n- *Principal:* la ventana de la app.\n- *GPU:* dibuja la interfaz.\n- *Red:* maneja las conexiones.\n- *Renderer:* muestra la pantalla.\n- *Audio:* maneja el sonido.\n\n*Ojo:* mi conteo de \"5\" solo miraba esos. Hoy revisé todo lo que tiene \"hermes\" en el comando y hay bastante más corriendo:\n- *Backend de Hermes:* `hermes serve` (7:38 p. m.) y `hermes gateway run` (8:33 p. m.).\n- *Puente de WhatsApp:* un node.exe con bridge.js en el puerto 3000, desde las 3:47 p. m. Es el que conecta este grupo.\n- *Servidor de La Carrera:* `mcp_server.py`, desde las 8:33 p. m.\n- *Relay de La Carrera:* wrangler dev en el puerto 8798.\n- *Kernel de Python* de Hermes, desde las 8:17 p. m.\n- *Un test (test_alien_solo.py)* y su bash, de las 8:39 p. m.\n- *Esta misma orden:* el runner.py de La Carrera y el proceso de Claude que la está atendiendo.\n\nVarios aparecen duplicados porque cada Python corre con un lanzador y su intérprete real. Por eso la lista cruda pasa de 25 entradas.\n\n*Siguiente paso:* si quieren, la próxima revisión la hago separando solo los procesos que mantienen vivo a Hermes (app, backend y puente) de los temporales.",
+          "summary": "Sobre los \"5 procesos activos\" de Hermes que mencioné en la revisión de hoy.",
+          "secs": 13,
+          "tools": 1
+        },
         {
           "t": "2026-12-23T20:40:56-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el reel de simonpuebla (créditos para startups): verifiqué cada programa en su página oficial hoy.",
           "secs": 49,
           "tools": 9
-        },
-        {
-          "t": "2026-12-22T13:32:38-05:00",
-          "kind": "tarea",
-          "task": "haz un análisis y aplica auditoría",
-          "ok": true,
-          "text": "Antes de cualquier cosa: una sola fuente. El resumen sale de un artículo de Carra Globe, un operador logístico con interés comercial. Su fecha de publicación (5 de mayo) no cuadra con los hechos de noviembre que cuenta. Las fechas no están confirmadas con MOFCOM ni con fuente oficial. Lo de Colombia (arancel, DIAN) no lo pude verificar: la búsqueda solo devolvió portales generales.\n\n*Lo que dice esa fuente sobre exportación desde China:*\n- Los controles de abril de 2025 sobre 7 tierras raras siguen vigentes, y los imanes de neodimio con disprosio o terbio y los de samario-cobalto son los más sensibles.\n- La regla extraterritorial del 0,1% (Aviso 61) está suspendida hasta el 10 de enero de 2027. Puede volver en 19 días.\n- Un imán o módulo vendido suelto tiene mucho más riesgo de licencia que el mismo imán dentro de un equipo grande.\n\n*Auditoría (puntaje mío, estimado, pasa con 3,5):*\n- Saturación: 3. Hay importadores generales, pero casi nadie hace sourcing técnico con verificación.\n- Asimetría: 3. Su ventaja sería el contacto en China y la auditoría de documentos.\n- Foso: 2. Cualquier agente con contactos lo copia.\n- Velocidad al primer peso: 3. Una comisión por cotización puede salir rápido, pero un lote controlado se demora meses.\n- Promedio: 2,75. No pasa tal como está.\n\n*Riesgos reales:*\n- Licencia de exportación en China si el producto es imán suelto o módulo con tierras raras.\n- Uso dual: motores y sensores para robótica pueden tener restricciones de destino.\n- Trazabil",
-          "summary": "Antes de cualquier cosa: una sola fuente. El resumen sale de un artículo de Carra Globe, un operador logístico con interés comercial. Su fec",
-          "secs": 63,
-          "tools": 4
         }
       ],
       "auditing": false,
@@ -762,6 +762,11 @@
       "t": "2026-12-23T20:41:46-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: cuales son esos 5 procesos activos ?"
+    },
+    {
+      "t": "2026-12-23T20:42:00-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: cuales son esos 5 procesos activos ?"
     }
   ]
 }
