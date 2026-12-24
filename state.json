@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T12:03:08-05:00",
+  "updated": "2026-12-24T12:04:01-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: ?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-24T12:03:08-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "?",
       "workingSince": "2026-12-24T12:03:08-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-24T12:04:01-05:00",
+          "kind": "tarea",
+          "task": "?",
+          "ok": true,
+          "text": "*Anthropic ya cotiza en bolsa.* Según Rankia (9-dic-2026, una sola fuente), salió al Nasdaq el 19 de noviembre con el ticker *ANT*, a *US$83* por acción. Se compra como cualquier acción de EE. UU.\n\n*Cómo le ha ido:* abrió en 111,50, cerró el primer día en 97,17 y el 25 de nov cerró en 82,79, casi donde salió. Quien entró en el pico ya iba perdiendo. No tengo el precio de hoy.\n\n*Valoración:* la ronda privada previa fue de unos US$965.000 millones, con ingresos anualizados de más de US$65.000 millones. Ya se paga mucho por el crecimiento futuro.\n\n*Mi lectura:*\n- Si son *US$6.000 (unos 24M de pesos)*, es más que todo el capital de Esteban. No lo haría.\n- Si son *6M de pesos*, es el 30% de sus 20M en una sola acción de IA, muy volátil. Solo con plata que no necesiten en 2 o 3 años.\n- Si entran, mejor repartido en 2 o 3 compras, no todo de una vez.\n- Es una inversión a largo plazo, no una forma de generar el primer peso rápido como pide La Carrera.\n\n*Ojo:* no es recomendación financiera. Para comprar desde Colombia necesitan un bróker que opere acciones de EE. UU.",
+          "summary": "Anthropic ya cotiza en bolsa.* Según Rankia (9-dic-2026, una sola fuente), salió al Nasdaq el 19 de noviembre con el ticker *ANT*, a *US$83",
+          "secs": 50,
+          "tools": 2
+        },
         {
           "t": "2026-12-23T23:20:20-05:00",
           "kind": "tarea",
@@ -353,11 +363,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T16:00:53-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: investiga quien es el más gay de los 7"
-    },
     {
       "t": "2026-12-21T16:06:43-05:00",
       "who": "juanluz",
@@ -752,6 +757,11 @@
       "t": "2026-12-24T12:03:08-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: ?"
+    },
+    {
+      "t": "2026-12-24T12:04:01-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: ?"
     }
   ]
 }
