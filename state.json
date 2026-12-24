@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T20:42:49-05:00",
+  "updated": "2026-12-23T20:43:50-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: informarme y programa una vez la tarea q…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-23T20:42:49-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "informarme y programa una vez la tarea que esté corriendo en Hermes termine",
       "workingSince": "2026-12-23T20:42:49-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-23T20:43:50-05:00",
+          "kind": "tarea",
+          "task": "informarme y programa una vez la tarea que esté corriendo en Hermes termine",
+          "ok": true,
+          "text": "*Sobre la orden de avisar cuando termine la tarea que corre en Hermes:*\n\n*Quedó programado.* La tarea activa que encontré es `test_alien_solo.py`, que arrancó a las 8:39 p. m. Tengo un vigilante esperando a que ese proceso termine.\n\n*Cuando termine,* manda solo un mensaje a este grupo de WhatsApp: \"la tarea que corría en Hermes (test_alien_solo.py) terminó a las HH:MM\". El aviso sale por `hermes send`.\n\n*Ojo:*\n- Es un aviso de una sola vez, no un recordatorio por hora.\n- Si el PC se apaga o se reinicia antes de que termine, el vigilante se pierde y no avisa.\n- Kanban de Hermes no tiene tareas, no hay trabajos programados y no encontré el archivo del test en la carpeta tests. Lo único que pude seguir fue el proceso en sí.\n- Si la tarea que querías vigilar era otra, dime cuál y cambio el vigilante.",
+          "summary": "Sobre la orden de avisar cuando termine la tarea que corre en Hermes:",
+          "secs": 59,
+          "tools": 18
+        },
         {
           "t": "2026-12-23T20:42:00-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el plan de Esteban (China a Colombia) y la pregunta de Nruto: ¿plan de acción y cómo conseguir contactos?",
           "secs": 20,
           "tools": 0
-        },
-        {
-          "t": "2026-12-22T14:10:34-05:00",
-          "kind": "tarea",
-          "task": "revisa el contenido de este reel y busca oportunidades para startups y créditos",
-          "ok": true,
-          "text": "Sobre el reel de simonpuebla (créditos para startups): verifiqué cada programa en su página oficial hoy.\n\n*Lo que dice el reel:* \"USD 750.000 en créditos\" con 5 programas: Google, Cloudflare, Together AI, GitHub y HubSpot. Los topes sí cuadran (350k + 350k + 50k + 10k), pero son los máximos y casi todos exigen haber levantado plata. Sin ronda, es bastante menos.\n\n*Lo que se puede pedir sin ronda:*\n- *Cloudflare:* Tier 3, hasta USD 10.000 en créditos si eres bootstrapped o has levantado menos de 1M. Pide empresa con web pública y correo del dominio. Los créditos duran 1 año y Workers AI ya no los cubre desde el 1 de dic de 2026.\n- *Together AI:* aplicación directa, sin inversionista. Hasta USD 15.000 si has levantado menos de 5M, y es por selección. No cubre clústeres GPU reservados.\n- *Google Cloud:* nivel Start de USD 2.000, para empresas de menos de 2 años con MVP funcionando y plan de buscar inversión.\n\n*Lo que exige ronda o intermediario:*\n- *Google Scale:* hasta USD 350.000 en 2 años, para Pre-Seed a Serie A.\n- *Cloudflare Tier 1:* USD 350.000, desde 5M levantados.\n- *GitHub:* USD 10.000, pero hay que venir de un partner (VC o aceleradora) y haber recibido inversión.\n- *HubSpot:* no son créditos sino 90% de descuento el primer año (Seed, menos de 2M levantados) y descuentos en otras herramientas.\n\n*Ojo:* la mayoría no acepta consultoras, agencias ni proyectos personales. Hay que tener empresa con producto propio.\n\n*Siguiente paso:* con una idea registrada, lo realista ho",
-          "summary": "Sobre el reel de simonpuebla (créditos para startups): verifiqué cada programa en su página oficial hoy.",
-          "secs": 49,
-          "tools": 9
         }
       ],
       "auditing": false,
@@ -772,6 +772,11 @@
       "t": "2026-12-23T20:42:49-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: informarme y programa una vez la tarea que esté corriendo en Hermes te"
+    },
+    {
+      "t": "2026-12-23T20:43:50-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: informarme y programa una vez la tarea que esté corriendo en"
     }
   ]
 }
