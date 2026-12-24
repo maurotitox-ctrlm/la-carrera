@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T21:25:38-05:00",
+  "updated": "2026-12-23T20:39:07-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: revisa el estado de Hermes…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-22T21:25:00-05:00",
-      "working": false,
-      "workingOn": "revisa como va el proceso de la actualización en Hermes",
-      "workingSince": "2026-12-22T21:25:00-05:00",
+      "lastActive": "2026-12-23T20:39:07-05:00",
+      "working": true,
+      "workingOn": "revisa el estado de Hermes",
+      "workingSince": "2026-12-23T20:39:07-05:00",
       "deliverables": [
         {
           "t": "2026-12-22T21:25:38-05:00",
@@ -239,12 +239,7 @@
           "secs": 13,
           "tools": 0
         }
-      ],
-      "today": {
-        "d": "2026-12-22",
-        "n": 1,
-        "max": 5
-      }
+      ]
     },
     {
       "id": "juanluz",
@@ -752,6 +747,11 @@
       "t": "2026-12-22T21:25:38-05:00",
       "who": "mauro",
       "text": "📦 entregó: revisa como va el proceso de la actualización en Hermes"
+    },
+    {
+      "t": "2026-12-23T20:39:07-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: revisa el estado de Hermes"
     }
   ]
 }
