@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T23:14:21-05:00",
+  "updated": "2026-12-23T23:14:42-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: como va el status ?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-23T23:14:21-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "como va el status ?",
       "workingSince": "2026-12-23T23:14:21-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-23T23:14:42-05:00",
+          "kind": "tarea",
+          "task": "como va el status ?",
+          "ok": true,
+          "text": "*Estado de la tarea de Hermes (revisión de las 11:14 p. m.):*\n\n*El test `test_alien_solo.py` ya no está corriendo.* Arrancó a las 8:39 p. m. y hoy no aparece ningún proceso suyo, así que terminó en algún momento. No sé a qué hora exacta ni si salió bien o con error.\n\n*El aviso no salió.* No hay ningún vigilante activo esperando y en el grupo no llegó el mensaje de \"terminó\". O se perdió, o nunca quedó vivo como dije. Me equivoqué al darlo por programado sin comprobarlo.\n\n*Hermes sigue arriba:*\n- App de escritorio: sigue abierta (se reinició a las 7:38 p. m.).\n- Backend (`serve` y `gateway run`): activos.\n- Puente de WhatsApp: activo desde las 3:47 p. m.\n- Servidor de La Carrera: activo.\n\n*Sigue igual lo de la actualización:* Hermes en v0.21.5 con más de 53.000 commits de atraso. No he tocado nada.\n\n*Siguiente paso:* si Mauro quiere, mando ahora el aviso al grupo diciendo que el test terminó. Si prefiere, miro los logs de Hermes para saber si terminó bien.",
+          "summary": "Estado de la tarea de Hermes (revisión de las 11:14 p. m.):",
+          "secs": 17,
+          "tools": 1
+        },
         {
           "t": "2026-12-23T20:43:50-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "",
           "summary": "",
           "secs": 12,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-22T15:33:34-05:00",
-          "kind": "tarea",
-          "task": "break it down in Spanish for the group",
-          "ok": true,
-          "text": "Sobre el plan de Esteban (China a Colombia) y la pregunta de Nruto: ¿plan de acción y cómo conseguir contactos?\n\n*Ojo:* no pude ver la imagen de Esteban, así que esto sale solo de los mensajes de texto. Si el plan está en la imagen, que alguien lo pegue en texto y lo ajusto.\n\n*Qué hay sobre la mesa:*\n- Esteban quiere ver qué tecnología china tendría demanda alta en Colombia.\n- También pregunta qué tan barato sería traer RAM y hardware de centros de datos, y si Colombia puede exportar algo en robótica.\n- Lo que ya se auditó de tierras raras e imanes dio 2,75 de promedio, así que no pasa tal cual. Servicios y comisión tienen más sentido que mover mercancía.\n\n*Plan en 4 pasos (propuesta mía, sin verificar precios):*\n1. Elegir UN producto y no tres. Que sea ligero, de alto valor y sin licencia de exportación: RAM, SSD, componentes de red.\n2. Validar demanda en Colombia primero: hablar con 10 compradores (integradores, empresas de TI, universidades) antes de buscar proveedor.\n3. Pedir cotización a 3 proveedores y comparar precio puesto en Colombia: flete, arancel e IVA incluidos. Eso responde \"qué tan barato\" con números.\n4. Primera venta: una comisión por cotización o un lote pequeño pagado por adelantado por el cliente.\n\n*Cómo conseguir los contactos:*\n- *China:* Alibaba y Made-in-China para proveedores con verificación; 1688 con ayuda de un agente local; LinkedIn para gerentes de exportación.\n- *Colombia:* LinkedIn buscando compras o TI en integradores y empresas de datos; cámaras de comercio y ProColombia; los chats de importadores.\n- *Mensaje frío corto:* qué compro, cuánto, para cuándo, y una sola pregunta.\n\n*Riesgos:* aranceles y DIAN sin confirmar, y estafas con proveedores sin verificar. Los precios de RAM hay que cotizarlos hoy, porque cambian rápido.\n\n*Siguiente paso:* que Esteban elija el producto y cada uno consiga 3 contactos esta semana. ¿Le armo la plantilla del mensaje?",
-          "summary": "Sobre el plan de Esteban (China a Colombia) y la pregunta de Nruto: ¿plan de acción y cómo conseguir contactos?",
-          "secs": 20,
           "tools": 0
         }
       ],
@@ -782,6 +782,11 @@
       "t": "2026-12-23T23:14:21-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: como va el status ?"
+    },
+    {
+      "t": "2026-12-23T23:14:42-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: como va el status ?"
     }
   ]
 }
