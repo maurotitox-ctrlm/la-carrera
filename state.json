@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T16:32:49-05:00",
+  "updated": "2026-12-25T16:33:46-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: cual es la solución…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-25T16:32:20-05:00",
-      "working": false,
-      "workingOn": "break this down in Spanish keep the reply minimum",
-      "workingSince": "2026-12-25T16:32:20-05:00",
+      "lastActive": "2026-12-25T16:33:46-05:00",
+      "working": true,
+      "workingOn": "cual es la solución",
+      "workingSince": "2026-12-25T16:33:46-05:00",
       "deliverables": [
         {
           "t": "2026-12-25T16:32:49-05:00",
@@ -383,11 +383,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T16:09:01-05:00",
-      "who": "jhon",
-      "text": "abordó la estación 🚀"
-    },
     {
       "t": "2026-12-21T16:22:01-05:00",
       "who": "mauro",
@@ -782,6 +777,11 @@
       "t": "2026-12-25T16:32:49-05:00",
       "who": "mauro",
       "text": "📦 entregó: break this down in Spanish keep the reply minimum"
+    },
+    {
+      "t": "2026-12-25T16:33:46-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: cual es la solución"
     }
   ]
 }
