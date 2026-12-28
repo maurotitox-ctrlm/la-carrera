@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T14:30:52-05:00",
+  "updated": "2026-12-28T14:37:47-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: revisa si @169020015833153 tiene su idea…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T14:13:01-05:00",
-      "working": false,
-      "workingOn": "create the base structure could be a prompt or a mockup system where the user an",
-      "workingSince": "2026-12-28T14:13:01-05:00",
+      "lastActive": "2026-12-28T14:37:47-05:00",
+      "working": true,
+      "workingOn": "revisa si @169020015833153 tiene su idea ya a bordo",
+      "workingSince": "2026-12-28T14:37:47-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T14:16:28-05:00",
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T01:23:00-05:00",
-      "who": "yerika",
-      "text": "recibió su Arquitecto en la estación 🛰️"
-    },
     {
       "t": "2026-12-22T01:42:02-05:00",
       "who": "yerika",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T14:30:52-05:00",
       "who": "esteban",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-28T14:37:47-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: revisa si @169020015833153 tiene su idea ya a bordo"
     }
   ]
 }
