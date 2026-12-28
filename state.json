@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T15:21:00-05:00",
+  "updated": "2026-12-28T17:34:46-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -185,17 +185,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: además de lo que ya mencionamos acerca d…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T14:30:12-05:00",
-      "working": false,
-      "workingOn": "Sigue la conversación",
-      "workingSince": "2026-12-28T14:30:12-05:00",
+      "lastActive": "2026-12-28T17:34:46-05:00",
+      "working": true,
+      "workingOn": "además de lo que ya mencionamos acerca del proyecto sobre el chatbot. No he vist",
+      "workingSince": "2026-12-28T17:34:46-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T14:30:52-05:00",
@@ -258,7 +258,7 @@
       },
       "today": {
         "d": "2026-12-28",
-        "n": 2,
+        "n": 3,
         "max": 5
       }
     },
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T13:12:12-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: dame un ejemplo de propuesta comercial para enviarles"
-    },
     {
       "t": "2026-12-22T13:12:29-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T15:21:00-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-28T17:34:46-05:00",
+      "who": "esteban",
+      "text": "🛠️ delegó a su Arquitecto: además de lo que ya mencionamos acerca del proyecto sobre el chatbot."
     }
   ]
 }
