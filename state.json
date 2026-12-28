@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T11:58:16-05:00",
+  "updated": "2026-12-28T12:01:50-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: no, el archivo que hay que auditar es es…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T11:56:56-05:00",
-      "working": false,
-      "workingOn": "audita esto",
-      "workingSince": "2026-12-28T11:56:56-05:00",
+      "lastActive": "2026-12-28T12:01:50-05:00",
+      "working": true,
+      "workingOn": "no, el archivo que hay que auditar es este : también ponlo como !idea",
+      "workingSince": "2026-12-28T12:01:50-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T11:58:16-05:00",
@@ -394,11 +394,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T18:13:51-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: crea un pool en WhatsApp sobre esto"
-    },
     {
       "t": "2026-12-21T18:39:52-05:00",
       "who": "mauro",
@@ -793,6 +788,11 @@
       "t": "2026-12-28T11:58:16-05:00",
       "who": "mauro",
       "text": "📦 entregó: audita esto"
+    },
+    {
+      "t": "2026-12-28T12:01:50-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: no, el archivo que hay que auditar es este : también ponlo como !idea"
     }
   ]
 }
