@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T15:00:56-05:00",
+  "updated": "2026-12-28T15:02:07-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: actúa como un experto en marketing e ide…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T15:00:56-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "actúa como un experto en marketing e identifica en el mercado la idea de conserj",
       "workingSince": "2026-12-28T15:00:56-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T15:02:07-05:00",
+          "kind": "tarea",
+          "task": "actúa como un experto en marketing e identifica en el mercado la idea de conserje personal o asistente vip para extranje",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 68,
+          "tools": 6
+        },
         {
           "t": "2026-12-28T14:50:53-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 201,
           "tools": 6
-        },
-        {
-          "t": "2026-12-28T12:02:27-05:00",
-          "kind": "tarea",
-          "task": "no, el archivo que hay que auditar es este :\n\ntambién ponlo como !idea",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 35,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T12:28:01-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: si, esvalúa esto como idea y explica"
-    },
     {
       "t": "2026-12-22T12:36:13-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T15:00:56-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: actúa como un experto en marketing e identifica en el mercado la idea"
+    },
+    {
+      "t": "2026-12-28T15:02:07-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: actúa como un experto en marketing e identifica en el mercad"
     }
   ]
 }
