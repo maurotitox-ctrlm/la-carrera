@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T14:40:46-05:00",
+  "updated": "2026-12-28T14:46:54-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -78,7 +78,7 @@
         {
           "t": "2026-12-28T14:38:28-05:00",
           "kind": "tarea",
-          "task": "revisa si @169020015833153 tiene su idea ya a bordo",
+          "task": "revisa si @Esteban tiene su idea ya a bordo",
           "ok": true,
           "text": "Entrega enviada al grupo.",
           "summary": "Entrega enviada al grupo.",
@@ -831,12 +831,12 @@
     {
       "t": "2026-12-28T14:37:47-05:00",
       "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: revisa si @169020015833153 tiene su idea ya a bordo"
+      "text": "🛠️ delegó a su Arquitecto: revisa si @Esteban tiene su idea ya a bordo"
     },
     {
       "t": "2026-12-28T14:38:28-05:00",
       "who": "mauro",
-      "text": "📦 entregó: revisa si @169020015833153 tiene su idea ya a bordo"
+      "text": "📦 entregó: revisa si @Esteban tiene su idea ya a bordo"
     },
     {
       "t": "2026-12-28T14:40:34-05:00",
