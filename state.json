@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T15:02:07-05:00",
+  "updated": "2026-12-28T15:02:49-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T15:00:56-05:00",
-      "working": false,
-      "workingOn": "actúa como un experto en marketing e identifica en el mercado la idea de conserj",
-      "workingSince": "2026-12-28T15:00:56-05:00",
+      "lastActive": "2026-12-28T15:02:49-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-28T15:02:49-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T15:02:07-05:00",
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T12:36:13-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: investiga sobre materias primas y que etf vale la pena invertir para l"
-    },
     {
       "t": "2026-12-22T12:37:07-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T15:02:07-05:00",
       "who": "mauro",
       "text": "📦 entregó: actúa como un experto en marketing e identifica en el mercad"
+    },
+    {
+      "t": "2026-12-28T15:02:49-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ]
 }
