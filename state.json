@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T12:07:36-05:00",
+  "updated": "2026-12-28T12:08:13-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -130,7 +130,9 @@
       "auditingSince": "2026-12-21T19:37:15-05:00",
       "look": "0006b242",
       "audit": {
-        "voted": [],
+        "voted": [
+          "franco"
+        ],
         "of": 6,
         "closes": "2026-12-30T12:07:36-05:00"
       }
@@ -331,7 +333,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-21T17:45:44-05:00",
+      "lastActive": "2026-12-28T12:08:13-05:00",
       "joined": "2026-12-21T17:45:44-05:00",
       "agent": "franco"
     },
@@ -393,11 +395,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T18:40:01-05:00",
-      "who": "mauro",
-      "text": "📊 abrió una encuesta: ¿Podemos hacer la llamada mañana (martes)?"
-    },
     {
       "t": "2026-12-21T19:35:48-05:00",
       "who": "mauro",
@@ -792,6 +789,11 @@
       "t": "2026-12-28T12:07:36-05:00",
       "who": "mauro",
       "text": "💡 nueva idea: Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vien"
+    },
+    {
+      "t": "2026-12-28T12:08:13-05:00",
+      "who": "franco",
+      "text": "⚖️ votó la idea de Nruto_Marin"
     }
   ]
 }
