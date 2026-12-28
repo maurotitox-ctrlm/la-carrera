@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T09:57:50-05:00",
+  "updated": "2026-12-28T11:56:58-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: audita esto…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-26T00:34:18-05:00",
-      "working": false,
-      "workingOn": "ayuda, que más pueden hacer ?",
-      "workingSince": "2026-12-26T00:34:18-05:00",
+      "lastActive": "2026-12-28T11:56:56-05:00",
+      "working": true,
+      "workingOn": "audita esto",
+      "workingSince": "2026-12-28T11:56:56-05:00",
       "deliverables": [
         {
           "t": "2026-12-26T00:34:34-05:00",
@@ -129,6 +129,7 @@
       "auditing": false,
       "auditingSince": "2026-12-21T19:37:15-05:00",
       "look": "0006b242",
+      "ideaPdf": true,
       "audit": {
         "voted": [],
         "of": 6,
@@ -393,16 +394,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T17:45:44-05:00",
-      "who": "franco",
-      "text": "abordó la estación 🚀 (nuevo integrante)"
-    },
-    {
-      "t": "2026-12-21T17:45:51-05:00",
-      "who": "franco",
-      "text": "recibió su Arquitecto en la estación 🛰️"
-    },
     {
       "t": "2026-12-21T18:13:38-05:00",
       "who": "mauro",
@@ -792,6 +783,16 @@
       "t": "2026-12-28T09:57:50-05:00",
       "who": "mao",
       "text": "🏆 publicó el ranking semanal"
+    },
+    {
+      "t": "2026-12-28T11:56:56-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: audita esto"
+    },
+    {
+      "t": "2026-12-28T11:56:58-05:00",
+      "who": "mauro",
+      "text": "📄 adjuntó el PDF de su idea"
     }
   ]
 }
