@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T14:16:28-05:00",
+  "updated": "2026-12-28T14:30:12-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -185,17 +185,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "auditoria",
-      "status": "Idea en auditoría ⚖️",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T13:08:50-05:00",
-      "working": false,
-      "workingOn": "confirma adecuadamente en que consiste los portales actuales que ofrecen los CRM",
-      "workingSince": "2026-12-28T12:56:44-05:00",
+      "lastActive": "2026-12-28T14:30:12-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-28T14:30:12-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T13:08:50-05:00",
@@ -438,11 +438,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T00:22:24-05:00",
-      "who": "mauro",
-      "text": "cambió su apariencia"
-    },
     {
       "t": "2026-12-22T01:22:47-05:00",
       "who": "yerika",
@@ -837,6 +832,11 @@
       "t": "2026-12-28T14:16:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: create the base structure could be a prompt or a mockup syst"
+    },
+    {
+      "t": "2026-12-28T14:30:12-05:00",
+      "who": "esteban",
+      "text": "conversa con su agente"
     }
   ]
 }
