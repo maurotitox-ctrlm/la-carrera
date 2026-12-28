@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T12:02:27-05:00",
+  "updated": "2026-12-28T12:07:36-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -51,16 +51,16 @@
       "shirt": "#f5a623",
       "hair": "#2b1d14",
       "skin": "#e0ac7e",
-      "idea": "Una agencia de automatizaciones con IA enfocada en gente mayor",
+      "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Idea en auditoría ⚖️",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T12:01:50-05:00",
+      "lastActive": "2026-12-28T12:07:36-05:00",
       "working": false,
       "workingOn": "no, el archivo que hay que auditar es este : también ponlo como !idea",
       "workingSince": "2026-12-28T12:01:50-05:00",
@@ -129,11 +129,10 @@
       "auditing": false,
       "auditingSince": "2026-12-21T19:37:15-05:00",
       "look": "0006b242",
-      "ideaPdf": true,
       "audit": {
         "voted": [],
         "of": 6,
-        "closes": "2026-12-23T19:35:48-05:00"
+        "closes": "2026-12-30T12:07:36-05:00"
       }
     },
     {
@@ -394,11 +393,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T18:40:01-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: crea un pool sobre esto"
-    },
     {
       "t": "2026-12-21T18:40:01-05:00",
       "who": "mauro",
@@ -793,6 +787,11 @@
       "t": "2026-12-28T12:02:27-05:00",
       "who": "mauro",
       "text": "📦 entregó: no, el archivo que hay que auditar es este :\n\ntambién ponlo"
+    },
+    {
+      "t": "2026-12-28T12:07:36-05:00",
+      "who": "mauro",
+      "text": "💡 nueva idea: Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vien"
     }
   ]
 }
