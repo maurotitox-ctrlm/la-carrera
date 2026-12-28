@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T13:08:50-05:00",
+  "updated": "2026-12-28T13:18:04-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -60,7 +60,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T12:07:36-05:00",
+      "lastActive": "2026-12-28T13:18:04-05:00",
       "working": false,
       "workingOn": "no, el archivo que hay que auditar es este : también ponlo como !idea",
       "workingSince": "2026-12-28T12:01:50-05:00",
@@ -240,7 +240,9 @@
       ],
       "ideaPdf": true,
       "audit": {
-        "voted": [],
+        "voted": [
+          "mauro"
+        ],
         "of": 6,
         "closes": "2026-12-30T13:08:50-05:00"
       },
@@ -436,11 +438,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T20:53:40-05:00",
-      "who": "juanluz",
-      "text": "🛠️ delegó a su Arquitecto: Quiero que investigues la posibilidad de éxito de generar un animé o s"
-    },
     {
       "t": "2026-12-21T20:54:42-05:00",
       "who": "juanluz",
@@ -835,6 +832,11 @@
       "t": "2026-12-28T13:08:50-05:00",
       "who": "esteban",
       "text": "💡 nueva idea: Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al"
+    },
+    {
+      "t": "2026-12-28T13:18:04-05:00",
+      "who": "mauro",
+      "text": "⚖️ votó la idea de Esteban"
     }
   ]
 }
