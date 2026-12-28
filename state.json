@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T17:42:45-05:00",
+  "updated": "2026-12-28T17:44:01-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -185,7 +185,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -193,10 +193,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T17:42:45-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-28T17:42:45-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T17:44:01-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Lo que verifiqué hoy:*\n- *USCIS Case Status API* (developer.uscis.gov): es oficial y da el estatus con el número de recibo. *Ojo:* solo puedes consultar recibos de clientes que te den su consentimiento expreso. Consultar recibos ajenos viola los términos de DHS.\n- *Docketwise API* (docketwise.com/developers): la usan más de 10.000 firmas de migración, según ellos. Para tener acceso, la firma lo pide a su gerente de cuenta o escribe a team@docketwise.com.\n- *docketwise-mcp* (GitHub, código abierto): tiene 12 herramientas de lectura, como expedientes y recibos (ej. I-485). Su README dice que *no* consulta el estatus en vivo en USCIS.\n\n*El hueco que sí está libre:* juntas las dos. El expediente sale del CRM y el estatus en vivo sale de USCIS. El cliente pregunta por WhatsApp \"¿cómo va mi caso y qué me falta?\" y el bot le responde con los dos datos. Flowlines no hace eso, y este MCP tampoco.\n\n*Mi decisión:* empieza solo con lectura y con clientes que firmen consentimiento. Nada de escribir en el CRM por ahora.\n\nTu acción: crea hoy tu cuenta en developer.uscis.gov, conecta tu código al sandbox de Case Status y mañana muéstrale al abogado de tu firma una respuesta de estatus por chat.",
+          "summary": "Lo que verifiqué hoy:",
+          "secs": 73,
+          "tools": 6
+        },
         {
           "t": "2026-12-28T17:41:16-05:00",
           "kind": "tarea",
@@ -246,16 +256,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 50,
           "tools": 5
-        },
-        {
-          "t": "2026-12-28T12:30:53-05:00",
-          "kind": "tarea",
-          "task": "este es el documento para review. Añádelo a !ideas",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 32,
-          "tools": 1
         }
       ],
       "ideaPdf": true,
@@ -458,11 +458,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T13:32:38-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: haz un análisis y aplica auditoría"
-    },
     {
       "t": "2026-12-22T14:09:41-05:00",
       "who": "mauro",
@@ -857,6 +852,11 @@
       "t": "2026-12-28T17:42:45-05:00",
       "who": "esteban",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-28T17:44:01-05:00",
+      "who": "esteban",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
