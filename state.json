@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T10:58:42-05:00",
+  "updated": "2026-12-28T09:57:50-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -394,11 +394,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-21T16:49:48-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Recuerda a todos la meeting de hoy a las 8:30pm un recordato"
-    },
-    {
       "t": "2026-12-21T17:45:44-05:00",
       "who": "franco",
       "text": "abordó la estación 🚀 (nuevo integrante)"
@@ -792,6 +787,11 @@
       "t": "2026-12-26T00:34:34-05:00",
       "who": "mauro",
       "text": "📦 entregó: ayuda, que más pueden hacer ?"
+    },
+    {
+      "t": "2026-12-28T09:57:50-05:00",
+      "who": "mao",
+      "text": "🏆 publicó el ranking semanal"
     }
   ]
 }
