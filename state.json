@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T15:02:49-05:00",
+  "updated": "2026-12-28T15:03:00-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T15:02:49-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-28T15:02:49-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T15:03:00-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 9,
+          "tools": 0
+        },
         {
           "t": "2026-12-28T15:02:07-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 204,
           "tools": 32
-        },
-        {
-          "t": "2026-12-28T13:27:21-05:00",
-          "kind": "tarea",
-          "task": "market research this",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 201,
-          "tools": 6
         }
       ],
       "auditing": false,
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T12:37:07-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: investiga sobre materias primas y que etf vale la pena inver"
-    },
     {
       "t": "2026-12-22T12:39:09-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T15:02:49-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-28T15:03:00-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
