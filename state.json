@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T18:52:48-05:00",
+  "updated": "2026-12-28T18:55:36-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: re run @Esteban tasks again…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T18:52:48-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "re run @Esteban tasks again",
       "workingSince": "2026-12-28T18:52:48-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T18:55:35-05:00",
+          "kind": "tarea",
+          "task": "re run @Esteban tasks again",
+          "ok": true,
+          "text": "Rehice las dos tareas de Esteban (agentes en migración y personal injury, y qué se puede hacer con Managed Agents, subagentes, fine-tuning y deep learning), como lista de usos y solo con lo que abrí hoy. No repito lo de Flowlines, DocketBuddy ni la API de USCIS: no lo reconfirmé.\n\n*Migración*\n- *Borrador de respuesta a RFE.* El agente lee el aviso y el expediente, arma el borrador y el abogado lo revisa y firma. Ya existe: según el informe 8am citado por DocketWise, 58% de quienes trabajan en firmas de migración que usan IA la usan para redactar (docketwise.com).\n- *Extracción de documentos a formularios.* El agente saca fecha de nacimiento, pasaporte y sellos de entrada de PDFs y fotos, y llena los campos. Ya existe (docketwise.com).\n- *Intake y traducción en varios idiomas.* 66% de abogados y personal usa IA para traducir y 31% para intake (docketwise.com). En español para latinos hay competencia: DocketWise ya ofrece traducciones y borradores de actualizaciones al cliente.\n\n*Personal injury*\n- *Cronología médica y carta de demanda.* El agente recupera historias clínicas, arma la cronología con link a la página fuente y redacta la demanda. Ya existe: Tavrn, EvenUp, Supio, Anytime AI y Eve (eve.legal, que es vendedor y se lista primero).\n- *Intake por voz 24/7 con puntaje de lead.* Ya existe: Eve y Caseflood (eve.legal).\n\n*Managed Agents, subagentes y lo demás*\n- Un agente coordinador reparte lotes de documentos a subagentes. La doc confirma delegación de un solo nivel y máximo 25 hilos hijos a la vez, y tiene presupuestos por sesión (platform.claude.com). También hay \"dynamic workflows\" para trabajos con muchas piezas; su doc nombra auditorías y migraciones de ejemplo. No leí la página de ejecuciones programadas.\n- *Fine-tuning:* sí existe para Claude 3 Haiku en Amazon Bedrock (aws.amazon.com, disponibilidad general). No verifiqué si sigue disponible para los modelos actuales. Mi opinión: para este caso no lo necesitas; con datos estructurados e instrucciones se llega lejos.\n- *Deep learning propio:* no lo veo para un equipo chico. Ya viene dentro de los productos de extracción.\n\n*Lo que veo más fuerte:* migración, por el volumen de documentos y porque solo 8% de las firmas tiene política de IA escrita (docketwise.com). Aviso: PI y redacción ya están muy llenos de vendedores, y el estatus del caso al cliente tampoco está libre, porque DocketWise automatiza el seguimiento y los avisos. Si hay hueco, es opinión mía: español para clientes latinos conectado al CRM de firmas chicas, y no lo comprobé a fondo.",
+          "summary": "Rehice las dos tareas de Esteban (agentes en migración y personal injury, y qué se puede hacer con Managed Agents, subagentes, fine-tuning y",
+          "secs": 160,
+          "tools": 18
+        },
         {
           "t": "2026-12-28T15:21:00-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 9,
           "tools": 0
-        },
-        {
-          "t": "2026-12-28T15:02:07-05:00",
-          "kind": "tarea",
-          "task": "actúa como un experto en marketing e identifica en el mercado la idea de conserje personal o asistente vip para extranje",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 68,
-          "tools": 6
         }
       ],
       "auditing": false,
@@ -458,11 +458,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T14:10:34-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: revisa el contenido de este reel y busca oportunidades para"
-    },
     {
       "t": "2026-12-22T15:33:10-05:00",
       "who": "mauro",
@@ -857,6 +852,11 @@
       "t": "2026-12-28T18:52:48-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: re run @Esteban tasks again"
+    },
+    {
+      "t": "2026-12-28T18:55:36-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: re run @Esteban tasks again"
     }
   ]
 }
