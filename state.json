@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T14:38:28-05:00",
+  "updated": "2026-12-28T14:40:34-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T14:37:47-05:00",
-      "working": false,
-      "workingOn": "revisa si @169020015833153 tiene su idea ya a bordo",
-      "workingSince": "2026-12-28T14:37:47-05:00",
+      "lastActive": "2026-12-28T14:40:34-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-28T14:40:34-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T14:38:28-05:00",
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T10:09:36-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: highlight last @11411744886876 messages in the chat again"
-    },
     {
       "t": "2026-12-22T10:09:53-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T14:38:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: revisa si @169020015833153 tiene su idea ya a bordo"
+    },
+    {
+      "t": "2026-12-28T14:40:34-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ]
 }
