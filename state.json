@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T13:27:21-05:00",
+  "updated": "2026-12-28T13:31:21-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -60,7 +60,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T13:23:58-05:00",
+      "lastActive": "2026-12-28T13:31:21-05:00",
       "working": false,
       "workingOn": "market research this",
       "workingSince": "2026-12-28T13:23:58-05:00",
@@ -438,11 +438,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-21T20:59:25-05:00",
-      "who": "juanluz",
-      "text": "📦 entregó: sigue por favor con la investigacion es que no trata de busc"
-    },
     {
       "t": "2026-12-21T21:38:04-05:00",
       "who": "mauro",
@@ -837,6 +832,11 @@
       "t": "2026-12-28T13:27:21-05:00",
       "who": "mauro",
       "text": "📦 entregó: market research this"
+    },
+    {
+      "t": "2026-12-28T13:31:21-05:00",
+      "who": "mauro",
+      "text": "⚖️ votó la idea de Esteban"
     }
   ]
 }
