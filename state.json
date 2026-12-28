@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T15:20:41-05:00",
+  "updated": "2026-12-28T15:21:00-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T15:20:41-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-28T15:20:41-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T15:21:00-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Qué cambia en plata:*\n- Un solo PC puede atender a varios clientes a la vez. Hablo de 5 en el piloto, y te toca probar cuántos aguanta.\n- Luz: un mini PC gasta unos 15 W (cerca de $3 al mes) y un PC de escritorio unos 60 W (cerca de $10). Es cálculo mío con tarifa aproximada, no la miré en la web.\n- Con IA de $6 a $10 y servidor de $1 a $3, te quedan unos $17 a $23 de los $30.\n- La IA no baja. Sigue siendo API de pago, porque los modelos locales rinden bastante menos que Sonnet u Opus.\n\n*Qué cambia en la nota:*\n- Velocidad al primer peso: ya estaba buena y mejora un poco, porque no pagas nada para empezar.\n- Saturación y Foso: no cambian. El foso sigue saliendo del nicho y de tus contactos en Cali, no del hardware.\n\n*Riesgos reales:*\n- Si se va la luz o el internet, el cliente se queda sin servicio. Promete horario y no \"24/7\".\n- El agente navega y ejecuta comandos. Córrelo en un usuario aparte o en una máquina virtual, sin tus archivos, claves ni sesiones.\n- Un número de WhatsApp con mucho envío automático se puede bloquear. Usa un número dedicado.\n- Más de 10 clientes ya pide un servidor de verdad o un segundo PC.",
+          "summary": "Qué cambia en plata:",
+          "secs": 17,
+          "tools": 0
+        },
         {
           "t": "2026-12-28T15:18:29-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 68,
           "tools": 6
-        },
-        {
-          "t": "2026-12-28T14:50:53-05:00",
-          "kind": "tarea",
-          "task": "crea un optimizer graph de la carrera",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 62,
-          "tools": 9
         }
       ],
       "auditing": false,
@@ -448,11 +448,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T13:06:36-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: cuales son esas empresas que ya importan componentes?"
-    },
     {
       "t": "2026-12-22T13:12:12-05:00",
       "who": "mauro",
@@ -847,6 +842,11 @@
       "t": "2026-12-28T15:20:41-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-28T15:21:00-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
