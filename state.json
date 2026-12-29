@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T16:09:53-05:00",
+  "updated": "2026-12-29T16:11:14-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Actúa como un investigador especializado…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T16:09:53-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Actúa como un investigador especializado en ecosistemas de agentes de IA. Tu tar",
       "workingSince": "2026-12-29T16:09:53-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T16:11:14-05:00",
+          "kind": "tarea",
+          "task": "Actúa como un investigador especializado en ecosistemas de agentes de IA. Tu tarea es buscar e identificar las skills, p",
+          "ok": true,
+          "text": "*Skills y plugins con más tracción para Hermes y Claude (GitHub y skills.sh, leído hoy 29/12/2026)*\n\n*1. Universales (SKILL.md, sirven en Hermes y Claude)*\n- *find-skills* (vercel-labs/skills): 4,9M instalaciones, #1 en skills.sh; repo 45,7k estrellas. Busca e instala skills desde el chat. `npx skills add vercel-labs/skills`\n- *agent-browser* (vercel-labs): 2,3M instalaciones, 57k estrellas. Le da navegador al agente.\n- *hyperframes* (heygen-com): 116k estrellas, 2,1M instalaciones. Video generado con código; incluye faceless-explainer.\n- *mattpocock/skills* (grill-me, grill-with-docs, to-spec…): 360k estrellas, 1,8M en grill-me. Planificación y flujo de desarrollo.\n- *superpowers* (obra): 345k estrellas. Brainstorming y método de trabajo por pasos.\n- *caveman* (juliusbrussee): 129k estrellas, 700k instalaciones. Respuestas cortas para gastar menos tokens.\n- *last30days-skill* (mvanhorn): 88,7k estrellas. Investiga un tema en Reddit, X, YouTube y más.\n- *marketingskills* (coreyhaines31): 69k estrellas. SEO, copy y CRO.\n- *planning-with-files* (OthmanAdi): 28,9k estrellas, nombra Hermes. Retoma trabajo tras perder contexto.\n\n*2. Específicas de Claude*\n- *anthropics/skills*: 213k estrellas; incluye docx, pdf, pptx, xlsx y frontend-design (1,3M instalaciones). `/plugin marketplace add anthropics/skills`\n- *claude-mem* (thedotmack): 124,5k estrellas. Memoria entre sesiones de Claude Code (según su README).\n- *wshobson/agents*: 44k estrellas. Marketplace de plugins y agentes para Claude Code.\n- *career-ops* (career-ops-hq): 91,6k estrellas. Busca empleo y ajusta la hoja de vida.\n\n*3. Específicas de Hermes Agent*\n- *NousResearch/hermes-agent*: 277k estrellas, activo hoy. Instala skills con `hermes skills install <identificador>` (leído en su documentación).\n- *gbrain* (garrytan): 35k estrellas. Memoria tipo \"cerebro\" para OpenClaw/Hermes.\n- *oh-my-hermes* (rlaope): 7k estrellas. Paquetes de ingeniería para Hermes.\n- *hermes-workspace* (outsourc-e): 6,9k estrellas. Espacio web con chat, terminal, memoria y skills. Sin cambios desde el 4/12.\n- *ruflo* (ruvnet): 85,6k estrellas. Enjambres multiagente con memoria; dice integrar Hermes.\n- *codegraph* (colbymchenry): 81k estrellas. Índice del código para gastar menos tokens, con Hermes incluido.\nNo encontré una skill de autoevolución con tracción clara. Es lectura de la descripción de cada repo; no probé ninguna.\n\n*Ranking en vivo*\n- skills.sh (usa `npx skills add owner/repo`)\n- API de GitHub: `api.github.com/search/repositories?q=topic:hermes-agent&sort=stars`\n- skillleaderboard.com y linkly.ai/skills/top-repos",
+          "summary": "Skills y plugins con más tracción para Hermes y Claude (GitHub y skills.sh, leído hoy 29/12/2026)",
+          "secs": 79,
+          "tools": 35
+        },
         {
           "t": "2026-12-29T15:55:32-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el llamado de Mauro al Salón: *Mauro los está esperando en el Salón ahora mismo*, quiere enseñarles algo.",
           "secs": 64,
           "tools": 1
-        },
-        {
-          "t": "2026-12-28T22:49:24-05:00",
-          "kind": "tarea",
-          "task": "investiga sobre el breakthrough y hallazgo de los estudios cuestionables científicos que se descubrió con IA",
-          "ok": true,
-          "text": "Sobre el hallazgo de estudios científicos cuestionables detectados con IA: hay dos hallazgos grandes en 2026, y el más reciente salió este diciembre.\n\n*1. Datos hechos con generador de números aleatorios (dic 2026)*\n- Dos investigadores, Derik Kauffman (Blacklight Science) y Dan Elton (Metascience Observatory), compararon datos publicados con secuencias de generadores aleatorios con semillas simples como 42, 0 o 123. Si la semilla es la misma, la secuencia sale idéntica (elespectador.com, arstechnica.com).\n- Kauffman armó su análisis en siete semanas con Claude y otras herramientas. Marcó 500 artículos revisados por pares, 168 en Nature Communications y uno de mayo en Nature de David Baker, Nobel de Química 2024. Después marcaron otros dos de Baker (statnews.com).\n- Sumando los dos proyectos salen unos 750 artículos sospechosos en Europe PMC (elespectador.com).\n- Un caso: datos de consumo de oxígeno de 15 atletas en PLOS One coinciden hasta 14 decimales con la semilla 42 de NumPy (elespectador.com).\n\n*Ojo con la lectura*\n- Ars Technica aclara que solo una parte presenta los números aleatorios como datos reales. Unos 20 autores le dijeron a Elton que fue un error inocente, y algunos agradecieron la alerta (arstechnica.com).\n- Hubo críticas por apuro y falta de revisión manual. Kauffman dijo que con más atención habría revisado más los casos dudosos, y Elton ahora avisará a los autores antes de publicar (arstechnica.com).\n\n*2. Fábricas de papers en cáncer (BMJ, julio 2026)*\n- Un modelo BERT revisó 2,6 millones de artículos de cáncer (1999-2024) y marcó más de 250.000 con patrones de textos retractados por fabricación. Acertó el 91% en casos verificados (sciencedaily.com).\n- Los marcados pasaron de cerca de 1% a más de 16% en 2022. Hay más en cáncer gástrico, hígado, hueso y pulmón. Tres revistas ya lo prueban, y los autores dicen que es una alerta, no una prueba de fraude (sciencedaily.com).\n\n*3. Qué tan confiable es la detección*\n- Frontiers probó tres herramientas con 20.000 manuscritos. Sus expertos vieron 13,6% como probables fábricas de papers. Juntas atraparon 99%, pero solo 5% de lo marcado coincidió en las tres, y la mayoría de las alertas amarillas fueron falsas (phys.org, 21 dic).\n\n*Mi lectura:* la IA sirve como filtro masivo, pero cada caso necesita revisión humana. No pude abrir el estudio del BMJ (bloqueado) ni el artículo completo de STAT (de pago); las cifras salen de las otras páginas.",
-          "summary": "Sobre el hallazgo de estudios científicos cuestionables detectados con IA: hay dos hallazgos grandes en 2026, y el más reciente salió este d",
-          "secs": 67,
-          "tools": 11
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-24T00:24:10-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: puedes pedirle a Hermes que me genere un vídeo de una prueba"
-    },
     {
       "t": "2026-12-24T12:03:08-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T16:09:53-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: Actúa como un investigador especializado en ecosistemas de agentes de"
+    },
+    {
+      "t": "2026-12-29T16:11:14-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Actúa como un investigador especializado en ecosistemas de a"
     }
   ]
 }
