@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T15:42:14-05:00",
+  "updated": "2026-12-29T15:42:36-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T15:42:14-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T15:42:14-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T15:42:36-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Sí, necesitas capital, y ahí está el problema: la herramienta no te da ventaja sobre ese dinero.*\n\n- En mi prueba, la compra de ejemplo en AAPL dio -0,18R de promedio. Eso quiere decir que por cada $100 que arriesgas por operación, esperas perder unos $18. Con más plata arriesgada, pierdes más rápido.\n- Su backtest dio +0,006R en 24 operaciones. Con tan pocas operaciones eso es ruido, no una ventaja.\n- Lo que sí hace la herramienta es medir cuánto pierdes si sale mal. Eso ayuda a no arruinarte, no a ganar.\n\n*Qué me haría cambiar de opinión:* una regla con cientos de operaciones, probada en datos que no se usaron para armarla, que siga en positivo después de comisiones. Mientras eso no exista, lo sensato es practicar sin plata real.",
+          "summary": "Sí, necesitas capital, y ahí está el problema: la herramienta no te da ventaja sobre ese dinero.",
+          "secs": 20,
+          "tools": 0
+        },
         {
           "t": "2026-12-29T15:38:23-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Rehice las dos tareas de Esteban (agentes en migración y personal injury, y qué se puede hacer con Managed Agents, subagentes, fine-tuning y",
           "secs": 160,
           "tools": 18
-        },
-        {
-          "t": "2026-12-28T15:21:00-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*Qué cambia en plata:*\n- Un solo PC puede atender a varios clientes a la vez. Hablo de 5 en el piloto, y te toca probar cuántos aguanta.\n- Luz: un mini PC gasta unos 15 W (cerca de $3 al mes) y un PC de escritorio unos 60 W (cerca de $10). Es cálculo mío con tarifa aproximada, no la miré en la web.\n- Con IA de $6 a $10 y servidor de $1 a $3, te quedan unos $17 a $23 de los $30.\n- La IA no baja. Sigue siendo API de pago, porque los modelos locales rinden bastante menos que Sonnet u Opus.\n\n*Qué cambia en la nota:*\n- Velocidad al primer peso: ya estaba buena y mejora un poco, porque no pagas nada para empezar.\n- Saturación y Foso: no cambian. El foso sigue saliendo del nicho y de tus contactos en Cali, no del hardware.\n\n*Riesgos reales:*\n- Si se va la luz o el internet, el cliente se queda sin servicio. Promete horario y no \"24/7\".\n- El agente navega y ejecuta comandos. Córrelo en un usuario aparte o en una máquina virtual, sin tus archivos, claves ni sesiones.\n- Un número de WhatsApp con mucho envío automático se puede bloquear. Usa un número dedicado.\n- Más de 10 clientes ya pide un servidor de verdad o un segundo PC.",
-          "summary": "Qué cambia en plata:",
-          "secs": 17,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-23T20:43:50-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: informarme y programa una vez la tarea que esté corriendo en"
-    },
     {
       "t": "2026-12-23T23:14:21-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T15:42:14-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T15:42:36-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
