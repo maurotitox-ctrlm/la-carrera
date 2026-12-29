@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T15:36:35-05:00",
+  "updated": "2026-12-29T15:38:23-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: ponlo a prueba…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T15:36:35-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "ponlo a prueba",
       "workingSince": "2026-12-29T15:36:35-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T15:38:23-05:00",
+          "kind": "tarea",
+          "task": "ponlo a prueba",
+          "ok": true,
+          "text": "Sobre el reel de alfonso.ia_ (\"Day Trader skill\": 11 skills gratis para Claude). Lo puse a prueba en el PC de Mauro: *la herramienta existe y funciona, pero no te da ventaja para ganar plata.*\n\n*Qué es (leído en github.com)*\n- Repo Jakeschincariol/day-trader-skill: 11 skills de Claude, licencia MIT, 13.8k estrellas. Es Python simple sin dependencias, sin API key, que lee datos públicos de Yahoo Finance, SEC y la Cámara de EE.UU.\n- Según el repo, no puede mandar órdenes por sí solo y el modo práctica es el predeterminado.\n\n*Lo que probé*\n- Revisé el código antes de correrlo: solo hace llamadas a Yahoo, Stooq, SEC y la Cámara. Sin nada sospechoso (lo corrí en una carpeta aparte).\n- Sus tests: 314 de 315 pasan. El que falla tiene una fecha fija que ya venció (Yahoo solo guarda 60 días de barras de 5 min). Es mantenimiento, no un daño.\n- Prueba real contra Yahoo con datos de hoy: simulé 10.000 repeticiones de una compra de AAPL ayer a las 10:15 (entrada, stop y objetivo puestos por mí, de ejemplo). Resultado: objetivo primero 25,7%, stop primero 59,8%, promedio -0,18R.\n- Su propio backtest de esa regla en 56 sesiones reales: 24 operaciones, 5 al objetivo, 11 al stop, promedio +0,006R. Es decir, cero.\n\n*Lectura*\n- Sirve como calculadora de riesgo y para probar ideas sin plata. La herramienta misma le avisa cuando un plan se inclina al stop, y eso es lo más honesto del paquete.\n- Que sea gratis y bien hecha no prueba que prediga el mercado. Lo del reel de \"te dicen cuándo entrar y salir\" es marketing: el resultado de mi prueba es el que sale con una regla simple.\n- El reel dice que va a probarlo con 500 € y mostrar resultados; no los he visto, así que eso queda sin verificar.\n\n*No probé* los otros 10 skills (noticias, alertas, broker, Pelosi), solo el Time Machine y los tests.",
+          "summary": "Sobre el reel de alfonso.ia_ (\"Day Trader skill\": 11 skills gratis para Claude). Lo puse a prueba en el PC de Mauro: *la herramienta existe",
+          "secs": 105,
+          "tools": 16
+        },
         {
           "t": "2026-12-29T14:38:17-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "*Qué cambia en plata:*\n- Un solo PC puede atender a varios clientes a la vez. Hablo de 5 en el piloto, y te toca probar cuántos aguanta.\n- Luz: un mini PC gasta unos 15 W (cerca de $3 al mes) y un PC de escritorio unos 60 W (cerca de $10). Es cálculo mío con tarifa aproximada, no la miré en la web.\n- Con IA de $6 a $10 y servidor de $1 a $3, te quedan unos $17 a $23 de los $30.\n- La IA no baja. Sigue siendo API de pago, porque los modelos locales rinden bastante menos que Sonnet u Opus.\n\n*Qué cambia en la nota:*\n- Velocidad al primer peso: ya estaba buena y mejora un poco, porque no pagas nada para empezar.\n- Saturación y Foso: no cambian. El foso sigue saliendo del nicho y de tus contactos en Cali, no del hardware.\n\n*Riesgos reales:*\n- Si se va la luz o el internet, el cliente se queda sin servicio. Promete horario y no \"24/7\".\n- El agente navega y ejecuta comandos. Córrelo en un usuario aparte o en una máquina virtual, sin tus archivos, claves ni sesiones.\n- Un número de WhatsApp con mucho envío automático se puede bloquear. Usa un número dedicado.\n- Más de 10 clientes ya pide un servidor de verdad o un segundo PC.",
           "summary": "Qué cambia en plata:",
           "secs": 17,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-28T15:18:29-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 13,
           "tools": 0
         }
       ],
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-23T20:42:00-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: cuales son esos 5 procesos activos ?"
-    },
     {
       "t": "2026-12-23T20:42:49-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T15:36:35-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: ponlo a prueba"
+    },
+    {
+      "t": "2026-12-29T15:38:23-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: ponlo a prueba"
     }
   ]
 }
