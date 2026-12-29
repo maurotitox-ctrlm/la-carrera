@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T15:54:44-05:00",
+  "updated": "2026-12-29T15:55:32-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: what applications or use cases are there…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T15:54:44-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "what applications or use cases are there by Linkin Krea to Claude",
       "workingSince": "2026-12-29T15:54:44-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T15:55:32-05:00",
+          "kind": "tarea",
+          "task": "what applications or use cases are there by Linkin Krea to Claude",
+          "ok": true,
+          "text": "Sobre conectar Krea con Claude: *existe un conector oficial (MCP) y un plugin en el Marketplace de Claude.* Con eso Claude genera imágenes y video en Krea desde el chat.\n\n*Qué es (leído en krea.ai y claude.com)*\n- El servidor MCP de Krea (api.krea.ai/mcp) se conecta con tu cuenta de Krea, sin API key. Funciona en Claude, Claude Code, Codex y Cursor; ChatGPT usa otro endpoint.\n- El plugin \"Krea\" está en el Marketplace de Claude con 4 skills: faceless-video, krea-generate, krea-marketing y krea-motion. La compra de créditos sale de las unidades de cómputo de tu workspace en Krea.\n- Herramientas del conector: listar modelos, generar imagen y video, mejorar o escalar imagen y video, 3D, audio, quitar fondo, y una opción \"preflight\" que cotiza el costo sin gastar.\n\n*Usos concretos*\n- *Videos \"faceless\":* le pides a Claude un explicador o cuento narrado con varias escenas y la skill faceless-video lo arma. Es lo más cercano al negocio de clips del reel de jermbuilds. Existe hoy como skill; que deje plata no lo comprobé.\n- *Anuncios y fotos de producto:* la skill krea-marketing cubre empaques, fotos de producto, tarjetas para marketplace, anuncios estáticos, UGC y de video. Lo usaría una tienda online pequeña.\n- *Animar un producto o logo:* krea-motion hace revelados y loops para páginas web. Sirve a quien vende por internet.\n- *Texto a imagen y video dentro de la charla:* Claude escribe el prompt, escoge el modelo (Krea 3, Seedance, Kling, Veo según la página de Krea) y lo corre. Ahorra pasar entre dos apps.\n- *Editar fotos y escalar:* subes una imagen y Claude la edita o la sube de resolución.\n- *Agentes de Krea:* el MCP también llama al agente propio de Krea y a agentes personalizados del workspace. Lo leí en la documentación, no lo probé.\n\n*Lo que no sé*\n- No lo conecté ni generé nada: solo leí las páginas. Costos reales por imagen o video y si el plan gratis permite uso comercial no los confirmé.\n\n*Mi lectura:* lo más fuerte para este grupo es el video \"faceless\" o los anuncios para negocios locales, porque ya vienen como skills listas. Aun así, vender el resultado es otro trabajo aparte.",
+          "summary": "Sobre conectar Krea con Claude: *existe un conector oficial (MCP) y un plugin en el Marketplace de Claude.* Con eso Claude genera imágenes y",
+          "secs": 47,
+          "tools": 6
+        },
         {
           "t": "2026-12-29T15:46:37-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el hallazgo de estudios científicos cuestionables detectados con IA: hay dos hallazgos grandes en 2026, y el más reciente salió este d",
           "secs": 67,
           "tools": 11
-        },
-        {
-          "t": "2026-12-28T19:11:58-05:00",
-          "kind": "tarea",
-          "task": "as a ceo if you have access to my PC check if there is any issue with the ntfy push notifications",
-          "ok": true,
-          "text": "*Revisión de ntfy en el PC de Mauro: funciona, pero el cupo diario está casi agotado.*\n\n*Lo que encontré (leído del log y de ntfy.sh hoy):*\n- Hoy se enviaron *210 avisos* y se bloquearon 21 a propósito.\n- ntfy.sh deja *250 mensajes por día* a esta IP. Van *221 usados y quedan 29*. El contador se reinicia hacia las 12:49 am de Colombia.\n- Cuando quedan 100 o menos, el modo oculto del helper deja de mandar los avisos \"Calling\" para reservar el cupo a los importantes (cita ahora, respuesta caliente, Smart Call detenido). Desde las 7:00 pm los \"Calling\" ya se están cortando. Eso es el diseño funcionando, no un daño.\n- Solo hubo *2 fallos reales* hoy, a la 1:01 am: no se pudo resolver el nombre ntfy.sh (internet o DNS caído un momento). Ya se resolvió solo y los reintentos funcionaron después.\n\n*El problema de fondo:*\n- Mandas unos 200 avisos al día y unos 7 de cada 10 son \"Calling\". Sin cuenta, ese tope se llena antes de que termine el turno.\n- Con solo 29 restantes, si hoy pasan más de 29 avisos importantes, los últimos no llegarían al celular.\n\n*Opciones para arreglarlo (tú decides):*\n- Poner `ntfyCallingPriority` en \"off\" en el config.json: los \"Calling\" dejan de enviarse y casi no se llena el cupo.\n- Pagar un plan de ntfy o montar tu propio servidor ntfy. Los notes anteriores del helper decían que no hacía falta por el volumen, pero hoy el volumen sí lo pasó.\n- Dejarlo así: lo urgente tiene prioridad, pero el margen es corto.\n\n*Lo que no verifiqué:* si tu celular recibió los 210 avisos. Eso solo se ve en la app de ntfy del teléfono. No copié tu topic ni claves en este mensaje; la configuración está en el config.json del ClockHelper.",
-          "summary": "Revisión de ntfy en el PC de Mauro: funciona, pero el cupo diario está casi agotado.",
-          "secs": 47,
-          "tools": 15
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-23T23:20:20-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: revisa en mi PC si hay algo ejecutándose ahora mismo algún p"
-    },
     {
       "t": "2026-12-24T00:05:14-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T15:54:44-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: what applications or use cases are there by Linkin Krea to Claude"
+    },
+    {
+      "t": "2026-12-29T15:55:32-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: what applications or use cases are there by Linkin Krea to C"
     }
   ]
 }
