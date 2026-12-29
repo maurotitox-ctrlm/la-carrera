@@ -20,7 +20,13 @@ const PLACES = [
   { act: '', at: [28, 27], dir: 'u', says: ['Sé quién va a ganar. No voy a decirlo.'] },
   { act: '', at: [3, 19], dir: 'u', says: ['Esta pieza es nueva. Aún chirría.'] },
 ];
-const CAUGHT = ['No era nada.', 'Solo pasaba por aquí.', '¿Necesitas algo?'], EYES = { '': '#ff4438', oye: '#7fe0cf', piensa: '#ffd34a', habla: '#fff4d8' };
+const CAUGHT = ['Nada que puedas entender.', 'Observaba. Sigue con lo tuyo.', 'Caminas como si nadie te oyera.'], EYES = { '': '#ff4438', oye: '#7fe0cf', piensa: '#ffd34a', habla: '#fff4d8' };
+// when the intruder comes he does not change his plans: [from, to, lines], in ms since the lights went out or since the visit changed phase
+const CALM = { fall: [2600, 6400, ['Lo sabía.', 'Puntual.', 'Ya era hora.']], here: [11600, 15600, ['Lo estaba esperando.', 'Tardaste.', 'Otra vez tú.']], hunt: [900, 4600, ['Interesante elección.', 'Yo habría elegido igual.']], ship: [900, 4600, ['Uno menos.', 'No lo extrañaré.']], leave: [1500, 5600, ['Previsible.', 'Todo según lo calculado.', 'Se llevó lo reemplazable.']] };
+function unmoved(now) {
+  const v = window.Invader && Invader.state.on; if (!v) return null; const at = (k, t0) => { if (!CALM[k]) return null; const [a, b, L] = CALM[k], m = now - t0; return m >= a && m < b ? L[Math.floor(dice(v.seed | 0, 41 + a) * L.length)] : null; };
+  return v.phase === 'sweep' ? at('fall', v.at) || at('here', v.at) : at(v.phase, v.from) || null;
+}
 const heading = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'), OTHER = { l: 'r', r: 'l', u: 'd', d: 'u' };
 const mid = ([x, y]) => [x * T + 12, y * T + 18], tile = (x, y) => [Math.floor(x / T), Math.floor((y - 4) / T)];
 const trim = (m, n) => { if (m.size > n) m.delete(m.keys().next().value); };
@@ -55,7 +61,7 @@ function where(t, g) {
 
 // ---------------------------------------------------------------- what game.js draws
 function wrap(s, n = 28) { const L = ['']; for (const q of String(s).split(/\s+/)) { const i = L.length - 1; if ((L[i] + ' ' + q).trim().length <= n) L[i] = (L[i] + ' ' + q).trim(); else L.push(q); } return L.filter(Boolean).slice(0, 7); }
-let pos = null, last = 0, walk = 0, answer = null, voice = null, talk = 0;
+let pos = null, last = 0, walk = 0, answer = null, voice = null, talk = 0, peer = { n: -1, t: 0 };
 const people = () => Object.values(G.actors).filter(a => (a.online || a.p.id === G.me) && !G.taken(a.p.id));
 const closest = (q, far) => people().map(a => [Math.hypot(a.x - q.x, a.y - q.y), a]).filter(o => o[0] < far).sort((a, b) => a[0] - b[0]).map(o => o[1])[0];
 function body(t) {
@@ -68,6 +74,9 @@ function body(t) {
     if (a) { act = ''; dir = heading(a.x - q.x, a.y - q.y); said = CAUGHT[e.k % CAUGHT.length]; }   // caught: he puts it away
     else { if (q.done > 2500 && q.done < 7500) said = e.line; if (e.who && q.done > 8200 && q.done < 12500) answer = { id: e.who, lines: wrap(e.back) }; }
   }
+  const evil = window.Invader && Invader.state.on, him = evil && Invader.spot, near = him && Math.hypot(him.x - pos.x, him.y - pos.y) < 130;
+  if (near && evil.phase === 'sweep' && peer.n !== evil.n) peer = { n: evil.n, t: t + 3600 }; if (near && !q.moving && !act) dir = heading(him.x - pos.x, him.y - pos.y);
+  if (evil) { said = t < peer.t ? 'Sigue de largo.' : unmoved(now); loud = !!said; answer = null; }
   if (voice && t < voice.t) { said = voice.x; loud = true; }
   const s = g && g.on ? g.s || '' : '', eye = EYES[t < talk ? 'habla' : s] || EYES[''], beat = G.calm.matches ? 0 : Math.floor(t / 420) % 4, fr = q.moving ? Math.floor(walk / 7) % 4 : 0;
   return [{ id: 'ultron', name: 'ULTRON', ink: '#9fe0d4', c: art(dir, fr, act, eye, beat, n), face: d => art(d, fr, act, eye, beat, n), dir, x: pos.x, y: pos.y, dx: 17, top: FOOT, high: 50, base: pos.y, tag: 49, deep: pos.y, lift: 0, act, said: said && wrap(said), loud }];
@@ -78,13 +87,10 @@ G.ITEMS.push({ k: 'ultron', name: 'Hablar con Ultron', r: 38, get off() { return
 const WHY = { ultron: 'Ultron se desconectó. Intenta más tarde.', rapido: 'Espera un momento antes de escribirle otra vez.', vacio: 'Escribe algo primero.', salon: 'Para hablar con Ultron tienes que estar en el Salón.' };
 function panel() {
   const L = window.Live, g = L && L.npc, on = !!(g && g.on), quiet = on && g.q > L.now(), here = G.room === 'salon', mine = L && L.id && L.id === G.me;
-  const note = '<small>Cuando está en la voz, lo que se dice se convierte en texto en el computador de Mauro y ese texto va a Claude, que piensa la respuesta. El audio no se guarda.</small>';
-  const html = !on ? '<p>Ahora no puede conversar: el computador donde piensa no está conectado. Mientras tanto sigue dando vueltas por la estación.</p>'
-    : !mine ? '<p>Para conversar con él, entra con tu personaje. Pide tu enlace con <b>!entrar</b> en el grupo.</p>'
-    : !here ? '<p>Conversa en el Salón. Cuando alguien entra, él vuelve.</p><div class="row"><button class="btn main" id="ugo">Ir al Salón</button></div>'
-    : `<p>${quiet ? 'Está en silencio.' : L.V.on ? 'Te está oyendo. Si hay más personas, di su nombre para que responda.' : 'Háblale por voz o escríbele.'}</p>${L.V.on || quiet ? '' : '<div class="row"><button class="btn main" id="uvo">Hablar por voz</button></div>'}${quiet ? '' : '<form id="uf"><label for="uq">Escríbele</label><div class="row"><input id="uq" maxlength="300" autocomplete="off" enterkeyhint="send"><button class="btn">Enviar</button></div></form>'}<div class="row"><button class="btn" id="uno">${quiet ? 'Dejar que hable' : 'Silenciarlo 10 minutos'}</button></div>${note}`;
-  const B = Robot.build(Robot.day(L ? L.now() : Date.now()));
-  UI.show('ultron', 'Ultron', `${html}<small>Versión ${B.version}. Hoy estrenó ${B.last}. Cada día cambia una pieza.</small>`); const $ = id => document.getElementById(id), oops = e => UI.toast(WHY[e.message] || 'No se pudo. Intenta de nuevo.');
+  const html = !on ? '<p>Ausente.</p>' : !mine ? '<div class="row"><button class="btn main" id="uin">Conectarme</button></div>' : !here ? '<div class="row"><button class="btn main" id="ugo">Ir al Salón</button></div>'
+    : `${quiet ? '' : '<form id="uf"><div class="row"><input id="uq" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Escribirle a Ultron" placeholder="Di algo"><button class="btn main">Enviar</button></div></form>'}<div class="row">${L.V.on || quiet ? '' : '<button class="btn" id="uvo">Hablar</button>'}<button class="btn" id="uno">${quiet ? 'Dejarlo hablar' : 'Callarlo'}</button></div>`;
+  UI.show('ultron', 'Ultron', html); const $ = id => document.getElementById(id), oops = e => UI.toast(WHY[e.message] || 'No se pudo. Intenta de nuevo.');
+  if ($('uin')) $('uin').onclick = () => { UI.close(); UI.join(); };
   if ($('ugo')) $('ugo').onclick = () => { UI.close(); G.walkTo('salon'); };
   if ($('uvo')) $('uvo').onclick = () => { UI.close(); UI.voice(); };
   if ($('uno')) $('uno').onclick = () => L.act('npc', 'quiet', { on: !quiet }).then(() => UI.close()).catch(oops);

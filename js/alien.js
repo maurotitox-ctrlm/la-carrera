@@ -12,8 +12,9 @@ const SAYS = {
   fright: ['¿Qué es eso?', '¡Corran!', '¡Ahí viene!', '¡Por acá no!', '¿Quién apagó la luz?', '¡Suelten todo!', '¡Al arca!'], bump: [['¡Muévete!', '¡Quítate tú!'], ['¡Ay!', '¡Perdón!'], ['¡Por ahí no!', '¡Por acá tampoco!']],
   trip: ['¡Me caí!', '¡Espérenme!'], aim: ['No, no, no.', '¡Suéltame!', '¡Avísenle a mi agente!', '¡Yo no fui!'], juez: 'Orden en la sala.', mao: 'Esto no está en mi manual.',
 };
+const TIN = 'mao', WALK = .07;   // a bot: he frightens it and leaves it there, and afterwards it walks back to its desk
 const SCRAWL = ['te veo', 'falta uno', 'no corras', 'quedan pocos', 'ven aca', 'quien no entra se va', 'huele a cafe'];   // what he says, in his own letters
-let on = null, E = null, drops = [];   // on: what the relay says; E: what this page makes of it; drops: whoever has just been put back
+let on = null, E = null, drops = [], home = null;   // on: what the relay says; E: what this page makes of it; drops: whoever has just been put back; home: Mao Merin on the way to his desk
 
 const ms = () => Live.now() - on.at, since = () => Live.now() - on.from, going = () => (on.phase === 'leave' ? since() : on.phase === 'ship' ? since() - CAUGHT : -1);   // going: ms since he turned to go; below 0, not yet
 const volume = () => { const g = going(); return g >= 0 ? 1 - ease((g - 4200) / 3200) : ease((ms() - 1500) / 6500); };   // of his music
@@ -24,19 +25,22 @@ const place = (x, y) => { const v = (G.first && G.actors[G.me]) || G.cam, d = Ma
 // ---------------------------------------------------------------- what the relay says
 function set(o) {
   if (!o) { if (on) end(); return; }
-  if (!on || on.n !== o.n) { if (on) end(); on = o; E = { run: null, cast: null, who: new Map(), ear: -1, f: 0, k: 0, b: 0, p: null, tip: [0, 0], beam: null, gun: 0, walk: 0, foot: 0, lx: 0, ly: 0, h: null, sign: null, cries: new Map(), did: new Set(), asked: 0, beat: 0 }; Snd.start(o.kind, o.seed); G.guest(Invader); return; }
+  if (!on || on.n !== o.n) { if (on) end(); home = null; on = o; E = { run: null, cast: null, who: new Map(), ear: -1, f: 0, k: 0, b: 0, p: null, tip: [0, 0], beam: null, gun: 0, walk: 0, foot: 0, lx: 0, ly: 0, h: null, sign: null, cries: new Map(), did: new Set(), asked: 0, beat: 0 }; Snd.start(o.kind, o.seed); G.guest(Invader); return; }
   if (o.log.length !== on.log.length) E.run = null;   // someone connected: worked out again from the start, so they are safe from the same step on every screen
   on = o;
 }
 function end() {
   const t = performance.now(), who = on.phase === 'ship' ? on.who : '';
   for (const a of Object.values(G.actors)) { if (a.gone && a.p.id !== who) Object.assign(a, { x: a.sx, y: a.sy, dir: 'u', seat: true, path: [] }); a.gone = a.held = false; a.fx = null; }
-  if (E.run) for (const [x, y] of Object.values(STAFF)) drops.push({ x, y, t0: t }); const a = G.actors[who]; if (a) { drops.push({ x: a.x, y: a.y, t0: t }); if (G.me !== who) UI.toast(`${nm(who)} volvió a la estación.`); }
+  if (E.run) for (const [id, [x, y]] of Object.entries(STAFF)) { const v = E.who.get(id); if (v.m === 'gone') drops.push({ x, y, t0: t }); else if (id === TIN && v.m !== 'work') home = { x: v.x, y: v.y, dir: 'd', path: [...World.path(...tileOf(v), ...World.nearest(...tileOf({ x, y }))).map(q => [q[0] * T + 12, q[1] * T + 18]), [x, y]] }; } const a = G.actors[who]; if (a) { drops.push({ x: a.x, y: a.y, t0: t }); if (G.me !== who) UI.toast(`${nm(who)} volvió a la estación.`); }
   Snd.stop(); on = null; E = null;
 }
 // everyone whose owner was not connected when he came and who was not away already, each from their own seat, so that every screen starts from the same place
 const lost = p => { const o = on.out; return !!o && !o.here.includes(p.id) && !o.back.includes(p.id) && !(Date.parse(p.joined) > o.at); };
-const crowd = () => [...G.state.players.filter(p => !on.here.includes(p.id) && !lost(p)).map(p => { const a = G.actors[p.id]; return { id: p.id, x: a.sx, y: a.sy, dir: 'u' }; }), ...Object.entries(STAFF).map(([id, [x, y]]) => ({ id, x, y, dir: 'd' }))];
+const crowd = () => [...G.state.players.filter(p => !on.here.includes(p.id) && !lost(p)).map(p => { const a = G.actors[p.id]; return { id: p.id, x: a.sx, y: a.sy, dir: 'u' }; }), ...Object.entries(STAFF).map(([id, [x, y]]) => ({ id, x, y, dir: 'd', bot: id === TIN }))];
+function back(dt) {   // one step of his way to the desk
+  let go = dt * WALK; while (home && go > 0) { const [x, y] = home.path[0], dx = x - home.x, dy = y - home.y, d = Math.hypot(dx, dy); if (d > .4) home.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u'; if (d > go) { home.x += dx / d * go; home.y += dy / d * go; return; } home.x = x; home.y = y; go -= d; home.path.shift(); if (!home.path.length) home = null; }
+}
 
 // ---------------------------------------------------------------- one frame
 function lights(m, g) {   // k: how dark the station is; b: total darkness, for a moment, while everyone is put in their seat
@@ -47,7 +51,7 @@ function lights(m, g) {   // k: how dark the station is; b: total darkness, for 
   E.k = k; E.b = b;
 }
 function step(t, dt) {
-  drops = drops.filter(d => t - d.t0 < 1600); if (!on) { if (!drops.length) G.guest(null); return; }
+  drops = drops.filter(d => t - d.t0 < 1600); if (home) back(dt); if (!on) { if (!drops.length && !home) G.guest(null); return; }
   if (Live.now() > on.until + 25e3) return set(null);   // the connection fell and nobody said how it ended
   const m = ms(), g = going(), mine = !!Live.id && Live.id === G.me; lights(m, g); E.beam = null; if (!document.querySelector('.nave')) Snd.level(volume());
   once('fall', m > 250 && m < 2500, () => { Snd.play('fall'); UI.toast('Se fue la luz en toda la estación.'); }); once('black', m > DARK - 800 && m < DARK, () => Snd.play('black'));
@@ -70,7 +74,8 @@ function news(t, g, mine) {
     once('lift', since() < 900, () => Snd.play('beam', o, RAISE / 1000)); once('zap', since() > RAISE && since() < RAISE + 900, () => { Snd.play('zap', o); if (on.who !== G.me) UI.toast(`El Emperador se llevó a ${nm(on.who)}.`); });
     once('nave', mine && on.who === Live.id && since() > RAISE + 250 && since() < 40e3, () => { const from = on.from + RAISE + 250; UI.close(); UI.asset('nave').then(() => Nave.open(from, () => Live.act('alien', 'back').catch(() => {}))).catch(() => {}); });
   }
-  const way = OUTS[(on.seed >>> 4) % OUTS.length]; once('bye', g > 2300 && g < 4e3, () => Snd.play('leave', o, way)); once('rise', g > 5400 && g < 7e3, () => Snd.play('rise'));
+  const way = OUTS[(on.seed >>> 4) % OUTS.length]; once('bye', g > 2300 && g < 4e3, () => Snd.play('leave', o, way)); once('tin', g > 6e3 && g < 9e3, () => cry(TIN, 'Ya salí. Sigo en el inventario.', t));
+  const u = window.Ultron && Ultron.pos; once('peer', !!u && on.phase === 'sweep' && E.p.a > .5 && Math.hypot(u.x - E.p.x, u.y - E.p.y) < 130, () => { E.sign = { txt: 'tu otra vez', t0: t }; }); once('rise', g > 5400 && g < 7e3, () => Snd.play('rise'));   // peer: the two know each other
   once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. ${n === 1 ? 'Vuelve cuando se conecte' : 'Vuelven cuando se conecten'}.` : 'Se fue sin llevarse a nadie.'); });
 }
 
@@ -127,12 +132,13 @@ function holds(a, t, dt) {   // true when this character is his business and not
   const v = E.who.get(id); if (!v || v.m === 'safe') return false; const b = body(v, t);
   Object.assign(a, { path: [], then: null, goal: null, goingHome: false, party: 0, sofa: false, chair: null, seat: !!b.work, x: b.x, y: b.y, moving: !!b.moving, gone: !!b.gone, fx: b.fx || null }); if (b.dir) a.dir = b.dir; return true;
 }
-const staff = (id, t) => { const v = on && E.run && E.who.get(id); return !v || v.m === 'work' ? null : body(v, t); };
+const staff = (id, t) => { if (id === TIN && home) return { x: home.x, y: home.y, dir: home.dir, moving: true, fx: null }; const v = on && E.run && E.who.get(id); return !v || v.m === 'work' ? null : body(v, t); };
 const loud = t => Object.values(G.actors).filter(a => a.said && a.said.t > t).length;
 function cry(id, txt, t) { if (id in STAFF) E.cries.set(id, { txt, t1: t + 2200 }); else if (G.actors[id]) G.actors[id].said = { lines: [txt], t: t + 1700 }; }
 function hear(e, t) {   // something happened in the chase: how it sounds and what is said
   const id = e.ids[0], v = E.who.get(id) || E.run.A, o = place(v.x, v.y);
-  if (e.k === 'talk') { Snd.play('talk', o, on.kind); E.sign = { txt: pick(SCRAWL, e.i), t0: t }; }
+  if (e.k === 'scan') { E.sign = { txt: 'este no respira', t0: t }; Snd.play('talk', o, on.kind); cry(id, 'Soy personal de archivo.', t); }
+  else if (e.k === 'talk') { Snd.play('talk', o, on.kind); E.sign = { txt: pick(SCRAWL, e.i), t0: t }; }
   else if (e.k === 'fright') { Snd.play('yelp', o, id.length * 7 + id.charCodeAt(0)); if (id in STAFF) cry(id, SAYS[id], t); else if (loud(t) < 3) cry(id, pick(SAYS.fright, e.i), t); }
   else if (e.k === 'bump') { Snd.play('bump', o); if (loud(t) < 4) { const L = pick(SAYS.bump, e.i); e.ids.forEach((q, i) => cry(q, L[i], t)); } }
   else if (e.k === 'trip') { Snd.play('trip', o); cry(id, pick(SAYS.trip, e.i), t); } else if (e.k === 'aim') { Snd.play('aim', o); cry(id, pick(SAYS.aim, e.i), t); }
@@ -146,7 +152,7 @@ function glow(c) { if (glows[c]) return glows[c]; const k = glows[c] = Z.canvas(
 function layer(name, dx, dy, s, a, w, h) { const f = fogs[name] || (fogs[name] = mg.createPattern(name === 'black' ? Z.fog(256, [4, 8, 9], 77, .36, .74, 5) : Z.fog(320, TONE[name].fog, 1234, .42, .82, 6), 'repeat')); mg.save(); mg.globalAlpha = a; mg.translate(dx, dy); mg.scale(s, s); mg.fillStyle = f; mg.fillRect(-dx / s, -dy / s, w / s, h / s); mg.restore(); }
 const outline = () => { if (!hull) { hull = new Path2D(); for (const r of World.ROOMS) hull.rect(r.x * T, (r.y - 2) * T, r.w * T, (r.h + 2) * T); for (const [x, y, w, h] of World.DOORS) hull.rect(x * T, y * T, w * T, h * T); } return hull; };
 // whoever is still on the station: a small light goes with each of them and the fog opens, or nobody would see them run
-const people = () => [...(E.run ? E.run.V.filter(v => !['gone', 'safe', 'held'].includes(v.m)) : []), ...Object.values(G.actors).filter(a => a.online && !a.gone && a.p.id !== G.me)];
+const people = () => [...(E.run ? E.run.V.filter(v => !['gone', 'safe', 'held'].includes(v.m)) : []), ...Object.values(G.actors).filter(a => a.online && !a.gone && a.p.id !== G.me), ...(window.Ultron && Ultron.pos ? [Ultron.pos] : [])];
 const shadeOf = (k, more = 1) => `rgb(${TONE[on.kind].dark.map(v => Math.round(mix(255, Math.min(255, v * more), k))).join()})`;
 
 function paint(add, cx, t) {   // him and the hole, among the people and the furniture
@@ -171,7 +177,7 @@ function shine(cx, t) {   // everything that gives light, over the darkness
     if (p.ray > 0) column(cx, p.x, p.y, p.ray, c); if (p.hole > 0) { cx.globalAlpha = .5 * p.hole; cx.drawImage(glow(c), p.x - 60, p.y - 30, 120, 56); cx.globalAlpha = 1; } if (E.beam) cone(cx, ...E.tip, E.beam, 5 + 13 * E.beam.k, c, t);
     cx.globalCompositeOperation = 'source-over'; if (p.steam > 0) for (let i = 0; i < 7; i++) { const r = 20 + 46 * (1 - p.steam) + i * 3, u = i * 1.9; cx.globalAlpha = .55 * p.steam; cx.drawImage(glow('205,218,220'), p.x + Math.cos(u) * r * .8 - r, p.y - 24 + Math.sin(u) * r * .4 - r, r * 2, r * 2); }
     if (p.ship >= 0 && p.ship < 7200) { const q = p.ship, x = p.x + (ease((q - 300) / 2100) - 1) * 620 + clamp((q - 5400) / 1500) ** 2 * 900, y = p.y - 262 + (calm.matches ? 0 : Math.sin(q / 420) * 3) - clamp((q - 5400) / 1500) ** 2 * 260; cx.globalAlpha = .3; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(x, p.y, 120, 26, 0, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.drawImage(Z.ship(), Math.round(x) - 143, Math.round(y), 286, 109); }
-    if (E.sign && p.a > .5) { const age = t - E.sign.t0, k = Math.min(1, age / 150, (1900 - age) / 400); if (k > 0) { const w = E.sign.txt.length * 6.4; cx.globalAlpha = k; cx.fillStyle = 'rgba(3,8,6,.78)'; cx.fillRect(Math.round(p.x - w / 2) - 5, Math.round(p.y - p.up) - (on.kind === 'gris' ? 89 : 112), w + 9, 14); Z.write(cx, E.sign.txt, Math.round(p.x - w / 2), Math.round(p.y - p.up) - (on.kind === 'gris' ? 85 : 108), 1, `rgb(${c})`); } else E.sign = null; }
+    if (E.sign && p.a > .5) { const age = t - E.sign.t0, k = Math.min(1, age / 150, (1900 - age) / 400); if (k > 0) { const w = E.sign.txt.length * 6.4; cx.globalAlpha = k; cx.fillStyle = 'rgba(3,8,6,.78)'; cx.fillRect(Math.round(p.x - w / 2) - 5, Math.round(p.y - p.up) - (on.kind === 'gris' ? 89 : 112), w + 9, 14); Z.write(cx, E.sign.txt, Math.round(p.x - w / 2), Math.round(p.y - p.up) - (on.kind === 'gris' ? 85 : 108), 1, `rgb(${c})`); } else if (age > 1900) E.sign = null; }
   }
   cx.restore();
 }

@@ -12,15 +12,15 @@ const facing = (a, b) => { const x = b.x - a.x, y = b.y - a.y; return Math.abs(x
 const WAYS = [['light', [24, 14], [8, 14], [39, 14]], ['hole', [37, 8], [42, 22], [5, 26], [35, 37]], ['lock', [23, 37]], ['there', [24, 23], [16, 26]]];
 const LIFT = 42, AIM = 15;   // steps he takes to lift someone, and to aim before that
 
-function chase(o, cast) {   // o = {seed, kind, log: [[ms, id]], dark: ms before he appears}, cast = [{id, x, y, dir}], in the same order everywhere
+function chase(o, cast) {   // o = {seed, kind, log: [[ms, id]], dark: ms before he appears}, cast = [{id, x, y, dir, bot}], in the same order everywhere. bot: runs and hides like the others, but he never takes it
   const rnd = dice(o.seed), map = new Uint8Array(W * H), boss = o.kind === 'emperador', mood = Math.floor(rnd() * 4), hurry = Math.min(1, 9 / Math.max(1, cast.length)), ev = [], spots = [];
   for (let e = 0; e < W * H; e++) map[e] = World.free(e % W, Math.floor(e / W)) ? 1 : 0;
   for (const r of World.ROOMS) for (const [a, b] of r.id === 'pasillo' ? [[.04, .5], [.35, .5], [.65, .5], [.96, .5]] : [[.5, .5], [.08, .1], [.92, .1], [.08, .92], [.92, .92]]) { const n = World.nearest(Math.floor(r.x + r.w * a), Math.floor(r.y + r.h * b)), e = n ? n[1] * W + n[0] : -1; if (e >= 0 && !spots.includes(e)) spots.push(e); }
   const way = WAYS[Math.floor(rnd() * WAYS.length)], gate = World.nearest(...way[1 + Math.floor(rnd() * (way.length - 1))]), [ax, ay] = foot(gate[1] * W + gate[0]);
   const pace = [44, 58, 48, 46][mood] * STEP / 1000, patience = [150, 130, 64, 140][mood] * hurry, reach = boss ? 130 : 112;   // slow and patient, brisk, one who vanishes and appears, or curious
   const A = { x: ax, y: ay, px: ax, py: ay, dir: 'd', m: 'enter', s: 0, path: [], t: null, since: 0, tries: 0, rest: 0, talk: 30, moving: false };
-  const V = cast.map(c => { const lungs = 120 + rnd() * 110; return { id: c.id, x: c.x, y: c.y, px: c.x, py: c.y, dir: c.dir || 'u', m: 'work', s: 0, path: [], fear: 0, nerve: .7 + rnd() * .6, legs: 84 + rnd() * 22, lungs, wind: lungs, next: 0, last: 0, goal: -1, hit: 0, kick: 0, rest: 0, moving: false }; });
-  let i = 0, over = 0, took = 0, near = null;   // near: how many tiles away from him every place is
+  const V = cast.map(c => { const lungs = 120 + rnd() * 110; return { id: c.id, bot: !!c.bot, x: c.x, y: c.y, px: c.x, py: c.y, dir: c.dir || 'u', m: 'work', s: 0, path: [], fear: 0, nerve: .7 + rnd() * .6, legs: 84 + rnd() * 22, lungs, wind: lungs, next: 0, last: 0, goal: -1, hit: 0, kick: 0, rest: 0, moving: false }; });
+  let i = 0, over = 0, took = 0, scan = 0, near = null;   // near: how many tiles away from him every place is
 
   const set = (q, m) => { q.m = m; q.s = i; }, note = (k, ...ids) => ev.push({ i, k, ids });   // note: something to hear or to read
   const loose = v => !['held', 'gone', 'safe'].includes(v.m);
@@ -51,8 +51,8 @@ function chase(o, cast) {   // o = {seed, kind, log: [[ms, id]], dark: ms before
 
   // -------------------------------------------------------------- him
   function choose() {   // the nearest on foot, and before anyone else whoever has not noticed him
-    near = spread(tile(A)); let best = null, bd = 1e9; for (const v of V) if (loose(v)) { const d = near[tile(v)], k = (d < 0 ? 900 : d) + (v.m === 'work' ? 0 : 3); if (k < bd) { bd = k; best = v; } }
-    A.t = best; A.since = i; A.tries = 0; A.path = []; set(A, best ? 'walk' : 'over'); if (!best) { over = i; note('over'); }
+    near = spread(tile(A)); let best = null, bd = 1e9; for (const v of V) if (loose(v) && !v.bot) { const d = near[tile(v)], k = (d < 0 ? 900 : d) + (v.m === 'work' ? 0 : 3); if (k < bd) { bd = k; best = v; } }
+    A.t = best; A.since = i; A.tries = 0; A.path = []; set(A, best ? 'walk' : 'over'); if (!best) { over = i; note('over'); for (const v of V) if (loose(v)) { v.path = []; v.moving = false; set(v, 'hide'); } }
   }
   function pause(k) { set(A, 'look'); A.path = []; A.rest = Math.max(12, Math.round((18 + rnd() * 26) * hurry * (mood === 3 ? 1.6 : 1) * k)); }
   function appear(v) {   // out of nowhere, close to whoever he is after. The second time there is no escape
@@ -61,7 +61,8 @@ function chase(o, cast) {   // o = {seed, kind, log: [[ms, id]], dark: ms before
     if (A.tries) { v.path = []; set(v, 'trip'); note('trip', v.id); } A.tries++;
   }
   function prowl(v) {
-    if (!loose(v)) return choose(); const prey = gap(A, v) < reach && see(A, v) ? v : V.find(q => q !== v && loose(q) && gap(A, q) < reach * .7 && see(A, q));   // or whoever runs into him
+    if (!loose(v)) return choose(); const tin = !scan && V.find(q => q.bot && loose(q) && gap(A, q) < reach && see(A, q)); if (tin) { scan = 1; note('scan', tin.id); }   // he looks it over once and goes on
+    const prey = gap(A, v) < reach && see(A, v) ? v : V.find(q => q !== v && !q.bot && loose(q) && gap(A, q) < reach * .7 && see(A, q));   // or whoever runs into him
     if (prey) { A.t = prey; A.path = []; A.dir = facing(A, prey); set(A, 'aim'); prey.path = []; set(prey, 'held'); note('aim', prey.id); return; }
     if (i - A.since > patience) { set(A, 'out'); note('out'); return; }
     if ((i - A.s) % 8 === 1) A.path = trail(spread(tile(v)), tile(A));
