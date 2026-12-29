@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T22:48:14-05:00",
+  "updated": "2026-12-28T22:49:24-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: investiga sobre el breakthrough y hallaz…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-28T22:48:14-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "investiga sobre el breakthrough y hallazgo de los estudios cuestionables científ",
       "workingSince": "2026-12-28T22:48:14-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-28T22:49:24-05:00",
+          "kind": "tarea",
+          "task": "investiga sobre el breakthrough y hallazgo de los estudios cuestionables científicos que se descubrió con IA",
+          "ok": true,
+          "text": "Sobre el hallazgo de estudios científicos cuestionables detectados con IA: hay dos hallazgos grandes en 2026, y el más reciente salió este diciembre.\n\n*1. Datos hechos con generador de números aleatorios (dic 2026)*\n- Dos investigadores, Derik Kauffman (Blacklight Science) y Dan Elton (Metascience Observatory), compararon datos publicados con secuencias de generadores aleatorios con semillas simples como 42, 0 o 123. Si la semilla es la misma, la secuencia sale idéntica (elespectador.com, arstechnica.com).\n- Kauffman armó su análisis en siete semanas con Claude y otras herramientas. Marcó 500 artículos revisados por pares, 168 en Nature Communications y uno de mayo en Nature de David Baker, Nobel de Química 2024. Después marcaron otros dos de Baker (statnews.com).\n- Sumando los dos proyectos salen unos 750 artículos sospechosos en Europe PMC (elespectador.com).\n- Un caso: datos de consumo de oxígeno de 15 atletas en PLOS One coinciden hasta 14 decimales con la semilla 42 de NumPy (elespectador.com).\n\n*Ojo con la lectura*\n- Ars Technica aclara que solo una parte presenta los números aleatorios como datos reales. Unos 20 autores le dijeron a Elton que fue un error inocente, y algunos agradecieron la alerta (arstechnica.com).\n- Hubo críticas por apuro y falta de revisión manual. Kauffman dijo que con más atención habría revisado más los casos dudosos, y Elton ahora avisará a los autores antes de publicar (arstechnica.com).\n\n*2. Fábricas de papers en cáncer (BMJ, julio 2026)*\n- Un modelo BERT revisó 2,6 millones de artículos de cáncer (1999-2024) y marcó más de 250.000 con patrones de textos retractados por fabricación. Acertó el 91% en casos verificados (sciencedaily.com).\n- Los marcados pasaron de cerca de 1% a más de 16% en 2022. Hay más en cáncer gástrico, hígado, hueso y pulmón. Tres revistas ya lo prueban, y los autores dicen que es una alerta, no una prueba de fraude (sciencedaily.com).\n\n*3. Qué tan confiable es la detección*\n- Frontiers probó tres herramientas con 20.000 manuscritos. Sus expertos vieron 13,6% como probables fábricas de papers. Juntas atraparon 99%, pero solo 5% de lo marcado coincidió en las tres, y la mayoría de las alertas amarillas fueron falsas (phys.org, 21 dic).\n\n*Mi lectura:* la IA sirve como filtro masivo, pero cada caso necesita revisión humana. No pude abrir el estudio del BMJ (bloqueado) ni el artículo completo de STAT (de pago); las cifras salen de las otras páginas.",
+          "summary": "Sobre el hallazgo de estudios científicos cuestionables detectados con IA: hay dos hallazgos grandes en 2026, y el más reciente salió este d",
+          "secs": 67,
+          "tools": 11
+        },
         {
           "t": "2026-12-28T19:11:58-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 32,
           "tools": 2
-        },
-        {
-          "t": "2026-12-28T15:12:16-05:00",
-          "kind": "tarea",
-          "task": "!idea necesito antes de que consideres añadir la siguiente idea revises la demanda. chat de WhatsApp con computador virt",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 56,
-          "tools": 4
         }
       ],
       "auditing": false,
@@ -458,11 +458,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T18:51:39-05:00",
-      "who": "mauro",
-      "text": "⚠️ no pudo completar: Recuerda a todos sobre la reunión en el salón a las 8:30 una"
-    },
     {
       "t": "2026-12-22T19:02:14-05:00",
       "who": "mauro",
@@ -857,6 +852,11 @@
       "t": "2026-12-28T22:48:14-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: investiga sobre el breakthrough y hallazgo de los estudios cuestionabl"
+    },
+    {
+      "t": "2026-12-28T22:49:24-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: investiga sobre el breakthrough y hallazgo de los estudios c"
     }
   ]
 }
