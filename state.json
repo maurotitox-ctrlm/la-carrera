@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T20:15:19-05:00",
+  "updated": "2026-12-28T22:48:14-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: investiga sobre el breakthrough y hallaz…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-28T19:11:08-05:00",
-      "working": false,
-      "workingOn": "as a ceo if you have access to my PC check if there is any issue with the ntfy p",
-      "workingSince": "2026-12-28T19:11:08-05:00",
+      "lastActive": "2026-12-28T22:48:14-05:00",
+      "working": true,
+      "workingOn": "investiga sobre el breakthrough y hallazgo de los estudios cuestionables científ",
+      "workingSince": "2026-12-28T22:48:14-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T19:11:58-05:00",
@@ -459,11 +459,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-22T18:51:18-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: Recuerda a todos sobre la reunión en el salón a las 8:30 una hora ante"
-    },
-    {
       "t": "2026-12-22T18:51:39-05:00",
       "who": "mauro",
       "text": "⚠️ no pudo completar: Recuerda a todos sobre la reunión en el salón a las 8:30 una"
@@ -857,6 +852,11 @@
       "t": "2026-12-28T19:11:58-05:00",
       "who": "mauro",
       "text": "📦 entregó: as a ceo if you have access to my PC check if there is any i"
+    },
+    {
+      "t": "2026-12-28T22:48:14-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: investiga sobre el breakthrough y hallazgo de los estudios cuestionabl"
     }
   ]
 }
