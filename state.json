@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T14:50:28-05:00",
+  "updated": "2026-12-29T14:59:08-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -60,7 +60,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T14:38:18-05:00",
+      "lastActive": "2026-12-29T14:59:08-05:00",
       "working": false,
       "workingOn": "pide a todos los miembros del grupo que se conecten al Salón ahora mismo, y avis",
       "workingSince": "2026-12-29T14:37:10-05:00",
@@ -128,7 +128,7 @@
       ],
       "auditing": false,
       "auditingSince": "2026-12-21T19:37:15-05:00",
-      "look": "0006b242",
+      "look": "0001b51231",
       "audit": {
         "voted": [
           "esteban",
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-23T20:40:56-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: revisa el estado de Hermes"
-    },
     {
       "t": "2026-12-23T20:41:46-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T14:38:18-05:00",
       "who": "mauro",
       "text": "🔔 programó un recordatorio (29/12 14:50)"
+    },
+    {
+      "t": "2026-12-29T14:59:08-05:00",
+      "who": "mauro",
+      "text": "cambió su apariencia"
     }
   ]
 }
