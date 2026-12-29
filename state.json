@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T17:17:28-05:00",
+  "updated": "2026-12-29T17:20:19-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: las principales ya están instaladas prue…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T17:17:28-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "las principales ya están instaladas prueba las dos primeras en los ejemplos que ",
       "workingSince": "2026-12-29T17:17:28-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T17:20:19-05:00",
+          "kind": "tarea",
+          "task": "las principales ya están instaladas prueba las dos primeras en los ejemplos que mencionaste ahora mismo",
+          "ok": true,
+          "text": "Sobre probar las dos primeras de la lista (last30days y marketingskills) con el acompañante dental en Cali. *Las dos corren en el PC de Mauro, pero last30days salió flojo hoy y marketingskills solo sirvió para armar la oferta.*\n\n*last30days (v5.1.2, instalada en Hermes)*\n- Necesitó Python 3.12; el equipo tenía 3.11, así que la corrí con el 3.12 que ya trae uv. Funcionó.\n- Tardó 41 s y devolvió solo 6 resultados: 5 páginas web y 1 historia de Hacker News. *Reddit no respondió* (servidor caído y buscadores limitando), justo donde están las preguntas reales de pacientes.\n- Lo que sí salió: posts de pacientes en Facebook y TikTok sobre implantes y carillas en Cali (una paciente de Carolina del Norte, otro \"Why I Chose Dra. Maria…\"), y el listado de medicaltourismco.com. Prueba que ya hay pacientes extranjeros contando su experiencia en Cali.\n- No saqué las 5 preguntas de pacientes que dije. Solo vi títulos y fragmentos, no los comentarios. Reintentar cuando Reddit responda.\n\n*marketingskills (instaladas: offers, cold-email, prospecting, sms)*\n- La de copy de página y SEO no está instalada; solo está descargada en una carpeta de pruebas. Usé *offers*, que sí está.\n- Con su método (valor = resultado × probabilidad, dividido entre tiempo y esfuerzo), borrador de oferta, ideas mías sin validar con ningún paciente:\n- *Resultado:* ir a Cali a hacerse el tratamiento sin miedo, con alguien que habla su idioma y los acompaña a cada cita.\n- *Probabilidad:* qué ven antes de viajar: clínica verificada, plan de tratamiento por escrito en inglés, video de la clínica.\n- *Esfuerzo:* recogida en el aeropuerto, traducción en la silla, citas y transporte coordinados.\n- *Garantía:* reembolso del servicio si no estás en cada cita acordada.\n- *Escasez real:* cupos por semana, porque eres una sola persona.\n- *Nombre:* \"Cali Dental Companion\". Precio, ponlo tras hablar con clínicas; no lo inventé.\n\n*Lo que no probé:* find-skills y agent-browser (no encontré su instalación) y el envío de correos de cold-email.\n\n*Mi lectura:* la oferta sirve de borrador. Lo que falta son las 5 preguntas de pacientes y saber si las clínicas ya incluyen acompañante.",
+          "summary": "Sobre probar las dos primeras de la lista (last30days y marketingskills) con el acompañante dental en Cali. *Las dos corren en el PC de Maur",
+          "secs": 169,
+          "tools": 35
+        },
         {
           "t": "2026-12-29T17:14:18-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sí, necesitas capital, y ahí está el problema: la herramienta no te da ventaja sobre ese dinero.",
           "secs": 20,
           "tools": 0
-        },
-        {
-          "t": "2026-12-29T15:38:23-05:00",
-          "kind": "tarea",
-          "task": "ponlo a prueba",
-          "ok": true,
-          "text": "Sobre el reel de alfonso.ia_ (\"Day Trader skill\": 11 skills gratis para Claude). Lo puse a prueba en el PC de Mauro: *la herramienta existe y funciona, pero no te da ventaja para ganar plata.*\n\n*Qué es (leído en github.com)*\n- Repo Jakeschincariol/day-trader-skill: 11 skills de Claude, licencia MIT, 13.8k estrellas. Es Python simple sin dependencias, sin API key, que lee datos públicos de Yahoo Finance, SEC y la Cámara de EE.UU.\n- Según el repo, no puede mandar órdenes por sí solo y el modo práctica es el predeterminado.\n\n*Lo que probé*\n- Revisé el código antes de correrlo: solo hace llamadas a Yahoo, Stooq, SEC y la Cámara. Sin nada sospechoso (lo corrí en una carpeta aparte).\n- Sus tests: 314 de 315 pasan. El que falla tiene una fecha fija que ya venció (Yahoo solo guarda 60 días de barras de 5 min). Es mantenimiento, no un daño.\n- Prueba real contra Yahoo con datos de hoy: simulé 10.000 repeticiones de una compra de AAPL ayer a las 10:15 (entrada, stop y objetivo puestos por mí, de ejemplo). Resultado: objetivo primero 25,7%, stop primero 59,8%, promedio -0,18R.\n- Su propio backtest de esa regla en 56 sesiones reales: 24 operaciones, 5 al objetivo, 11 al stop, promedio +0,006R. Es decir, cero.\n\n*Lectura*\n- Sirve como calculadora de riesgo y para probar ideas sin plata. La herramienta misma le avisa cuando un plan se inclina al stop, y eso es lo más honesto del paquete.\n- Que sea gratis y bien hecha no prueba que prediga el mercado. Lo del reel de \"te dicen cuándo entrar y salir\" es marketing: el resultado de mi prueba es el que sale con una regla simple.\n- El reel dice que va a probarlo con 500 € y mostrar resultados; no los he visto, así que eso queda sin verificar.\n\n*No probé* los otros 10 skills (noticias, alertas, broker, Pelosi), solo el Time Machine y los tests.",
-          "summary": "Sobre el reel de alfonso.ia_ (\"Day Trader skill\": 11 skills gratis para Claude). Lo puse a prueba en el PC de Mauro: *la herramienta existe",
-          "secs": 105,
-          "tools": 16
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-24T16:16:14-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: investiga a fondo la veracidad de esto"
-    },
     {
       "t": "2026-12-25T16:32:20-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-29T17:17:28-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: las principales ya están instaladas prueba las dos primeras en los eje"
+    },
+    {
+      "t": "2026-12-29T17:20:19-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: las principales ya están instaladas prueba las dos primeras"
     }
   ]
 }
