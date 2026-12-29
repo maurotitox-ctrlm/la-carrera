@@ -8,7 +8,7 @@ const calm = { get matches() { return motionPick ? motionPick === 'less' : asksL
 let S = null, meId = null, preview = null, view = 'station', fade = 0;
 const actors = {}, keys = new Set(), FX = [], seen = new Set();
 const cam = { x: 24 * T, y: 20 * T, z: 0, tz: 0, free: false };
-const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [], juke: false };   // set by salon.js, juegos.js and rocola.js: room taken by their panels, and what the Salon displays
+const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [], juke: false, tv: null };   // tv: null without connection, true with a video on. Set by salon.js, juegos.js, rocola.js and tele.js: room taken by their panels, and what the Salon displays
 let scene = false, dimK = 0, first = false, ang = 0, looked = false;   // scene: the camera frames the stage; first: first-person view, looking towards ang; looked: they chose where to look, so walking no longer turns the view
 let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, stepAcc = 0;
 let guest = null, away = null;              // guest: alien.js, while he is here; away: whoever he took, until they come back
@@ -94,7 +94,7 @@ const ITEMS = [
   { k: 'tsunami', x: 41, y: 7.6, name: 'Mirar por el telescopio', at: [41, 7] }, { k: 'espejo', x: 3.2, y: 18.6, name: 'Cambiar de apariencia', at: [3, 18], r: 40 },
   { k: 'ideas', x: 18.5, y: 26, name: 'Abrir el tablero de ideas', at: [18, 26] }, { k: 'ranking', x: 28.5, y: 26, name: 'Abrir el ranking', at: [28, 26] },
   { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 },
-  { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : 'Ver la tele'; }, get off() { return !show.juke; }, get at() { return [[3, 33], [4, 33], [2, 33]].find(([x, y]) => !Object.values(actors).some(a => a.p.id !== meId && Math.abs(a.x - x * T - 12) < 12 && Math.abs(a.y - y * T - 18) < 14)) || [3, 33]; } },   // off while there is no music
+  { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : show.tv ? 'Ver la tele' : 'Poner un video'; }, get off() { return show.tv == null; }, get at() { return [[3, 33], [4, 33], [2, 33]].find(([x, y]) => !Object.values(actors).some(a => a.p.id !== meId && Math.abs(a.x - x * T - 12) < 12 && Math.abs(a.y - y * T - 18) < 14)) || [3, 33]; } },
   { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
   { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
@@ -141,7 +141,7 @@ function wrap(s, n) { const L = ['']; for (let q of s.split(' ')) { while (q.len
 const SCENE = { x: 204, y: 973, w: 344, h: 262 };
 function sceneCam() { const w = Math.max(cv.width * .3, cv.width - (pads.l + pads.r) * dpr), h = Math.max(cv.height * .3, cv.height - (pads.t + pads.b) * dpr), raw = Math.min(w / SCENE.w, h / SCENE.h, 3 * dpr), whole = Math.floor(raw), z = whole && raw / whole < 1.18 ? whole : raw; return [SCENE.x - (pads.l - pads.r) * dpr / 2 / z, SCENE.y - (pads.t - pads.b) * dpr / 2 / z, z]; }
 function setScene(v) { v = !!v; if (v === scene) return; scene = v; if (v) cam.free = false; else { cam.free = !meId; cam.tz = meId ? homeZoom() : fitZoom(); resize(); } emit('scene', v); }
-// the television. q: where rocola.js wants the picture on the canvas, because the video goes exactly over it; null to leave
+// the television. q: where tele.js wants the picture on the canvas, because the video goes exactly over it; null to leave
 function watch(q) {
   const was = !!tele, a = actors[meId]; tele = q || null; if (was === !!tele) return; fade = 1;
   if (tele) { setScene(false); if (first) setFirst(false); if (view !== 'station') setView('station'); cam.free = false; keys.clear(); if (a) { a.path = []; a.then = null; } stood = a ? [a.x, a.y] : null; }
@@ -239,11 +239,11 @@ function drawStation(t) {
   cx.globalCompositeOperation = 'multiply'; cx.imageSmoothingEnabled = true; cx.drawImage(World.light, 0, 0, PW, PH);
   if (dimK > .02) { const r = cx.createRadialGradient(204, 985, 70, 204, 975, 250), c = (v, k) => Math.round(255 - (255 - v) * k * dimK); r.addColorStop(0, '#fff'); r.addColorStop(.5, `rgb(${c(214, 1)},${c(204, 1)},${c(196, 1)})`); r.addColorStop(1, `rgb(${c(84, 1)},${c(80, 1)},${c(92, 1)})`); cx.fillStyle = r; cx.fillRect(T, 30 * T, 15 * T, 16 * T); }   // the room goes dark around the stage
   cx.globalCompositeOperation = 'lighter';
-  if (show.juke) { const r = cx.createRadialGradient(84, 786, 4, 84, 786, 66); r.addColorStop(0, 'rgba(95,183,207,.24)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(18, 768, 132, 84); }   // the light of the television on the floor
+  if (show.tv) { const r = cx.createRadialGradient(84, 786, 4, 84, 786, 66); r.addColorStop(0, 'rgba(95,183,207,.24)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(18, 768, 132, 84); }   // the light of the television on the floor
   for (const a of all) if (working(a.p)) { const x = a.sx, y = a.desk.y * T - 8, r = cx.createRadialGradient(x, y, 2, x, y, 62); r.addColorStop(0, 'rgba(255,170,51,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(x - 62, y - 62, 124, 124); }
   cx.globalCompositeOperation = 'source-over'; cx.imageSmoothingEnabled = false;
   if (guest) guest.veil(cx, cv, z, ox, oy, t);
-  for (const q of boards()) holo(...q); if (show.juke) cx.drawImage(telly(t), TELE.x, TELE.y);
+  for (const q of boards()) holo(...q); if (show.tv) cx.drawImage(telly(t), TELE.x, TELE.y);
   if (meId && near && near.at && !tele) { const y = near.y * T - 34 + (calm.matches ? 0 : Math.sin(t / 260) * 2), x = near.x * T + 12; px(x - 3, y, 6, 6, '#190f02'); px(x - 2, y + 1, 4, 4, '#ffd34a'); }
   for (const a of all) { if (a.voice) micMark(a, t); if (a.sign && t < a.sign.t1) cx.drawImage(sign(a.sign.k), Math.round(a.x) - 6, Math.round(a.y - 47 - liftOf(a, t))); }
   if (show.clock) label(204, 986, show.clock, show.hot ? '#ff7a6b' : '#ffd34a', { size: 11, plain: true }); if (show.count) label(204, 962, String(show.count), '#ffd34a', { size: 44, plain: true });
@@ -292,7 +292,7 @@ function firstPerson(t, me) {
     if (a === me) continue; const f = a.fx || {}, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!f.low || !!f.lie, fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0;
     L.push({ c: v => S2.sprite(lookOf(a.p), seenAs(heading[a.dir], v), fr, sit ? 'sit' : 'stand', a.p.ceo), x: a.x + (f.dx || 0), y: a.y, foot: 2, lift: Math.max(0, f.up || 0), tall: f.k ? S2.SH * f.k : 0, wide: f.k ? S2.SW * f.k : 0, id: a.p.id }); if (a.flag) L.push({ c: flagArt, x: a.x, y: a.y, lift: 26, near: 2 }); if (a.sign && t < a.sign.t1) L.push({ c: sign(a.sign.k), x: a.x, y: a.y, lift: 36 + liftOf(a, t), near: 2 });
   }
-  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.juke) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
+  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.tv) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
   const crew = staff(t); for (const q of crew) { const f = q.fx || {}, k = f.k || 0; L.push({ c: q.c, x: q.x + (f.dx || 0), y: q.deep, lift: (q.lift || 0) + Math.max(0, f.up || 0), tall: q.c.height * k, wide: q.c.width * k }); }
   if (guest) guest.stand(L, (dir, v) => seenAs(heading[dir], v));
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); if (guest) guest.haze(main, cv, ang, t); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
