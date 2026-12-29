@@ -8,7 +8,8 @@ const KEY = 'lacarrera.token', G = Game, on = {}, emit = (k, ...a) => on[k] && o
 let mem = null;   // private mode: the session lasts for this visit
 const token = { get() { try { return localStorage.getItem(KEY) || mem; } catch { return mem; } }, set(v) { mem = v; try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* private mode */ } } };
 let ws = null, id = null, linked = false, tries = 0, retry = 0, lost = 0, elsewhere = false, heard = 0, sent = '', calls = new Map(), callN = 0, canVoice = false, again = 0, redo = null;   // again: voice to restore after a drop, 1 listening, 2 with the microphone on; redo: the restore under way
-let skew = 0, stage = null, four = null, chess = null, music = null, tele = null, alien = null, top = [];   // skew: the relay's clock minus this device's
+let skew = 0, stage = null, four = null, chess = null, music = null, tele = null, alien = null, npc = null, top = [];   // skew: the relay's clock minus this device's
+const BOT = '_ultron';   // he has a voice, but he is not one of the people
 const people = new Map();   // pid -> {v: voice, trail: [{t, x, y, d, w, s}]}: everyone online except this device
 
 // ---------------------------------------------------------------- presence
@@ -50,17 +51,21 @@ function setChess(g) { const was = chess; chess = g || null; emit('chess', chess
 function setMusic(g) { music = g || null; emit('music', music); }
 function setTele(g) { tele = g || null; emit('tele', tele); }
 function setAlien(g) { alien = g || null; emit('alien', alien); }   // goes on through a drop too: the page works the chase out by itself
+function setNpc(g) { npc = g || null; emit('npc', npc); }
 function hear(m) {
   if (m.t === 'r') { const f = calls.get(m.n); calls.delete(m.n); if (f) f(m); return; }
   if (m.t === 'hi') {
     clearTimeout(lost); tries = 0; const back = !linked; linked = true; id = m.id || null; canVoice = !!m.voice; if (m.now) skew = m.now - Date.now(); const old = new Map(people); people.clear();
     for (const p of m.people) { const q = old.get(p.id) || { trail: [] }; stay(q); q.v = p.v; if (p.x != null) step(q, p); people.set(p.id, q); }
-    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien);
+    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien); setNpc(m.npc);
     if (again) { const job = redo = { n: again }; again = 0; if (!id) redo = null; else join().then(() => job.n === 2 && mic(true)).catch(() => {}).finally(() => { if (redo === job) redo = null; }); } return;
   }
   if (m.t === 'm') { const q = people.get(m.id) || { v: 0, trail: [] }, fresh = !q.trail.length; stay(q); step(q, m); people.set(m.id, q); put(m.id); if (fresh) emit('change'); return; }
   if (m.t === 'in') { const q = people.get(m.id); if (q) stay(q); else people.set(m.id, { v: 0, trail: [] }); refresh(); if (!q) emit('arrive', m.id); return; }
   if (m.t === 'out') return part(m.id);
+  if (m.t === 'v' && m.id === BOT) { if (npc) setNpc({ ...npc, v: m.v }); if (!m.v) forget(BOT); else if (m.pub && V.on) pull([BOT]); return; }
+  if (m.t === 'npc') { skew = Math.max(skew, m.now - Date.now()); return setNpc(m.g); }
+  if (m.t === 'npcsay') { if (window.Ultron) Ultron.say(m.x); emit('npcsay', m.x); return; }
   if (m.t === 'v') { const q = people.get(m.id); if (q) { const before = q.v; q.v = m.v; if (V.on && !before && m.v) Sound.fx('open'); } if (!m.v) forget(m.id); else if (m.pub && V.on && m.id !== id) pull([m.id]); refresh(); return; }
   if (m.t === 'vout') { hangUp(); refresh(); return; }
   if (m.t === 'stage') { skew = Math.max(skew, m.now - Date.now()); return setStage(m.s); }   // the message that travelled least gives the best clock
@@ -116,7 +121,7 @@ async function join() {
 function pull(ids, last) {
   const pc = V.pc; if (!ids.length) return;
   seq(async () => {
-    const want = ids.filter(q => !V.mids.has(q) && people.has(q)); if (V.pc !== pc || !want.length) return;
+    const want = ids.filter(q => !V.mids.has(q) && (people.has(q) || q === BOT)); if (V.pc !== pc || !want.length) return;
     const r = await rpc('pull', { ids: want }); if (V.pc !== pc) return; for (const [q, mid] of Object.entries(r.mids || {})) V.mids.set(q, mid);
     if (r.sdp) { await pc.setRemoteDescription({ type: 'offer', sdp: r.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await rpc('answer', { sdp: pc.localDescription.sdp }); }
     if (!last && want.some(q => !V.mids.has(q))) setTimeout(() => { if (V.pc === pc) pull(want, true); }, 1500);
@@ -143,12 +148,12 @@ addEventListener('pointerdown', () => { if (V.blocked) { V.blocked = false; for 
 addEventListener('pagehide', () => leave());
 
 // who is talking, from the levels the browser already measures
-const loud = pid => { const a = G.actors[pid]; if (a) a.talk = performance.now() + 380; };
+const loud = pid => { if (pid === BOT) { if (window.Ultron) Ultron.talk = performance.now() + 380; return; } const a = G.actors[pid]; if (a) a.talk = performance.now() + 380; };
 setInterval(async () => {
   if (!V.on) return; for (const [pid, q] of V.ears) try { for (const r of (await q.recv.getStats()).values()) if (r.type === 'inbound-rtp' && r.audioLevel > .015) loud(pid); } catch { /* closed meanwhile */ }
   if (V.mic && V.sender) try { for (const r of (await V.sender.getStats()).values()) if (r.type === 'media-source' && r.audioLevel > .015) loud(id); } catch { /* closed meanwhile */ }
 }, 160);
 
-window.Live = { on, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, mayTalk,
+window.Live = { on, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, mayTalk,
   isOn: pid => (linked && pid === id) || people.has(pid), inVoice: () => [...people.values()].filter(q => q.v).length + (V.on ? 1 : 0) };
 })();
