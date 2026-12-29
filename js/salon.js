@@ -1,7 +1,7 @@
 // The Salon's stage as people see it: the claim, the clock, what each person can do right now, the host's panel, fact
 // cards, reactions, written messages and the bell. The rules live in the relay (stage.js); this file shows and asks.
 (() => {
-const $ = id => document.getElementById(id), G = Game, { STAGE, FOUR, T } = World;
+const $ = id => document.getElementById(id), G = Game, { STAGE, FOUR, CHESS, T } = World;
 const esc = s => UI.esc(s), nm = id => { const a = G.actors[id]; return a ? a.p.alias || a.p.name : String(id); }, who = id => `<b>${esc(nm(id))}</b>`, list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]);
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1e3)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const WHY = { alien: 'Ahora no: hay un intruso en la estación.', moderador: 'Eso lo hace quien modera.', defensor: 'Falta quien defienda.', retadores: 'Falta al menos una persona en el círculo.', afirmaciones: 'Escribe al menos una afirmación.', oradores: 'Falta que alguien se anote para presentar.', publico: 'Falta al menos una persona que escuche.', ocupado: 'Alguien llegó primero.', lleno: 'No quedan sillas.', ausente: 'Esa persona ya no está en el Salón.', espera: 'Ya tuviste la silla. Vuelves cuando pasen los demás.', escudo: 'Las banderas se activan a los 15 segundos.', fase: 'Eso acaba de cambiar.', rol: 'Desde tu lugar no se puede.', salon: 'Tienes que estar en el Salón.', titulo: 'La tarjeta necesita un título.', red: 'Sin conexión. Se reintenta sola.', tiempo: 'No hubo respuesta. Intenta de nuevo.', debate: 'Primero sal del escenario.', rival: 'Falta tu rival.', turno: 'No es tu turno.', columna: 'Esa columna está llena.' };
@@ -9,7 +9,7 @@ const oops = e => UI.toast(WHY[e.message] || 'No se pudo. Intenta de nuevo.');
 
 // ---------------------------------------------------------------- places: the character walks to the chair the stage gives it
 const aim = (q, o) => ({ ...q, look: Math.atan2(o && o.y ? o.y - q.y : STAGE.y - q.y, (o && o.x ? o.x : STAGE.x) - q.x), ...(o && o.stand ? { stand: true } : {}) });
-const SEAT = { star: aim(STAGE.star), chair: aim(STAGE.chair), host: aim(STAGE.host, { stand: true }), ring: STAGE.seats.map(q => aim(q)), four: FOUR.seats.map(q => aim(q, FOUR)) };
+const SEAT = { star: aim(STAGE.star), chair: aim(STAGE.chair), host: aim(STAGE.host, { stand: true }), ring: STAGE.seats.map(q => aim(q)), four: FOUR.seats.map(q => aim(q, FOUR)), chess: CHESS.seats.map(q => aim(q, CHESS)) };
 let mine = null;
 function placeOf(s, id) {
   if (s) {
@@ -17,7 +17,8 @@ function placeOf(s, id) {
     else { if (s.star === id) return SEAT.star; if (s.chair === id) return SEAT.chair; if (s.host === id) return SEAT.host; }
     if (id in s.seats) return SEAT.ring[s.seats[id]];
   }
-  const i = Live.four ? Live.four.p.indexOf(id) : -1; return i < 0 ? null : SEAT.four[i];
+  const i = Live.four ? Live.four.p.indexOf(id) : -1; if (i >= 0) return SEAT.four[i];
+  const g = Live.chess && Live.chess.games.find(q => q.tempo !== 'lenta'), k = g ? g.p.indexOf(id) : -1; return k < 0 ? null : SEAT.chess[k];   // the table is for the first live game; the others are played standing
 }
 const ready = () => Live.id && Live.id === G.me, here = () => G.view === 'station' && (G.room === 'salon' || (G.scene && !G.me));
 function settle() { const q = ready() ? placeOf(Live.stage, Live.id) : null; if (q === mine) return; const was = mine; mine = q; if (q) G.sitAt(q); else if (was) G.standUp(); }

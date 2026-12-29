@@ -29,6 +29,7 @@ const SPOTS = { juez: [7, 7], ranking: [28, 26], ideas: [18, 26], spawn: [23, 36
 const STAGE = { x: 204, y: 1000, star: { x: 158, y: 1004, dir: 'r' }, chair: { x: 250, y: 1004, dir: 'l' }, host: { x: 204, y: 884, dir: 'd' }, seats: [] };
 for (let k = 0; k < 12; k++) { const a = (k + .5) * Math.PI / 6; STAGE.seats.push({ x: Math.round(204 + 144 * Math.sin(a)), y: Math.round(998 - 84 * Math.cos(a)), dir: 'dllllu'[k] || 'urrrrd'[k - 6] }); }
 const FOUR = { x: 264, y: 862, seats: [{ x: 228, y: 860, dir: 'r' }, { x: 300, y: 860, dir: 'l' }] };
+const CHESS = { x: 120, y: 878, seats: [{ x: 158, y: 878, dir: 'l' }, { x: 82, y: 878, dir: 'r' }] };   // white, black
 const TELE = { x: 56, y: 726, w: 56, h: 35 };   // the picture of the television, on the wall by the door
 const outer = (x, y) => x >= 17 && y >= 40;   // outside the hull: the ship docked at the airlock
 
@@ -181,8 +182,8 @@ function furnish(g) {
   // -- ark
   bev(g, 39 * T, 27.2 * T, 7 * T, 16, '#2c4a40'); block(39, 27, 7, 1); R(g, 39 * T + 4, 27.2 * T + 4, 7 * T - 8, 4, '#0e1f1a'); for (let i = 0; i < 20; i++) R(g, 39 * T + 6 + i * 8, 27.2 * T + 5, 4, 2, i % 4 ? '#2f7a5c' : '#7bc88a');
   // -- lounge: sofa by the door, machines along the wall, the game table beside it and the stage below
-  prop(3, 34, 96, 34, q => { const c = '#7a3a2e'; bev(q, 0, 0, 96, 22, c); for (const x of [6, 50]) bev(q, x, 10, 40, 14, shade(c, .12)); bev(q, 0, 8, 7, 24, shade(c, -.1)); bev(q, 89, 8, 7, 24, shade(c, -.1)); R(q, 7, 24, 82, 8, shade(c, -.35)); }, { tall: 23 });
-  prop(4, 36, 48, 18, q => { bev(q, 0, 0, 48, 11, '#6a4529'); R(q, 3, 11, 4, 7, '#3a2517'); R(q, 41, 11, 4, 7, '#3a2517'); R(q, 10, 2, 9, 6, '#e6d9b8'); R(q, 28, 2, 5, 5, '#d9d6cc'); R(q, 29, 3, 3, 3, '#3a1f10'); }, { tall: 11 });
+  prop(3, 34, 96, 34, q => { const c = '#7a3a2e'; bev(q, 0, 0, 96, 22, c); for (const x of [6, 50]) bev(q, x, 10, 40, 14, shade(c, .12)); bev(q, 0, 8, 7, 24, shade(c, -.1)); bev(q, 89, 8, 7, 24, shade(c, -.1)); R(q, 7, 24, 82, 8, shade(c, -.35)); }, { tall: 23 }); props[props.length - 1].name = 'sofa';
+  prop(4, 36, 48, 18, q => { bev(q, 0, 0, 48, 11, '#6a4529'); R(q, 3, 11, 4, 7, '#3a2517'); R(q, 41, 11, 4, 7, '#3a2517'); R(q, 14, 0, 20, 11, '#2a1a10'); for (let i = 0; i < 64; i++) R(q, 16 + (i & 7) * 2, 1 + (i >> 3), 2, 1, (i + (i >> 3)) & 1 ? '#8a5c38' : '#e6c99a'); R(q, 39, 3, 5, 5, '#d9d6cc'); R(q, 40, 4, 3, 3, '#3a1f10'); }, { tall: 11 });   // the chess table
   prop(8, 32, 34, 54, q => { bev(q, 1, 8, 32, 46, '#2f3a58'); R(q, 1, 2, 32, 9, '#d98a1f'); R(q, 1, 2, 32, 1, '#ffd08a'); R(q, 4, 5, 26, 3, '#4a2706'); R(q, 4, 13, 26, 18, '#0a1012'); q.fillStyle = '#1c7a93'; for (let i = 0; i < 24; i++) q.fillRect(5 + i, 29 - Math.round(10 * Math.exp(-i / 9)), 1, 1 + Math.round(10 * Math.exp(-i / 9))); R(q, 20, 24, 3, 5, '#ffd34a'); R(q, 26, 27, 2, 2, '#c8413b'); bev(q, 0, 32, 34, 7, '#45517a'); R(q, 5, 33, 2, 3, '#17181a'); R(q, 4, 32, 4, 2, '#c8413b'); for (const [i, c] of [[17, '#ffd34a'], [22, '#7bc88a'], [27, '#c8413b']]) R(q, i, 34, 3, 2, c); R(q, 12, 43, 10, 6, '#1b2236'); R(q, 14, 45, 6, 1, '#ffaa33'); });
   prop(12, 32, 34, 50, q => { bev(q, 0, 6, 34, 44, '#6a2f1c'); q.fillStyle = '#b9791c'; q.beginPath(); q.arc(17, 14, 16, Math.PI, 0); q.fill(); R(q, 3, 12, 28, 14, '#1a0f08'); R(q, 5, 14, 24, 10, '#ffaa33'); R(q, 7, 16, 9, 6, '#7a2f12'); R(q, 18, 16, 9, 6, '#2b6e64'); for (let i = 0; i < 6; i++) R(q, 6 + i * 4, 32, 2, 13, '#2a140a'); R(q, 3, 28, 28, 2, '#ffd08a'); });
   prop(14, 32, 40, 40, q => { bev(q, 0, 14, 40, 26, '#4a4e55'); bev(q, 5, 0, 18, 20, '#25282d'); R(q, 8, 4, 12, 3, '#c8413b'); R(q, 10, 12, 8, 6, '#0d0f12'); R(q, 12, 14, 4, 4, '#e6d9b8'); R(q, 27, 6, 6, 9, '#8a5c38'); R(q, 4, 24, 14, 12, '#3a3e44'); R(q, 22, 24, 14, 12, '#3a3e44'); }, { sw: 44 });
@@ -190,7 +191,7 @@ function furnish(g) {
   { const X = 180, Y = 30 * T + 8; R(g, X - 1, Y, 3, 6, '#5b616a'); R(g, X - 3, Y + 5, 7, 3, '#c49a4e'); R(g, X - 5, Y + 8, 11, 8, '#d9a53a'); R(g, X - 7, Y + 16, 15, 3, '#b9791c'); R(g, X - 4, Y + 8, 2, 8, '#ffe2a0'); R(g, X - 1, Y + 19, 3, 3, '#5b431e'); }
   prop(10, 35, 48, 22, q => { bev(q, 0, 0, 48, 13, '#7d5434'); R(q, 4, 13, 4, 9, '#3a2517'); R(q, 40, 13, 4, 9, '#3a2517'); }, { dy: -2, tall: 16 });
   prop(2, 32, 64, 22, q => { bev(q, 0, 0, 64, 17, '#6a4529'); R(q, 0, 0, 64, 1, '#a8743f'); for (const x of [4, 44]) { R(q, x, 4, 16, 10, '#2a1a10'); for (let i = 0; i < 12; i++) R(q, x + 2 + i % 4 * 3 + 1, 5 + (i >> 2) * 3, 1, 2, '#5b3a22'); } R(q, 23, 4, 18, 10, '#17110c'); R(q, 25, 6, 9, 3, '#0e1a18'); R(q, 26, 7, 5, 1, '#7bc88a'); R(q, 36, 6, 2, 2, '#ffaa33'); R(q, 25, 11, 14, 1, '#30353b'); R(q, 4, 17, 4, 5, '#3a2517'); R(q, 56, 17, 4, 5, '#3a2517'); }, { dx: 4 });   // under the television
-  for (const s of FOUR.seats) setSeat(s, '#4a4e55', '#8a929a');
+  for (const s of FOUR.seats) setSeat(s, '#4a4e55', '#8a929a'); for (const s of CHESS.seats) setSeat(s, '#6b4128', '#a8743f');
   // the stage: podium for the host, table with two microphones, twelve seats in a circle
   prop(7, 37, 42, 32, q => { bev(q, 2, 8, 38, 24, '#5a3a26'); bev(q, 0, 4, 42, 6, '#8a5c38'); R(q, 0, 4, 42, 1, '#c08a55'); R(q, 14, 14, 14, 13, '#b9791c'); R(q, 16, 16, 10, 9, '#4a2f1e'); R(q, 18, 18, 6, 1, '#ffd08a'); R(q, 18, 21, 6, 1, '#ffd08a'); R(q, 32, 0, 1, 5, '#17181a'); R(q, 31, 0, 3, 3, '#30353b'); }, { dx: 15, sw: 72, tall: 27 });
   { const k = cv(66, 46), q = k.getContext('2d'); R(q, 26, 24, 14, 16, '#3a2517'); oval(q, 33, 41, 16, 4, '#4a2f1e'); oval(q, 33, 17, 31, 12, '#4a2f1e'); oval(q, 33, 14, 31, 12, '#8a5c38'); oval(q, 33, 14, 28, 10, '#75492b'); R(q, 21, 11, 24, 10, '#17191b'); R(q, 22, 12, 22, 8, '#0a1012');
@@ -235,5 +236,5 @@ function path(x0, y0, x1, y1) {   // breadth-first over tiles, 4 directions; to 
 function nearest(x, y) { for (let r = 0; r < 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && free(x + i, y + j)) return [x + i, y + j]; return null; }
 
 const wallArt = id => { const k = cv(144, 48); wallFace(k.getContext('2d'), 0, 0, 6, STRIPE[id]); return k; };   // the walls the map does not show
-window.World = { T, W, H, PW, PH, STAGE, FOUR, TELE, face, wallArt, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
+window.World = { T, W, H, PW, PH, STAGE, FOUR, CHESS, TELE, face, wallArt, ROOMS, DOORS, DESKS, CEO_SEAT, SPOTS, props, base, light, free, path, nearest, roomAt, placeDesks, blockTile: (x, y) => block(x, y), deskSprite, ceoDesk, chairSprite, isFloor };
 })();

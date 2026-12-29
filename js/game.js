@@ -1,6 +1,6 @@
 // The living part: camera, the member's own character, everyone else's routines, things to use, and drawing.
 (() => {
-const { T, W, H, PW, PH, STAGE, FOUR, TELE } = World, S2 = Sprites;
+const { T, W, H, PW, PH, STAGE, FOUR, CHESS, TELE } = World, S2 = Sprites;
 const cv = document.getElementById('st'), main = cv.getContext('2d'); let cx = main;   // cx points elsewhere only while the wall screens are painted for the first-person view
 // less motion: what the device asks for, unless the person chose otherwise in the sound panel
 const asksLess = matchMedia('(prefers-reduced-motion: reduce)'); let motionPick = null; try { motionPick = localStorage.getItem('lacarrera.motion'); } catch { /* private mode */ }
@@ -8,7 +8,7 @@ const calm = { get matches() { return motionPick ? motionPick === 'less' : asksL
 let S = null, meId = null, preview = null, view = 'station', fade = 0;
 const actors = {}, keys = new Set(), FX = [], seen = new Set();
 const cam = { x: 24 * T, y: 20 * T, z: 0, tz: 0, free: false };
-const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, top: [], juke: false, tv: null };   // tv: null without connection, true with a video on. Set by salon.js, juegos.js, rocola.js and tele.js: room taken by their panels, and what the Salon displays
+const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: false, board: null, chess: null, top: [], juke: false, tv: null };   // tv: null without connection, true with a video on. Set by salon.js, juegos.js, rocola.js and tele.js: room taken by their panels, and what the Salon displays
 let scene = false, dimK = 0, first = false, ang = 0, looked = false;   // scene: the camera frames the stage; first: first-person view, looking towards ang; looked: they chose where to look, so walking no longer turns the view
 let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, stepAcc = 0;
 let guest = null, away = null;              // guest: alien.js, while he is here; away: whoever he took, until they come back
@@ -96,7 +96,7 @@ const ITEMS = [
   { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 },
   { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : show.tv ? 'Ver la tele' : 'Poner un video'; }, get off() { return show.tv == null; }, get at() { return [[3, 33], [4, 33], [2, 33]].find(([x, y]) => !Object.values(actors).some(a => a.p.id !== meId && Math.abs(a.x - x * T - 12) < 12 && Math.abs(a.y - y * T - 18) < 14)) || [3, 33]; } },
   { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
-  { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
+  { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'chess', x: 4.5, y: 36.3, name: 'Jugar ajedrez', at: [4, 37], r: 38 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
   { k: 'sofa', x: 3.6, y: 35.2, name: 'Sentarte', at: [3, 35], r: 22, sit: 98 }, { k: 'sofa', x: 5.4, y: 35.2, name: 'Sentarte', at: [5, 35], r: 22, sit: 142 },
 ];
@@ -234,6 +234,7 @@ function drawStation(t) {
   S.players.slice(0, CAPS.length).forEach((p, i) => add((CAPS[i][1] + 1) * T, () => cx.drawImage(capsuleArt(p, pts(p) / arca), CAPS[i][0] * T + 1, (CAPS[i][1] + 1) * T - 42)));
   const crew = staff(t); for (const q of crew) add(q.base, () => figure(q.c, Math.round(q.x) - q.dx, Math.round(q.y) - q.top, q.fx)); if (guest) guest.paint(add, cx, t);
   if (show.board) add(FOUR.y - 1, () => cx.drawImage(show.board, FOUR.x - 9, FOUR.y - 28));
+  if (show.chess) add(37 * T - 1, () => cx.drawImage(show.chess, CHESS.x - 9, 36 * T));
   if (show.juke) add(33 * T + .5, () => juke(t));
   L.sort((a, b) => a[0] - b[0]); for (const [, f] of L) f();
   cx.globalCompositeOperation = 'multiply'; cx.imageSmoothingEnabled = true; cx.drawImage(World.light, 0, 0, PW, PH);
@@ -283,8 +284,8 @@ let horizon = .46;
 function firstPerson(t, me) {
   { const top = pads.t * dpr, low = cv.height - pads.b * dpr, want = pads.t && !pads.l ? Math.max(.42, Math.min(.7, (top + (low - top) * .4) / cv.height)) : .46; horizon += (want - horizon) * (calm.matches ? 1 : .16); }   // eyes at the height the panels leave free
   if (!bandPix || (me.y < 11 * T && t - bandT > 260)) paintBand(t);
-  if (!still) { still = World.props.map(o => (o.seat ? { c: v => o.seat.art[seenAs(heading[o.seat.dir], v)], x: o.x + 14, y: o.at, tall: o.tall, near: backed(o.seat.dir) } : { c: o.c, x: o.x + o.c.width / 2, y: o.at, tall: o.tall, box: o.box })); }
-  const low = (me.seat || me.sofa || me.chair) && !me.moving, eye = { x: me.x, y: me.y - 4 + (me.seat && low ? 15 : 0), a: ang, h: Math.min(46, (low ? 23 : 29 + (me.moving && !calm.matches ? Math.sin(me.walk * .9) * .8 : 0)) + (me.fx ? Math.max(0, me.fx.up || 0) : 0)) }, L = still.slice(), all = Object.values(actors), arca = Tsunami.info(S).arca;
+  if (!still) { still = World.props.map(o => (o.seat ? { c: v => o.seat.art[seenAs(heading[o.seat.dir], v)], x: o.x + 14, y: o.at, tall: o.tall, near: backed(o.seat.dir) } : { c: o.c, x: o.x + o.c.width / 2, y: o.at, tall: o.tall, box: o.box, name: o.name })); }
+  const low = (me.seat || me.sofa || me.chair) && !me.moving, eye = { x: me.x, y: me.y - 4 + (me.seat && low ? 15 : 0), a: ang, h: Math.min(46, (low ? 23 : 29 + (me.moving && !calm.matches ? Math.sin(me.walk * .9) * .8 : 0)) + (me.fx ? Math.max(0, me.fx.up || 0) : 0)) }, L = me.chair && CHESS.seats.some(q => q.x === me.chair.x && q.y === me.chair.y) ? still.filter(o => o.name !== 'sofa') /* it always turns to face you: from the chess table it would hide the rival */ : still.slice(), all = Object.values(actors), arca = Tsunami.info(S).arca;
   for (const a of all) {
     const d = a.desk, spr = a.p.ceo ? World.ceoDesk : World.deskSprite; L.push({ c: spr, x: d.x * T - 1 + spr.width / 2, y: (d.y + 1) * T - 2, tall: 29, box: 34 }, { c: World.chairSprite, x: a.sx, y: a.sy - 4, tall: 26, near: backed('u') });
     if (taken(a)) continue;
@@ -292,7 +293,7 @@ function firstPerson(t, me) {
     if (a === me) continue; const f = a.fx || {}, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!f.low || !!f.lie, fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0;
     L.push({ c: v => S2.sprite(lookOf(a.p), seenAs(heading[a.dir], v), fr, sit ? 'sit' : 'stand', a.p.ceo), x: a.x + (f.dx || 0), y: a.y, foot: 2, lift: Math.max(0, f.up || 0), tall: f.k ? S2.SH * f.k : 0, wide: f.k ? S2.SW * f.k : 0, id: a.p.id }); if (a.flag) L.push({ c: flagArt, x: a.x, y: a.y, lift: 26, near: 2 }); if (a.sign && t < a.sign.t1) L.push({ c: sign(a.sign.k), x: a.x, y: a.y, lift: 36 + liftOf(a, t), near: 2 });
   }
-  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.tv) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
+  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.chess) L.push({ c: show.chess, x: CHESS.x, y: 37 * T, lift: 5, tall: 5.5, wide: 18, near: 3 }); if (show.tv) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
   const crew = staff(t); for (const q of crew) { const f = q.fx || {}, k = f.k || 0; L.push({ c: q.c, x: q.x + (f.dx || 0), y: q.deep, lift: (q.lift || 0) + Math.max(0, f.up || 0), tall: q.c.height * k, wide: q.c.width * k }); }
   if (guest) guest.stand(L, (dir, v) => seenAs(heading[dir], v));
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); if (guest) guest.haze(main, cv, ang, t); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
