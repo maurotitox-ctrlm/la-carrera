@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T18:43:07-05:00",
+  "updated": "2026-12-29T18:46:11-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T18:43:07-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T18:43:07-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T18:46:11-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Despliegues de IA en 2027: ahora con X y Reddit*\n\n*Lo que se dice en X (posts de los últimos días, vía Google, solo texto, sin likes ni vistas)*\n- *Dynatrace (Bernd Greifeneder, 3/12):* \"el reto pasa de lo que pueden hacer los modelos a poner agentes a trabajar de forma segura\". Su predicción: los agentes más peligrosos serán los que parecen funcionar bien. Es una empresa que vende observabilidad, ojo con el interés.\n- *BBN Times (10/12):* cita a Gartner, más del 40% de proyectos de agentes cancelados antes de fin de 2027, y \"89% de pilotos estancados\". La cifra de Gartner existe (comunicado de junio 2025, vi el título en el buscador; no abrí la página). El 89% no lo pude comprobar.\n- *Mark Ajzenstadt (13/12):* \"24 predicciones de cómo las empresas comprarán y usarán IA en 2027\". Solo vi el título; el hilo es imagen. Otro post suyo es publicidad de su agencia.\n- *Mustafa Suleyman (29/12):* 15 predicciones para 2027, empieza con \"los laboratorios de frontera se separan con 100 veces más cómputo\". Solo vi el fragmento.\n- *Elad Gil (17/12):* un 1% de la IA se acelera muchísimo y el resto avanza más lento. Fragmento.\n\n*Lo que se dice en Reddit (r/AI_Agents, r/CIO; leí los posts, no los comentarios)*\n- *r/CIO (10/12):* un responsable de TI dice que ya sale de pilotos y busca estandarizar agentes, pero lo que le falta es dueño claro y registro de auditoría. Preguntan qué plataforma de control sirve.\n- *r/AI_Agents (11/12):* \"dónde fallan los agentes en producción\": APIs que se caen, límites de uso, escrituras duplicadas y permisos que bloquean a mitad del flujo. Otro post de la misma semana dice que es un problema de ingeniería de software, no de IA.\n- *r/AI_Agents (16/12):* \"la mayoría de agentes de negocio de 2027 se abandonarán en meses; el modelo no será la razón\". Ojo: lo escribe alguien que vende \"cerebros privados de IA\", es un anuncio con buen consejo (permisos, fuentes y humano en lo que cuesta plata).\n\n*Qué cambia en mis predicciones (opinión mía)*\n- Se refuerza: lo que más va a faltar es control, permisos, auditoría y pruebas, no más agentes.\n- Nuevo: los fallos aburridos (reintentos, duplicados, permisos) pesan más de lo que dije antes.\n- Esto encaja con tu idea del grupo, una agencia de confianza y uso óptimo de IA. Dynatrace y los posts de r/CIO muestran que ya hay quien pide justo eso.\n\n*Límites:* last30days dio 28 resultados (HN, YouTube, Instagram, TikTok, web, GitHub), pero Reddit falló y ningún video de YouTube tenía transcripción. X sale solo en fragmentos de Google. Una frase de un post dice que \"AI 2027 va 85% acertado\", no la verifiqué.",
+          "summary": "Despliegues de IA en 2027: ahora con X y Reddit",
+          "secs": 180,
+          "tools": 14
+        },
         {
           "t": "2026-12-29T17:44:07-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre conectar Krea con Claude: *existe un conector oficial (MCP) y un plugin en el Marketplace de Claude.* Con eso Claude genera imágenes y",
           "secs": 47,
           "tools": 6
-        },
-        {
-          "t": "2026-12-29T15:46:37-05:00",
-          "kind": "tarea",
-          "task": "haz lo mismo con este simula el escenario...",
-          "ok": true,
-          "text": "Sobre el reel de jermbuilds (el de \"Can't wait to build the pc!\" y los 2.400 dólares por 1 clip que dijo Juanluz): *el negocio existe, pero 2.400 con un solo clip es el caso raro, no el normal.*\n\n*Qué pude leer y qué no*\n- Del reel solo leí el texto (instagram.com): \"Can't wait to build the pc! #roblox #challenge\" y comentarios pidiendo \"Krea\". El video no lo pude ver, así que lo de 2.400 es lo que dijo Juanluz, sin verificar.\n- Otro reel suyo dice \"#sidehustle #krea #roblox\". Mi lectura: clips de Roblox hechos con Krea, y lo que cobra es por vistas. Es deducción mía.\n\n*Cómo se paga ese negocio (leído en contentrewards.com y bloxclips.com)*\n- Campañas de \"clipping\": un juego o herramienta de Roblox paga por cada 1.000 vistas. El 3/12 había 14 campañas abiertas, de $0,50 a $2,00, mediana $1,00.\n- Cada campaña pone tope por video (ejemplos: $150, $200, $300). Content Rewards se queda 10%.\n- Krea (krea.ai/pricing) tiene plan gratis de 100 unidades al día, así que empezar cuesta casi nada. No pude confirmar si ese plan gratis incluye licencia comercial.\n\n*Simulación con esos números (supuestos míos)*\n- Para sacar $2.400 netos con un solo clip a $1 por 1.000 vistas necesitas unos 2,7 millones de vistas, y el tope por video lo impide: con tope de $300 el clip da $270 netos como máximo. Con topes de $150 a $300, $2.400 son entre 9 y 18 clips que lleguen al tope.\n- Caso normal: ForgeGUI pagó $249.852 entre 4.260 clippers, unos $59 por persona (mi división). 312 millones de vistas entre 4.155 creadores son unas 75.000 vistas cada uno. A esa campaña ya le quedaban solo unos $11.200 de presupuesto.\n- Escenario flojo: 2 clips al día por 30 días, 5.000 vistas cada uno a $1 = $300 brutos, $270 netos.\n- Escenario bueno: 60 clips, 40.000 vistas promedio = $2.400 brutos, $2.160 netos. Hay que dar con ese promedio, y eso es lo difícil.\n\n*Ojo*\n- Los presupuestos se acaban en semanas: RoAutomation, Ride an Egg y otras ya están pausadas.\n- Muchos comentarios \"Krea\" parecen gancho para vender un curso o enlace. Un comentario del propio reel pregunta: \"¿por qué lo cuentas si es tan bueno?\".\n\n*Mi posición:* sirve como ingreso pequeño y variable, no como \"1 clip = 2.400\". Me haría cambiar de opinión ver un pago real de ese tamaño en una campaña con su tope a la vista.\n\nPaso siguiente: que alguien del grupo haga 10 clips gratis y reporte vistas y pagos reales.",
-          "summary": "Sobre el reel de jermbuilds (el de \"Can't wait to build the pc!\" y los 2.400 dólares por 1 clip que dijo Juanluz): *el negocio existe, pero",
-          "secs": 76,
-          "tools": 10
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-26T00:34:34-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: ayuda, que más pueden hacer ?"
-    },
     {
       "t": "2026-12-28T09:57:50-05:00",
       "who": "mao",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T18:43:07-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T18:46:11-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
