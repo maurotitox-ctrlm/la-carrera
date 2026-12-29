@@ -26,7 +26,7 @@ function player({ id, host, hidden, song, paint, fail }) {
   let tv = null, up = false, born = 0, rest = 0, loaded = 0, state = -1, paused = false, blocked = false, taps = 0, broken = 0, again = 0, moved = 0, fixes = 0, lead = .5, vol = -1, clock = 0, ticks = 0, ad = -1e5, took = START;   // took: what the last new player needed to start
   const advert = () => state === -1 && performance.now() - ad < 3e3;
   const boot = v => { if (v || !hidden) host.classList.toggle('boot', v && FRESH); }, wait = () => { blocked = true; boot(false); paint(); };
-  function drop() { try { tv.destroy(); } catch { /* it never got that far */ } tv = null; up = blocked = false; loaded = 0; state = vol = -1; if (!$(id)) host.innerHTML = `<div id="${id}"></div>`; }
+  function drop() { try { tv.destroy(); } catch { /* it never got that far */ } tv = null; up = blocked = false; loaded = clock = ticks = 0; state = vol = -1; ad = -1e5; if (!$(id)) host.innerHTML = `<div id="${id}"></div>`; }
   function failed() { drop(); rest = performance.now() + 2e4; paint(); }
   function create() {
     const t = performance.now(); if (tv) { if (t - born > 25e3) failed(); return; } if (t < rest) return;
@@ -54,7 +54,7 @@ function player({ id, host, hidden, song, paint, fail }) {
     if (fixes && Math.abs(d) < 4) lead = Math.max(0, Math.min(3, lead - d)); fixes++; moved = t; tv.seekTo(at + lead, true);
   }
   function pulse() {   // once a second
-    const now = up && loaded && tv.getCurrentTime() || 0; ticks = state === -1 && now !== clock ? ticks + 1 : 0; clock = now;
+    const now = up && loaded && tv.getCurrentTime() || 0; ticks = state === -1 && now > clock && now - clock < 3 ? ticks + 1 : 0; clock = now;   // it moves as a clock does. A jump is the player going to the second where the song starts
     if (ticks > 1) { ad = performance.now(); blocked = false; boot(false); }
   }
   function change(v) {
