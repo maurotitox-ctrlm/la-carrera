@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T14:37:10-05:00",
+  "updated": "2026-12-29T14:38:18-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,18 +53,28 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: pide a todos los miembros del grupo que …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T14:37:10-05:00",
-      "working": true,
+      "lastActive": "2026-12-29T14:38:18-05:00",
+      "working": false,
       "workingOn": "pide a todos los miembros del grupo que se conecten al Salón ahora mismo, y avis",
       "workingSince": "2026-12-29T14:37:10-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T14:38:17-05:00",
+          "kind": "tarea",
+          "task": "pide a todos los miembros del grupo que se conecten al Salón ahora mismo, y avisa en el grupo de WhatsApp cuando estén p",
+          "ok": true,
+          "text": "Sobre el llamado de Mauro al Salón: *Mauro los está esperando en el Salón ahora mismo*, quiere enseñarles algo.\n\n@Andrés @Endermizup @Esteban @Jhon @Juanluz @Santi_Flow @Franco @Manuel @Yerika entren apenas puedan.\n\nAviso claro: yo no puedo ver quién está conectado en el Salón, así que no puedo avisar solo cuando lleguen. Marquen la encuesta al entrar y así Mauro sabe quién ya está.",
+          "summary": "Sobre el llamado de Mauro al Salón: *Mauro los está esperando en el Salón ahora mismo*, quiere enseñarles algo.",
+          "secs": 64,
+          "tools": 1
+        },
         {
           "t": "2026-12-28T22:49:24-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 13,
           "tools": 0
-        },
-        {
-          "t": "2026-12-28T15:16:28-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 32,
-          "tools": 2
         }
       ],
       "auditing": false,
@@ -454,21 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-22T21:25:00-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: revisa como va el proceso de la actualización en Hermes"
-    },
-    {
-      "t": "2026-12-22T21:25:38-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: revisa como va el proceso de la actualización en Hermes"
-    },
-    {
-      "t": "2026-12-23T20:39:07-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: revisa el estado de Hermes"
-    },
     {
       "t": "2026-12-23T20:40:56-05:00",
       "who": "mauro",
@@ -853,6 +838,21 @@
       "t": "2026-12-29T14:37:10-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: pide a todos los miembros del grupo que se conecten al Salón ahora mis"
+    },
+    {
+      "t": "2026-12-29T14:38:17-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: pide a todos los miembros del grupo que se conecten al Salón"
+    },
+    {
+      "t": "2026-12-29T14:38:18-05:00",
+      "who": "mauro",
+      "text": "📊 abrió una encuesta: ¿Ya estás en el Salón con Mauro?"
+    },
+    {
+      "t": "2026-12-29T14:38:18-05:00",
+      "who": "mauro",
+      "text": "🔔 programó un recordatorio (29/12 14:50)"
     }
   ]
 }
