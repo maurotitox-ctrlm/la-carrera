@@ -9,42 +9,56 @@ let agreed; try { agreed = localStorage.getItem(OK) === 'si'; } catch { agreed =
 
 // ---------------------------------------------------------------- the player
 const START = 1.5;   // what a video takes to load. The relay starts a new one that much later, and whoever arrives in the middle aims that far ahead
+// A new player for every song, started inside an empty box: that way YouTube puts no adverts before it (measured on Dec 28 2026:
+// 0 of 38 songs, against nearly all of them when one player loads song after song). An iPhone may ask for a tap for every new
+// player, so there one player is kept
+const FRESH = !(/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 let api = null;
 const script = () => api || (api = new Promise((ok, no) => {
   const late = setTimeout(() => no(new Error('tiempo')), 15e3), done = () => { clearTimeout(late); ok(window.YT); }; if (window.YT && window.YT.Player) return done();
   window.YT = undefined; window.onYouTubeIframeAPIReady = done; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => no(new Error('youtube')); document.head.append(s);   // with an old YT around, YouTube's script would do nothing the second time
 }).catch(e => { api = null; throw e; }));
-// id: the element it replaces; host: the box around it; song: what should be playing here now, or null; paint: something changed; fail: this device cannot play it
-function player({ id, host, song, paint, fail }) {
+// id: the element it replaces; host: the box around it; hidden: the box stays empty while it plays; song: what should be playing here now, or null; paint: something changed; fail: this device cannot play it
+function player({ id, host, hidden, song, paint, fail }) {
   // loaded: number of the song it has; paused: someone stopped it on this device; blocked: the browser waits for a tap, and taps: how many it got;
   // lead: how far ahead to aim when it has to jump, because every jump costs this device a moment;
   // ad: the last moment an advert was seen. YouTube does not say it: the song is 'not started' and yet its time moves
-  let tv = null, up = false, born = 0, rest = 0, loaded = 0, state = -1, paused = false, blocked = false, taps = 0, broken = 0, again = 0, moved = 0, fixes = 0, lead = .5, vol = -1, clock = 0, ticks = 0, ad = -1e5;
+  let tv = null, up = false, born = 0, rest = 0, loaded = 0, state = -1, paused = false, blocked = false, taps = 0, broken = 0, again = 0, moved = 0, fixes = 0, lead = .5, vol = -1, clock = 0, ticks = 0, ad = -1e5, took = START;   // took: what the last new player needed to start
   const advert = () => state === -1 && performance.now() - ad < 3e3;
-  function failed() { try { tv.destroy(); } catch { /* it never got that far */ } tv = null; up = false; loaded = 0; vol = -1; rest = performance.now() + 2e4; if (!$(id)) host.innerHTML = `<div id="${id}"></div>`; paint(); }
+  const boot = v => { if (v || !hidden) host.classList.toggle('boot', v && FRESH); }, wait = () => { blocked = true; boot(false); paint(); };
+  function drop() { try { tv.destroy(); } catch { /* it never got that far */ } tv = null; up = blocked = false; loaded = 0; state = vol = -1; if (!$(id)) host.innerHTML = `<div id="${id}"></div>`; }
+  function failed() { drop(); rest = performance.now() + 2e4; paint(); }
   function create() {
-    const t = performance.now(); if (tv) { if (t - born > 25e3) failed(); return; } if (t < rest) return; tv = {}; born = t;
-    script().then(YT => { tv = new YT.Player(id, { width: '100%', height: '100%', playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin }, events: { onReady: () => { up = true; tv.getIframe().tabIndex = -1; sync(); }, onStateChange: e => change(e.data), onError: e => wrong(e.data), onAutoplayBlocked: () => { blocked = true; paint(); } } }); }).catch(failed);
+    const t = performance.now(); if (tv) { if (t - born > 25e3) failed(); return; } if (t < rest) return;
+    const s = FRESH ? song() : null, gone = () => (Live.now() - s.at) / 1e3; if (FRESH && (!s || gone() * 1e3 > s.len - 1500)) return;
+    const me = tv = {}; let mine; born = t; boot(true);
+    script().then(YT => {
+      if (tv !== me) return; const on = f => e => { if (tv === mine) f(e.data); }, vars = { autoplay: FRESH ? 0 : 1, controls: 0, disablekb: 1, fs: 0, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin }, o = { width: '100%', height: '100%', playerVars: vars };
+      if (s) { o.videoId = s.id; const at = Math.round(gone() + took); if (at > 0) vars.start = at; born = performance.now(); }
+      o.events = { onReady: on(() => { up = true; tv.getIframe().tabIndex = -1; if (s) { loaded = s.n; taps = fixes = 0; moved = performance.now(); } sync(); if (s && up && loaded === s.n && !paused) tv.playVideo(); }), onStateChange: on(change), onError: on(wrong), onAutoplayBlocked: on(wait) };
+      mine = tv = new YT.Player(id, o);
+    }).catch(() => { if (tv === me) failed(); });
   }
   function sync() {
     const s = song(); if (!s && loaded) { loaded = 0; state = -1; blocked = false; if (up) tv.stopVideo(); }
     if (!s || !agreed) return; if (!up) return create();
     const t = performance.now(), at = (Live.now() - s.at) / 1e3, v = Math.round(Sound.prefs.music * (Live.V.on ? .3 : 1)); if (v !== vol) tv.setVolume(vol = v);   // lower while they talk
+    if (FRESH && loaded !== s.n) { drop(); create(); return paint(); }
     if (loaded !== s.n) {
       loaded = s.n; blocked = false; taps = fixes = 0; moved = t; state = -1; if (at * 1e3 < s.len - 1500) tv[paused ? 'cueVideoById' : 'loadVideoById']({ videoId: s.id, startSeconds: Math.max(0, at + START) }); return paint();
     }
     if (at * 1e3 > s.len) return;
-    if (!paused && !blocked && (state === -1 || state === 5) && t - Math.max(moved, ad) > 6e3) { blocked = true; return paint(); }   // not every browser says that it is waiting for a tap
+    if (!paused && !blocked && (state === -1 || state === 5) && t - Math.max(moved, ad) > 6e3) { if (!FRESH || again === s.n) return wait(); again = s.n; drop(); create(); return paint(); }   // once more with another player. Then it waits for a tap, which not every browser says
     if (state !== 1 || t - moved < 5e3) return;
     const d = tv.getCurrentTime() - at; if (Math.abs(d) < (fixes < 3 ? 2 : 6)) return;   // from one home to another nobody notices two seconds, and everybody notices a jump. A slow phone stops chasing
     if (fixes && Math.abs(d) < 4) lead = Math.max(0, Math.min(3, lead - d)); fixes++; moved = t; tv.seekTo(at + lead, true);
   }
   function pulse() {   // once a second
     const now = up && loaded && tv.getCurrentTime() || 0; ticks = state === -1 && now !== clock ? ticks + 1 : 0; clock = now;
-    if (ticks > 1) { ad = performance.now(); blocked = false; }
+    if (ticks > 1) { ad = performance.now(); blocked = false; boot(false); }
   }
   function change(v) {
-    if (!loaded) return; state = v; if (v === 1) { paused = blocked = false; taps = 0; }
+    if (!loaded) return; state = v; if (v === 1) { if (FRESH && !fixes && !taps && moved > born && performance.now() - ad > 6e4) took = Math.min(6, (performance.now() - born) / 1e3); born = Infinity; paused = blocked = false; taps = 0; boot(false); }
     if (v === 2) setTimeout(() => { if (state === 2 && loaded && !document.hidden) { paused = true; paint(); } }, 500);   // stopped by hand. A phone that turns its screen off stops it too, and that does not count
     paint();
   }

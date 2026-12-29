@@ -7,7 +7,7 @@ const crew = () => Live.people.size + (Live.id ? 1 : 0), from = s => `${s.list ?
 let hears; try { hears = localStorage.getItem(KEY) !== 'no'; } catch { hears = true; }   // whether this device wants the music
 let peek = false;   // the video is out for a moment
 const playing = () => { const m = Live.music; return m && m.on && m.on.at ? m.on : null; }, song = () => (hears && Sound.prefs.on && !watching() ? playing() : null);
-const P = Deck.player({ id: 'dj', host, song, paint: () => paint(), fail: s => Live.act('music', 'fail', { s: s.n }).catch(() => {}) });
+const P = Deck.player({ id: 'dj', host, hidden: true, song, paint: () => paint(), fail: s => Live.act('music', 'fail', { s: s.n }).catch(() => {}) });
 
 const T = { label: 'Canción o enlace de YouTube', hint: 'Karol G Provenza', guest: 'Para poner música tienes que estar conectado.', foot: 'Con el enlace de una lista de YouTube, sus canciones suenan una tras otra.', offline: 'La rocola necesita la conexión en vivo y ahora no la hay. Se reintenta sola.', now: 'Suena ahora', none: 'No suena nada. La primera canción empieza de inmediato.',
   left: n => (n === 1 ? 'Queda 1 canción' : `Quedan ${n} canciones`), count: n => (n === 1 ? '1 canción' : `${n} canciones`), first: 'Lo que se pida suelto suena antes.', both: ['Ese enlace abre una canción dentro de una lista. ¿Qué pongo?', 'Solo la canción'], other: '¿No era esa? Cámbiala por otra:',
