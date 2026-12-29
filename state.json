@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T17:20:19-05:00",
+  "updated": "2026-12-29T17:21:01-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -186,17 +186,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: verifica la fiabilidad de esto…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T11:23:27-05:00",
-      "working": false,
-      "workingOn": "Sigue la conversación",
-      "workingSince": "2026-12-28T17:42:45-05:00",
+      "lastActive": "2026-12-29T17:21:01-05:00",
+      "working": true,
+      "workingOn": "verifica la fiabilidad de esto",
+      "workingSince": "2026-12-29T17:21:01-05:00",
       "deliverables": [
         {
           "t": "2026-12-28T17:44:01-05:00",
@@ -266,6 +266,11 @@
         ],
         "of": 6,
         "closes": "2026-12-30T13:08:50-05:00"
+      },
+      "today": {
+        "d": "2026-12-29",
+        "n": 1,
+        "max": 5
       }
     },
     {
@@ -454,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-25T16:32:20-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: break this down in Spanish keep the reply minimum"
-    },
     {
       "t": "2026-12-25T16:32:49-05:00",
       "who": "mauro",
@@ -853,6 +853,11 @@
       "t": "2026-12-29T17:20:19-05:00",
       "who": "mauro",
       "text": "📦 entregó: las principales ya están instaladas prueba las dos primeras"
+    },
+    {
+      "t": "2026-12-29T17:21:01-05:00",
+      "who": "esteban",
+      "text": "🛠️ delegó a su Arquitecto: verifica la fiabilidad de esto"
     }
   ]
 }
