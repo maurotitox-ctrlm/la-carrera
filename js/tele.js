@@ -2,10 +2,10 @@
 // the relay, apart from the jukebox, and whoever watches stops hearing the jukebox meanwhile.
 (() => {
 const $ = id => document.getElementById(id), G = Game, { ready, esc, nm } = Deck;
-const app = document.querySelector('.app'), box = document.querySelector('.tv'), OVER = '.hud,.voice.in:not(.low),.low>*,.social .tray.open', dots = () => Math.min(3, devicePixelRatio || 1);
-let tele = false, placed = '', following = false, asking = false, told = 0;
+const app = document.querySelector('.app'), box = document.querySelector('.tv'), scr = box.querySelector('.scr'), OVER = '.hud,.voice.in:not(.low),.low>*,.social .tray.open', dots = () => Math.min(3, devicePixelRatio || 1);
+let tele = false, back = -1e4, placed = '', following = false, asking = false, told = 0;
 const video = () => { const m = Live.tele; return m && m.on && m.on.at ? m.on : null; }, by = s => `${s.list ? 'De la lista de' : 'Lo puso'} ${esc(nm(s.who))}`;
-const P = Deck.player({ id: 'tv', host: box, song: () => (tele && Sound.prefs.on ? video() : null), paint: () => paint(), fail: s => Live.act('tele', 'fail', { s: s.n }).catch(() => {}) });
+const P = Deck.player({ id: 'tv', host: scr, song: () => (tele && Sound.prefs.on ? video() : null), paint: () => paint(), fail: s => Live.act('tele', 'fail', { s: s.n }).catch(() => {}) });
 
 const T = { label: 'Video o enlace de YouTube', hint: 'Pega un enlace o escribe qué buscar', guest: 'Para poner un video tienes que estar conectado.', foot: 'Quienes estén en el Salón lo ven al mismo segundo. Un video puede durar hasta 4 horas.', offline: 'La tele necesita la conexión en vivo y ahora no la hay. Se reintenta sola.', now: 'En la tele', none: 'La tele está libre. El primer video empieza de inmediato.',
   left: n => (n === 1 ? 'Queda 1 video' : `Quedan ${n} videos`), count: n => (n === 1 ? '1 video' : `${n} videos`), first: 'Lo que se pida suelto se ve antes.', both: ['Ese enlace abre un video dentro de una lista. ¿Qué pongo?', 'Solo el video'], other: '¿No era ese? Cámbialo por otro:', acts: { tele: () => { UI.close(); go(); } },
@@ -19,10 +19,21 @@ function panel() {
   if (ready() && G.room !== 'salon') { UI.close(); asking = true; return G.useItem('tele'); }
   D.open();
 }
+// Full screen is ours: YouTube's own button only comes with its time bar, and that would take people out of the common second. The
+// whole box grows and not its inside (.scr), which has to be empty when the next video starts. An iPhone does not allow it
+const can = !!(document.fullscreenEnabled && box.requestFullscreen), full = () => document.fullscreenElement === box;
+const ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg>';
+async function grow() {
+  try { await box.requestFullscreen({ navigationUI: 'hide' }); } catch { return UI.toast('Este navegador no deja ponerla en pantalla completa.'); }
+  try { await screen.orientation.lock('landscape'); } catch { /* a computer, or a phone that decides by itself */ }
+}
+const shrink = () => { if (full()) document.exitFullscreen().catch(() => {}); };
+document.addEventListener('fullscreenchange', () => { back = performance.now(); placed = null; });
+addEventListener('keydown', e => { if (!full()) return; e.stopPropagation(); if (e.key === 'Escape') shrink(); }, true);   // a stray key must not make the character walk away from it
 function paint() {
   const s = video(); if (!tele || !s) return; const n = P.now, m = Live.tele;
   const note = P.resting ? 'No se pudo abrir YouTube en este dispositivo. Se reintenta solo.' : n.broken === s.n ? 'YouTube no deja verlo en este dispositivo.' : n.blocked ? 'Toca el video para verlo.' : n.ad ? 'Anuncio de YouTube. Sáltalo si te deja.' : n.paused ? 'En pausa en este dispositivo.' : by(s);
-  Deck.draw(`<p>${Deck.link(s)}</p><small>${Deck.icon('watch?v=' + esc(s.id))}${note}</small><div class="row"><button class="btn main" data-r="tele">Dejar la tele</button>${n.paused ? '<button class="btn main" data-r="play">Seguir viendo</button>' : ''}<button class="btn" data-r="ask">Poner otro</button>${ready() && !n.paused ? `<button class="btn" data-r="skip" ${D.skipOff(s, m)}>${D.skipText(s, m)}</button>` : ''}</div>`, { tele: () => watch(false), play: P.resume, ask: panel, skip: D.skip });
+  Deck.draw(`<p>${Deck.link(s)}</p><small>${Deck.icon('watch?v=' + esc(s.id))}${note}</small><div class="row"><button class="btn main" data-r="tele">Dejar la tele</button>${can ? `<button class="btn ico" data-r="full" title="Pantalla completa" aria-label="Pantalla completa">${ICON}</button>` : ''}${n.paused ? '<button class="btn main" data-r="play">Seguir viendo</button>' : ''}<button class="btn" data-r="ask">Poner otro</button>${ready() && !n.paused ? `<button class="btn" data-r="skip" ${D.skipOff(s, m)}>${D.skipText(s, m)}</button>` : ''}</div>`, { tele: () => watch(false), full: grow, play: P.resume, ask: panel, skip: D.skip });
 }
 
 // ---------------------------------------------------------------- the picture
@@ -45,7 +56,7 @@ function put(q) {
 function watch(v) {
   if (v && !video()) return; if (v && !Deck.agreed) return Deck.privacy(() => watch(true)); if (v && !Sound.prefs.on) return UI.toast('El sonido está apagado en este dispositivo.', ['Encender el sonido', () => { Sound.set('on', true); UI.mute(); watch(true); }]);
   if (v === tele) return; tele = v; if (v) P.unpause(); app.classList.remove('tight'); app.classList.toggle('tele', v);
-  if (!v) { G.watch(null); put(null); P.sync(); return Rocola.refresh(); }   // the jukebox comes back at the second where the others are
+  if (!v) { shrink(); G.watch(null); put(null); P.sync(); return Rocola.refresh(); }   // the jukebox comes back at the second where the others are
   Rocola.refresh(); paint(); placed = null; box.style.position = 'fixed'; const q = place(); put(q);   // measured without the room it takes beside the map
   if (!q) { watch(false); return UI.toast('En esta pantalla no cabe la tele.'); }
   G.watch(q); P.sync(); if (!following) { following = true; requestAnimationFrame(follow); }
@@ -53,6 +64,7 @@ function watch(v) {
 function follow() {
   if (!tele) { following = false; return; } requestAnimationFrame(follow);
   if (!Sound.prefs.on) return watch(false); if (!video()) { const m = Live.tele; watch(false); return UI.toast(!m ? 'Se cortó la conexión de la tele.' : m.held ? 'La tele se detiene por ahora. Después sigue donde iba.' : 'No hay más videos en la tele.'); }
+  if (full() || performance.now() - back < 500) return;   // on the way back the page takes a moment to have its size again
   if (document.querySelector('dialog[open],.crewbox.show,.sidebox.show')) return put(null);
   if (!placed) box.style.position = 'fixed'; const q = place(); if (!q) { placed = null; return watch(false); } G.watch(q); put(q);
 }
@@ -64,5 +76,5 @@ Live.on.tele = () => {
   if (!tele && !s.list && s.who !== Live.id && G.room === 'salon' && Live.now() - s.at < 2e4) UI.toast(`${nm(s.who)} puso un video en la tele.`, ['Ver', go]);
 };
 setInterval(() => { P.pulse(); P.sync(); paint(); }, 1000);
-window.Tele = { panel, use, watch, refresh, get on() { return tele; }, get tv() { return P.tv; }, get now() { return P.now; } };
+window.Tele = { panel, use, watch, refresh, get on() { return tele; }, get full() { return full(); }, get tv() { return P.tv; }, get now() { return P.now; } };
 })();
