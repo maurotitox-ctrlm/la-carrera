@@ -34,8 +34,9 @@ function end() {
   if (E.run) for (const [x, y] of Object.values(STAFF)) drops.push({ x, y, t0: t }); const a = G.actors[who]; if (a) { drops.push({ x: a.x, y: a.y, t0: t }); if (G.me !== who) UI.toast(`${nm(who)} volvió a la estación.`); }
   Snd.stop(); on = null; E = null;
 }
-// everyone whose owner was not connected when he came, each from their own seat, so that every screen starts from the same place
-const crowd = () => [...G.state.players.filter(p => !on.here.includes(p.id)).map(p => { const a = G.actors[p.id]; return { id: p.id, x: a.sx, y: a.sy, dir: 'u' }; }), ...Object.entries(STAFF).map(([id, [x, y]]) => ({ id, x, y, dir: 'd' }))];
+// everyone whose owner was not connected when he came and who was not away already, each from their own seat, so that every screen starts from the same place
+const lost = p => { const o = on.out; return !!o && !o.here.includes(p.id) && !o.back.includes(p.id) && !(Date.parse(p.joined) > o.at); };
+const crowd = () => [...G.state.players.filter(p => !on.here.includes(p.id) && !lost(p)).map(p => { const a = G.actors[p.id]; return { id: p.id, x: a.sx, y: a.sy, dir: 'u' }; }), ...Object.entries(STAFF).map(([id, [x, y]]) => ({ id, x, y, dir: 'd' }))];
 
 // ---------------------------------------------------------------- one frame
 function lights(m, g) {   // k: how dark the station is; b: total darkness, for a moment, while everyone is put in their seat
@@ -70,7 +71,7 @@ function news(t, g, mine) {
     once('nave', mine && on.who === Live.id && since() > RAISE + 250 && since() < 40e3, () => { const from = on.from + RAISE + 250; UI.close(); UI.asset('nave').then(() => Nave.open(from, () => Live.act('alien', 'back').catch(() => {}))).catch(() => {}); });
   }
   const way = OUTS[(on.seed >>> 4) % OUTS.length]; once('bye', g > 2300 && g < 4e3, () => Snd.play('leave', o, way)); once('rise', g > 5400 && g < 7e3, () => Snd.play('rise'));
-  once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. Vuelven cuando se conecten, o solas en 3 horas.` : 'Se fue sin llevarse a nadie.'); });
+  once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. ${n === 1 ? 'Vuelve cuando se conecte' : 'Vuelven cuando se conecten'}.` : 'Se fue sin llevarse a nadie.'); });
 }
 
 // ---------------------------------------------------------------- him: {x, y, dir, moving, a: how solid, up: above the floor, sink: into the hole, tear: breaking up, want: the tool, 0 to 5}

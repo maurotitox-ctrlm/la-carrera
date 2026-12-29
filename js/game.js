@@ -12,7 +12,7 @@ const pads = { t: 0, b: 0, l: 0, r: 0 }, show = { clock: '', count: 0, dim: fals
 let scene = false, dimK = 0, first = false, ang = 0, looked = false;   // scene: the camera frames the stage; first: first-person view, looking towards ang; looked: they chose where to look, so walking no longer turns the view
 let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, stepAcc = 0;
 let guest = null, away = null;              // guest: alien.js, while he is here; away: whoever he took, until they come back
-const taken = a => !!a.gone || (!!away && !a.online && a.p.id !== meId && !away.here.includes(a.p.id) && !away.back.includes(a.p.id));
+const taken = a => !!a.gone || (!!away && !a.online && a.p.id !== meId && !away.here.includes(a.p.id) && !away.back.includes(a.p.id) && !(Date.parse(a.p.joined) > away.at));   // whoever joined later was never taken
 let tele = null, stood = null;              // watching the television of the Salon: {x, y, z}, where its picture goes on the canvas and how big; stood: where this person was then
 const on = {};                              // callbacks set by ui.js: use(kind, data), room(room), prompt(item), pick(id)
 const emit = (k, ...a) => on[k] && on[k](...a);
