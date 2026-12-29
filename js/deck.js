@@ -9,7 +9,7 @@ let agreed; try { agreed = localStorage.getItem(OK) === 'si'; } catch { agreed =
 
 // ---------------------------------------------------------------- the player
 const START = 1.5;   // what a video takes to load. The relay starts a new one that much later, and whoever arrives in the middle aims that far ahead
-// A new player for every song, started inside an empty box: that way YouTube puts no adverts before it (measured on Dec 28 2026:
+// A new player for every song, started inside an empty box that is out of sight (inside the visible page the adverts come back): that way YouTube puts no adverts before it (measured on Dec 28 2026:
 // 0 of 38 songs, against nearly all of them when one player loads song after song). An iPhone may ask for a tap for every new
 // player, so there one player is kept
 const FRESH = !(/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
