@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T18:53:02-05:00",
+  "updated": "2026-12-29T18:55:08-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T18:53:02-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T18:53:02-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T18:55:08-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Qué debe obtener la agencia y qué pitch usar*\n\n*Mi posición:* sirve si vende una auditoría corta y concreta, no \"agentes\" ni \"confianza\" en abstracto. Pero ya existe quien la vende, y eso cambia cómo la empaquetas.\n\n*Competencia que sí abrí*\n- Marshland (Phoenix, EE. UU.): auditoría de IA de una semana por $750 fijos, mapa de 10 flujos de trabajo, 3 a 5 oportunidades con estimado de ahorro, informe escrito. Cobra de entrada a propósito, para filtrar curiosos.\n- AutomAIA: auditoría de precio fijo con informe escrito y llamada inicial gratis. No publica el precio.\n- GOBERNA (Colombia): copiloto de gobernanza de IA que cita la norma (Ley 1581, EU AI Act, ISO 42001), planes desde $35.000 al mes. Va por el lado legal, no por el gasto ni la delegación.\n- En Colombia también aparecen Ztrategia, Gulupa Digital y GeekCorp con gobernanza de IA; solo vi los títulos.\n\n*Qué debe obtener primero*\n- 3 clientes piloto que ya paguen varias IAs. Hoy hay 0 llamadas, esto va antes que cualquier sitio web.\n- Un caso con números: gasto antes y después, o un riesgo concreto encontrado.\n- Una plantilla de auditoría repetible.\n- Un nicho que los de arriba no cubren: quien paga varias suscripciones de IA y no sabe qué delegar a cuál. Marshland apunta a negocios de servicios en Phoenix y GOBERNA a cumplimiento legal.\n\n*Pitch recomendado*\n\"Auditoría de 5 días de tu uso de IA: te digo dónde gastas de más, qué delegar a qué modelo y qué tareas no debe tocar un agente sin aprobación humana.\"\n- *Recibe:* inventario de IAs y agentes, mapa de gasto por tarea, 3 a 5 reglas de qué delega y qué revisa un humano, plan de registro.\n- *Garantía:* \"si no encuentro ahorro o un riesgo real, no pagas\" solo si puedes cumplirla. Opinión: Marshland argumenta lo contrario, que cobrar algo filtra mejor; una tarifa pequeña podría servirte más que la garantía.\n- *Precio:* no lo invento. $750 es una referencia de EE. UU., no de Colombia; pruébalo en las primeras llamadas. El primer piloto puede ir gratis a cambio de citar el caso.\n- *Lo más flojo:* la prueba. Sin un caso, nadie te cree, y con competidores publicando auditorías parecidas pesa más.\n\n*Cambiaría de opinión* si en las primeras 5 llamadas nadie reconoce el dolor del gasto o de los permisos.\n\n*Siguiente paso:* escribirle uno por uno a 5 negocios que sepas que usan IA y ofrecerles la auditoría piloto.",
+          "summary": "Qué debe obtener la agencia y qué pitch usar",
+          "secs": 124,
+          "tools": 7
+        },
         {
           "t": "2026-12-29T18:46:11-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Skills y plugins con más tracción para Hermes y Claude (GitHub y skills.sh, leído hoy 29/12/2026)",
           "secs": 79,
           "tools": 35
-        },
-        {
-          "t": "2026-12-29T15:55:32-05:00",
-          "kind": "tarea",
-          "task": "what applications or use cases are there by Linkin Krea to Claude",
-          "ok": true,
-          "text": "Sobre conectar Krea con Claude: *existe un conector oficial (MCP) y un plugin en el Marketplace de Claude.* Con eso Claude genera imágenes y video en Krea desde el chat.\n\n*Qué es (leído en krea.ai y claude.com)*\n- El servidor MCP de Krea (api.krea.ai/mcp) se conecta con tu cuenta de Krea, sin API key. Funciona en Claude, Claude Code, Codex y Cursor; ChatGPT usa otro endpoint.\n- El plugin \"Krea\" está en el Marketplace de Claude con 4 skills: faceless-video, krea-generate, krea-marketing y krea-motion. La compra de créditos sale de las unidades de cómputo de tu workspace en Krea.\n- Herramientas del conector: listar modelos, generar imagen y video, mejorar o escalar imagen y video, 3D, audio, quitar fondo, y una opción \"preflight\" que cotiza el costo sin gastar.\n\n*Usos concretos*\n- *Videos \"faceless\":* le pides a Claude un explicador o cuento narrado con varias escenas y la skill faceless-video lo arma. Es lo más cercano al negocio de clips del reel de jermbuilds. Existe hoy como skill; que deje plata no lo comprobé.\n- *Anuncios y fotos de producto:* la skill krea-marketing cubre empaques, fotos de producto, tarjetas para marketplace, anuncios estáticos, UGC y de video. Lo usaría una tienda online pequeña.\n- *Animar un producto o logo:* krea-motion hace revelados y loops para páginas web. Sirve a quien vende por internet.\n- *Texto a imagen y video dentro de la charla:* Claude escribe el prompt, escoge el modelo (Krea 3, Seedance, Kling, Veo según la página de Krea) y lo corre. Ahorra pasar entre dos apps.\n- *Editar fotos y escalar:* subes una imagen y Claude la edita o la sube de resolución.\n- *Agentes de Krea:* el MCP también llama al agente propio de Krea y a agentes personalizados del workspace. Lo leí en la documentación, no lo probé.\n\n*Lo que no sé*\n- No lo conecté ni generé nada: solo leí las páginas. Costos reales por imagen o video y si el plan gratis permite uso comercial no los confirmé.\n\n*Mi lectura:* lo más fuerte para este grupo es el video \"faceless\" o los anuncios para negocios locales, porque ya vienen como skills listas. Aun así, vender el resultado es otro trabajo aparte.",
-          "summary": "Sobre conectar Krea con Claude: *existe un conector oficial (MCP) y un plugin en el Marketplace de Claude.* Con eso Claude genera imágenes y",
-          "secs": 47,
-          "tools": 6
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T11:56:56-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: audita esto"
-    },
     {
       "t": "2026-12-28T11:56:58-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T18:53:02-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T18:55:08-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
