@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:15:54-05:00",
+  "updated": "2026-12-29T19:20:49-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: empecemos por organizar la estrategia, u…",
+      "status": "Trabajando: usa estos recursos para empezar a crear …",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T19:15:54-05:00",
+      "lastActive": "2026-12-29T19:20:49-05:00",
       "working": true,
-      "workingOn": "empecemos por organizar la estrategia, ubica los primeros negocios ideales en co",
-      "workingSince": "2026-12-29T19:15:54-05:00",
+      "workingOn": "usa estos recursos para empezar a crear el primer video de la campaña de marketi",
+      "workingSince": "2026-12-29T19:20:49-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T18:55:08-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T11:58:16-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: audita esto"
-    },
-    {
       "t": "2026-12-28T12:01:50-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: no, el archivo que hay que auditar es este : también ponlo como !idea"
@@ -858,6 +853,11 @@
       "t": "2026-12-29T19:15:54-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: empecemos por organizar la estrategia, ubica los primeros negocios ide"
+    },
+    {
+      "t": "2026-12-29T19:20:49-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: usa estos recursos para empezar a crear el primer video de la campaña"
     }
   ]
 }
