@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T11:58:56-05:00",
+  "updated": "2026-12-30T12:02:35-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-30T11:58:54-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-30T11:58:56-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T12:02:35-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Cali está saturada: en las 12 industrias que busqué, ninguna pasa el filtro de 3 o menos empresas con página propia.* Salen de 4 a 8 sitios propios en los 8 primeros resultados de Google. La más cerca es poda de árboles, con 4. Conté dominios sin abrir cada página, así que son cifras aproximadas.\n\n*Lo que salió*\n- Grúas telescópicas: 6 (Montacargas Cali, Intersupply, gruascali, Mono Díaz, Ultras)\n- Destape de cañerías: 8. Reparación de neveras y lavadoras: 8. Fumigación: 8\n- Andamios certificados: 8 (Equialturas, CYMS, Imvalco, Ingeandamios)\n- Cerrajería 24 h: unos 6, más directorios. Trasteos: unos 7\n- Plantas eléctricas: 5 (Cali Energy, Abe Equipos). Portones eléctricos: 5, más Páginas Amarillas. Tanques de agua: 5\n- Impermeabilización: la mayoría con sitio propio (Expercon, Xervis)\n- Poda: 4 (JA Ingeniería, Exteriores Tropicales, Grupaar, Macroambiental)\n\nMi lectura, que es opinión: en una ciudad de este tamaño, la página genérica \"servicio + Cali\" llega tarde.\n\n*Plan de acción para calibrar*\n1. Hoy: repetir la búsqueda por barrio o zona (Ciudad Jardín, Granada, Yumbo, Jamundí) en poda, portones y tanques. Ahí es más probable que quede un hueco.\n2. Misma búsqueda en Palmira, Buga, Tuluá y Cartago, con menos oferta (sin verificar).\n3. En cada candidata, mirar si las empresas que salen tienen WhatsApp visible y reseñas. Si no, hay espacio.\n4. Comprar el dominio .com.co solo con una candidata clara: $75.900 COP al año sin IVA, confirmado hoy en registralo.co/precios.\n5. Página de una pantalla con botón de WhatsApp y aviso de datos (Ley 1581). Medir 2 semanas de contactos antes de ir al dueño del negocio.\n\n*Qué me haría cambiar de opinión:* que poda o portones, buscados por barrio, traigan menos de 3 empresas propias.\n\n*Poda:* no verifiqué qué permisos exige la ciudad. La alcaldía publica un canal oficial para poda y tala (cali.gov.co, sección Desarrollo Institucional, \"Este es el canal habilitado para poda y tala de árboles\"). Me bloqueó el acceso, así que no leí el contenido.\n\nSiguiente paso: corro la búsqueda por barrio y por ciudades vecinas y te traigo la que pase el filtro.",
+          "summary": "Cali está saturada: en las 12 industrias que busqué, ninguna pasa el filtro de 3 o menos empresas con página propia.* Salen de 4 a 8 sitios",
+          "secs": 218,
+          "tools": 18
+        },
         {
           "t": "2026-12-30T11:53:06-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon lo haya dicho así.*\n\n*Se confirma*\n- El programa está en grok.com/startups, con créditos y soporte, y el botón «Apply as a startup». El pie de la página dice SpaceX Super Intelligence LLC (grok.com/startups).\n- Un solo saldo sirve para Grok, Grok Bot, Grok Build y la API. No hace falta respaldo de inversionistas (grok.com/startups).\n- Revisan cada solicitud y el monto depende de ingresos, tracción, gasto en IA y etapa. La página dice «Apply in five minutes» (grok.com/startups).\n- Si la aprobación no dice otra cosa, los créditos vencen seis meses después de aplicados (spacexsi.com).\n\n*No cuadra del todo*\n- «Aunque haya facturado cero»: evalúan producto en vivo, tracción e ingresos, y no prometen aceptar a una empresa sin ingresos (grok.com/startups).\n- «Elon básicamente dijo que dieran todos los créditos gratis»: no encontré esa frase. Si aprueban, los créditos son promocionales, pero el monto no está publicado y no es ilimitado.\n- Sitio web, correo de empresa y team ID sí se piden, pero también nombre, cargo, LinkedIn y datos de la empresa. Un correo personal no se aprueba (grok.com/startups).\n- «Comenta Grok» es para sumar comentarios, y al final promociona su app CutCam AI.",
           "summary": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon",
           "secs": 226,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-30T00:14:44-05:00",
-          "kind": "tarea",
-          "task": "dime tres nombres para una barbería en Pasto",
-          "ok": true,
-          "text": "Mauro, tres nombres para una barbería en Pasto: *Barbería Barniz*, *Morasurco Barber* y *Quillacinga Barber*. No repetí Atriz, porque en el centro ya está Barberia Atrizz, en el C.C. Ponte Vedra (agendapro.com), ni Galeras, porque existe Galeras Barber Shop en la Carrera 24 (direccion.com.co).\n\n1. *Barbería Barniz*: sale del barniz de Pasto, la técnica de decorar madera con láminas de resina de mopa-mopa, hoy patrimonio inmaterial de la humanidad (diariodelsur.com.co). Suena a trabajo de precisión, que es lo que se pide en un corte.\n2. *Morasurco Barber*: el Cerro de Morasurco es un cerro tutelar del Valle de Atriz, donde está San Juan de Pasto (turismo.narino.gov.co). Es un nombre de cerro, corto y fácil de poner en un letrero.\n3. *Quillacinga Barber*: los quillacingas son un pueblo indígena originario, entre otros, del municipio de Pasto, y ocupaban el Valle de Atriz. En quichua el nombre significa «nariz de luna» (es.wikipedia.org).\n\nEn las búsquedas de hoy no encontré barberías en Pasto con estos tres nombres. Eso no revisa el registro de marcas, así que antes de usarlo habría que mirarlo allá.",
-          "summary": "Mauro, tres nombres para una barbería en Pasto: *Barbería Barniz*, *Morasurco Barber* y *Quillacinga Barber*. No repetí Atriz, porque en el",
-          "secs": 93,
           "tools": 0
         }
       ],
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T18:52:48-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: re run @Esteban tasks again"
-    },
     {
       "t": "2026-12-28T18:55:36-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-30T11:58:54-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-30T12:02:35-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ],
   "grok": {},
