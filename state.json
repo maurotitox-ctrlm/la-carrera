@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T11:50:31-05:00",
+  "updated": "2026-12-30T11:53:06-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: apply this same method for industries in…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-30T11:50:29-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "apply this same method for industries in colombia https://www.instagram.com/reel",
       "workingSince": "2026-12-30T11:50:31-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T11:53:06-05:00",
+          "kind": "tarea",
+          "task": "apply this same method for industries in colombia\n\nhttps://www.instagram.com/reel/DhQu5RRhdo5/?dmpr=dms0amo1cDk2M3Vh",
+          "ok": true,
+          "text": "Ya tengo el método del reel. Ahora verifico lo que aplica a Colombia: dominios, competencia y la ley de datos.\n\nSobre el reel de @neovisai (IA que arma un sitio de alquiler de grúas por $11): *el método sirve en Colombia, pero lo que está probado es el paso a paso, no los $500 al mes.* Eso lo cuenta él en la descripción del video. El reel tiene 338 reproducciones y 5 likes, y no encontré nada que lo confirme.\n\n*El método, en 5 pasos*\n1. Elegir una ciudad con mucha búsqueda y pocos oferentes de un servicio caro.\n2. Comprar un dominio barato. Aquí un .com.co cuesta $75.900 COP sin IVA al año (registralo.co).\n3. Hacer una página que capture llamada o WhatsApp, con Cursor o similar.\n4. Esperar a que lleguen contactos, y recién ahí ir al dueño del negocio local.\n5. Venderle o alquilarle los contactos, a un solo negocio por ciudad.\n\n*Industrias donde lo probaría (servicio caro, pedido urgente, oferta chica)*\n- Grúas telescópicas en ciudades intermedias. En Barranquilla y Cartagena ya salen varias empresas con página propia (Telegrúas, Izaseg, MACC, Genorte), así que ahí no. En Pasto vi una página en Wix y directorios, no abrí más: parece menos pelea, sin confirmar.\n- Andamios certificados. En Ibagué ya salen cuatro o cinco (CYMS, Cubiequipos, Cstar), muy peleado.\n- Mi lista de otras a probar: destape de cañerías, cerrajería 24 horas, reparación de lavadoras y neveras, trasteos, fumigación. Es mi opinión, sin datos de demanda.\n\n*Cómo elegir sin adivinar:* busca \"servicio + ciudad\" en Google. Si salen 3 o menos empresas con página propia, y el resto son directorios (Páginas Amarillas, Empresite), hay espacio. Con muchas empresas con página propia, descártala.\n\n*Ojo*\n- Pasa por Meta o Google Ads solo si ya hay un cliente que paga. Sin eso, la página sola no trae llamadas rápido.\n- Si la página pide nombre y teléfono, la Ley 1581 exige autorización y política de datos. El registro ante la SIC solo es obligatorio para sociedades grandes, no para establecimientos de comercio (sic.gov.co).\n- Quien vende cursos de \"rank and rent\" tiene interés en que te suene fácil. Los resultados salen en meses, no en una semana.\n\nPrimer paso: elige una ciudad (Pasto, por ejemplo) y corre esas dos búsquedas antes de comprar el dominio.",
+          "summary": "Ya tengo el método del reel. Ahora verifico lo que aplica a Colombia: dominios, competencia y la ley de datos.",
+          "secs": 155,
+          "tools": 16
+        },
         {
           "t": "2026-12-30T10:24:25-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Mauro, tres nombres para una barbería en Pasto: *Barbería Barniz*, *Morasurco Barber* y *Quillacinga Barber*. No repetí Atriz, porque en el",
           "secs": 93,
           "tools": 0
-        },
-        {
-          "t": "2026-12-29T23:33:16-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 32,
-          "tools": 4
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T17:42:45-05:00",
-      "who": "esteban",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-28T17:44:01-05:00",
       "who": "esteban",
@@ -853,6 +848,11 @@
       "t": "2026-12-30T11:50:29-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: apply this same method for industries in colombia https://www.instagra"
+    },
+    {
+      "t": "2026-12-30T11:53:06-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: apply this same method for industries in colombia\n\nhttps://w"
     }
   ],
   "grok": {},
