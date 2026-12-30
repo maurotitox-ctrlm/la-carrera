@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T15:13:32-05:00",
+  "updated": "2026-12-30T15:16:50-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: haz que tenga música suave y que la voz …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-30T15:11:30-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "haz que tenga música suave y que la voz suene más natural, menos robótica o gene",
       "workingSince": "2026-12-30T15:11:30-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T15:16:50-05:00",
+          "kind": "tarea",
+          "task": "haz que tenga música suave y que la voz suene más natural, menos robótica o generada. Una vez termines alista todo para ",
+          "ok": true,
+          "text": "*Video de Brújula AI con música suave y voz tratada, más los mensajes listos para los prospectos.*\n\n*Video (28 s):* mismo guion y subtítulos del anterior. Le puse un fondo de piano suave y cuerdas, hecho desde cero, sin licencias. La música baja sola cuando habla la voz.\n- Seguí con la voz colombiana de Microsoft (Salomé), así que sigue siendo una voz generada. La suavicé: menos brillo digital, más calidez, un poco de aire de cuarto y pausas más naturales entre frases.\n- Lo escuché con la herramienta de audio: -16 LUFS, sin silencios raros, voz clara y música continua. La transcripción automática entendió el guion, con un par de palabras dudosas.\n- Si quieres una voz de verdad humana, hay que grabarla tú o pagar un servicio de voz como ElevenLabs. Con lo que hay hoy en el PC, esto es lo más natural que logré.\n\n*Mensajes (en el archivo adjunto):* usé el PDF de prospectos de Brújula.\n- *LUPA 360* y *CRH Contadoras* (Bogotá): por WhatsApp, a los números que ellos publican en su sitio.\n- *Intelsa* y *Statum Digital*: solo por formulario, porque no publican teléfono ni correo.\n- *ON Digital*: propuesta de alianza, no de venta.\n- Van uno por uno, de 60 a 70 palabras, con una sola pregunta y sin prometer muestra ni resultado.\n- Sugiero escribir a LUPA, luego CRH, y a Intelsa por formulario, con 2 o 3 días de diferencia para ver cuál funciona.\n\nPrimer paso: revisa el video y dime si lo adjunto al primer mensaje o lo guardamos para cuando respondan.",
+          "summary": "Video de Brújula AI con música suave y voz tratada, más los mensajes listos para los prospectos.",
+          "secs": 319,
+          "tools": 54
+        },
         {
           "t": "2026-12-30T15:13:32-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "*No, la foto de Esteban no me llegó.* En el pedido solo vino el texto \"[foto] Amigos, paro aquí?\", sin la imagen, así que no sé qué muestra y no voy a adivinar.\n\nPara que la vea: reenvía la foto tú o pídele a Esteban que la mande de nuevo, y úsala en un !grok o !tarea con la imagen adjunta en el mismo mensaje. Si es un saldo o una gráfica, con eso te digo si cambia mi opinión de seguir con los 100 USD al mes.",
           "summary": "No, la foto de Esteban no me llegó.* En el pedido solo vino el texto \"[foto] Amigos, paro aquí?\", sin la imagen, así que no sé qué muestra",
           "secs": 12,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-30T10:19:32-05:00",
-          "kind": "tarea",
-          "task": "que opinas ?",
-          "ok": true,
-          "text": "Sobre lo que escribió Esteban a las 10:10, con la foto y «Amigos, paro aquí?»:\nMauro, con el texto solo, yo no le diría que pare si lo que pregunta es si deja el ahorro de 100 USD al mes. La foto no vino en el pedido, así que no sé qué muestra.\n\n- Un minuto después dijo que su objetivo es 100 USD al mes como ahorro e inversión, que tiene 6K en ahorros también, y «Pero esto es aparte».\n- Como él mismo separa esos 6K del objetivo mensual, tenerlos no es razón para cortar los 100 USD al mes.\n- Si «paro aquí» fuera salirse de la competencia o de su chatbot para despachos de abogados, eso no está dicho. Esa idea sigue en votación, con 1 de 6 votos, y cierra hoy 30/12 a las 13:08.\n- Si la foto marca un punto concreto, como un saldo o una cifra donde piensa detenerse, la respuesta puede cambiar. Sin verla, no lo puedo afirmar.",
-          "summary": "Sobre lo que escribió Esteban a las 10:10, con la foto y «Amigos, paro aquí?»:",
-          "secs": 94,
           "tools": 0
         }
       ],
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T10:37:12-05:00",
-      "who": "mauro",
-      "text": "⚖️ votó la idea de Esteban"
-    },
     {
       "t": "2026-12-29T11:23:27-05:00",
       "who": "esteban",
@@ -840,6 +835,11 @@
       "t": "2026-12-30T15:13:32-05:00",
       "who": "mauro",
       "text": "📦 entregó con Grok Bot: check if our research bot is as well set up as this https://"
+    },
+    {
+      "t": "2026-12-30T15:16:50-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: haz que tenga música suave y que la voz suene más natural, m"
     }
   ],
   "grok": {},
