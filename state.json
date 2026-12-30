@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:24:32-05:00",
+  "updated": "2026-12-29T19:26:13-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -60,10 +60,10 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T19:24:32-05:00",
+      "lastActive": "2026-12-29T19:26:13-05:00",
       "working": true,
       "workingOn": "Sigue la conversación",
-      "workingSince": "2026-12-29T19:24:32-05:00",
+      "workingSince": "2026-12-29T19:26:13-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T19:23:15-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T12:08:13-05:00",
-      "who": "franco",
-      "text": "⚖️ votó la idea de Nruto_Marin"
-    },
-    {
       "t": "2026-12-28T12:08:21-05:00",
       "who": "franco",
       "text": "⚖️ votó la idea de Nruto_Marin"
@@ -856,6 +851,11 @@
     },
     {
       "t": "2026-12-29T19:24:32-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T19:26:13-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
     }
