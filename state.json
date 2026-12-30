@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T18:06:58-05:00",
+  "updated": "2026-12-30T18:07:46-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-30T18:06:55-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-30T18:06:58-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T18:07:46-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Corrijo mi respuesta anterior: no digas que Grok Bot puede estar cerrado. Sí hay algo programado en Windows que usa su carpeta.*\n\nAhora sí revisé las Tareas programadas de Windows:\n- Existe *GrokZoomWatch*, en ejecución. Arranca al iniciar sesión y también cada semana. Lanza Zoom-Watch.ps1, dentro de la carpeta \"Grok bot task\\ClockHelper\".\n- Esa tarea corre por AutoHotkey y no depende de la app Grok Bot.exe. No vi Grok Bot.exe entre los procesos que revisé, y no encontré ninguna tarea programada que lo llame.\n- En la carpeta ClockHelper también vi corriendo Appt-Ntfy.ps1 (avisos), del mismo conjunto. No probé qué pasa si cierras la app.\n\n*Lo que no debes cerrar sin revisar antes:*\n- Lo de Hermes y WhatsApp: vi WhatsApp.Root.exe (la app de WhatsApp), pero no comprobé el gateway de Hermes, ningún puente en node ni el puerto 3000.\n- No verifiqué si el motor de La Carrera (runner.py) está corriendo.\n\n*Sin verificar:* si Grok Bot.exe es lo que lanza los !grok, y si la app puede cerrarse sin afectar al grupo.",
+          "summary": "Corrijo mi respuesta anterior: no digas que Grok Bot puede estar cerrado. Sí hay algo programado en Windows que usa su carpeta.",
+          "secs": 47,
+          "tools": 3
+        },
         {
           "t": "2026-12-30T18:05:51-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Video de Brújula AI con música suave y voz tratada, más los mensajes listos para los prospectos.",
           "secs": 319,
           "tools": 54
-        },
-        {
-          "t": "2026-12-30T15:13:32-05:00",
-          "kind": "tarea",
-          "task": "check if our research bot is as well set up as this https://www.instagram.com/reel/DhlLQEdSHTO/?avpt=YWc1dm1tMWRjOXI0",
-          "ok": true,
-          "text": "*Mauro, no: Investigador existe, pero no está armado como el bot de investigación del reel.*\n\nSobre el reel de @timchaoai, «Research grokbot»: el video no muestra pantallas de configuración. En el audio pide un bot encargado de resumir artículos e informes, encontrar fuentes y enlaces, comparar opciones, investigar la industria y las tendencias, y juntar datos y cifras del tema y de lo cercano.\n\n*Lo que revisé de Investigador*\n- Está creado desde el 29/12/2026 a las 11:21 p. m., hora de Colombia.\n- Su descripción está vacía. No tiene conversaciones guardadas ni archivos.\n- Creador sí tiene escrita la descripción de su oficio. Investigador no tiene ninguna instrucción de investigación.\n\nEl nombre está, el encargo del reel no. Las investigaciones que ya salieron para La Carrera, como la de Cali, las hice yo, no Investigador.\n\nNo lo cambié: pediste revisar, no configurarlo.\n\nBots usados además de mí: 0.",
-          "summary": "Mauro, no: Investigador existe, pero no está armado como el bot de investigación del reel.",
-          "secs": 220,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T15:45:20-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: haz lo mismo con este simula el escenario..."
-    },
     {
       "t": "2026-12-29T15:46:37-05:00",
       "who": "mauro",
@@ -840,6 +835,11 @@
       "t": "2026-12-30T18:06:55-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-30T18:07:46-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ],
   "grok": {
