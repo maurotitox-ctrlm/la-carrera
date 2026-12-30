@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T00:14:44-05:00",
+  "updated": "2026-12-30T02:14:39-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: how verifiable is this https://www.ins…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T00:13:09-05:00",
+      "lastActive": "2026-12-30T02:14:39-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
@@ -455,11 +455,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T15:12:16-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: !idea necesito antes de que consideres añadir la siguiente i"
-    },
-    {
       "t": "2026-12-28T15:15:55-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
@@ -853,6 +848,15 @@
       "t": "2026-12-30T00:14:44-05:00",
       "who": "mauro",
       "text": "📦 entregó: dime tres nombres para una barbería en Pasto"
+    },
+    {
+      "t": "2026-12-30T02:14:39-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: how verifiable is this https://www.instagram.com/reel/Dhj5vCGxqwp/?jpl"
     }
-  ]
+  ],
+  "grok": {
+    "mauro": "2026-12-30T02:14:39-05:00"
+  },
+  "grok4": []
 }
