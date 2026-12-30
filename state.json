@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T23:30:28-05:00",
+  "updated": "2026-12-29T23:32:42-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T23:29:15-05:00",
-      "working": false,
-      "workingOn": "validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTlkMndiYm4w",
-      "workingSince": "2026-12-29T23:29:15-05:00",
+      "lastActive": "2026-12-29T23:32:42-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-29T23:32:42-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T23:30:28-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T14:49:49-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: crea un optimizer graph de la carrera"
-    },
-    {
       "t": "2026-12-28T14:50:53-05:00",
       "who": "mauro",
       "text": "📦 entregó: crea un optimizer graph de la carrera"
@@ -858,6 +853,11 @@
       "t": "2026-12-29T23:30:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: validate this\n\nhttps://www.instagram.com/reel/Dgf8lqEvsYn/?j"
+    },
+    {
+      "t": "2026-12-29T23:32:42-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ]
 }
