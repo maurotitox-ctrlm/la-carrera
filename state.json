@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T18:05:51-05:00",
+  "updated": "2026-12-30T18:06:58-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T18:05:10-05:00",
-      "working": false,
-      "workingOn": "según los procesos programados debe estar abierto grok bot para que funcione o p",
-      "workingSince": "2026-12-30T18:05:13-05:00",
+      "lastActive": "2026-12-30T18:06:55-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-30T18:06:58-05:00",
       "deliverables": [
         {
           "t": "2026-12-30T18:05:51-05:00",
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T15:42:36-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-29T15:45:20-05:00",
       "who": "mauro",
@@ -840,6 +835,11 @@
       "t": "2026-12-30T18:05:51-05:00",
       "who": "mauro",
       "text": "📦 entregó: según los procesos programados debe estar abierto grok bot p"
+    },
+    {
+      "t": "2026-12-30T18:06:55-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ],
   "grok": {
