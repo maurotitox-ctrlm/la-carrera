@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:29:40-05:00",
+  "updated": "2026-12-29T19:31:48-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T19:29:40-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T19:29:40-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T19:31:48-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Te dejo el prompt de la versión 2 de Brújula AI listo para usar, pero el video nuevo todavía no está renderizado.* Mi espacio de trabajo estuvo bloqueado por otra ejecución y no pude correr FFmpeg. ESTEBAN dejó escrito el script de montaje, sin probar, así que no sé si sale bien ni cómo suena.\n\n*Prompt (resumen, va completo en el adjunto)*\nVideo vertical 1080x1920, 28 s, cortes cada 3 a 6 s, fondo azul noche con degradado que se mueve, ámbar para la palabra clave de cada escena, barra de progreso y brújula. Voz colombiana con energía (Salomé, +6% de velocidad). Tono de amigo que sabe de IA y te habla de tu plata.\n\n*Escenas y movimiento*\n- *Gancho (0-4 s):* \"¿Cuánto gastas en IA?\" y chico \"y no la estás usando bien\". El texto sube con rebote y \"IA\" hace pop en ámbar.\n- *Dolor (4-10 s):* caen una a una ChatGPT, Claude, Gemini, Copilot. Luego \"Y nadie sabe cuál sirve para qué\".\n- *Oferta (10-17 s):* una brújula gira y frena apuntando arriba. \"Brújula AI, auditoría de tu uso de IA en 5 días\".\n- *Qué recibes (17-24 s):* tres líneas con check, una por una: dónde gastas de más, qué delegar a cada IA, qué no debe tocar un agente sin un humano.\n- *Cierre (24-28 s):* \"Escríbenos\" y \"Agenda tu auditoría piloto\" con pulso ámbar.\n\n*Reglas:* sin precio, sin garantía, sin promesas de ahorro, sin logos de terceros, sin música con derechos.\n\n*Límite:* el reel de Instagram pide login y no lo pude ver. El estilo sale de lo que describe realgrowth.pro (cortes rápidos, color y ritmo de marca), no del video como tal.\n\n*Siguiente paso:* en cuanto se libere el espacio, corro el script, reviso fotogramas y te mando el MP4.",
+          "summary": "Te dejo el prompt de la versión 2 de Brújula AI listo para usar, pero el video nuevo todavía no está renderizado.* Mi espacio de trabajo es",
+          "secs": 432,
+          "tools": 9
+        },
         {
           "t": "2026-12-29T19:28:12-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Despliegues de IA en 2027: ahora con X y Reddit",
           "secs": 180,
           "tools": 14
-        },
-        {
-          "t": "2026-12-29T17:44:07-05:00",
-          "kind": "tarea",
-          "task": "que otro tema de conversación con tracción hablá de despliegues masivos en el 2027 en x o en otra plataforma prediccione",
-          "ok": true,
-          "text": "Sobre el tema de despliegues masivos de IA en 2027, buscado con last30days (HN, TikTok, Instagram, YouTube y web). *Mi lectura: en 2027 el cuello de botella no es el modelo, es confiar en el agente y pagar la cuenta.*\n\n*Lo que sí leí (con fuente)*\n- *Agentes verificables primero:* James Landay (Stanford HAI) dice que la gente no dejará a los agentes tocar plata ni salud hasta saber quién está detrás y si hicieron lo pedido (hai.stanford.edu, 18/12).\n- *Empleo de entrada:* mismo estudio, los de 22 a 25 años en trabajos expuestos a IA se emplean menos. Espera que en 2027 se acepte (hai.stanford.edu).\n- *Más gasto aunque baje el precio:* Dan Kusel (IBM Consulting) dice que un agente que revisa todas las facturas lee miles de páginas al día, y la cuenta sube. Por eso verán modelos abiertos y usar el modelo caro solo donde hace falta (ibm.com, 21/12).\n- *IT, el primero:* Bardoliwalla (ServiceNow) espera agentes que resuelvan un bloqueo de acceso sin ticket (ibm.com).\n- *Vender a máquinas:* Tom Newton (Jasper) dice que un asistente de IA puede armar la lista de proveedores antes de que el comprador entre a tu página (ibm.com).\n- *Robots, solo en nichos:* Landay prevé fábricas con tareas fijas y muchas demos que fingen autonomía (hai.stanford.edu).\n- *Modelos abiertos:* según Landay, más de 80% de organizaciones dice usarlos para soberanía de IA (hai.stanford.edu).\n\n*Lo que se habla en la red*\n- Un reel del 19/12 (Instagram, iamneerajs) resume un ensayo de Elad Gil: \"brecha de despliegue\", la mayoría sigue en pilotos, y equipos de agentes como organigrama. El reel dice 23 millones de vistas; no leí el ensayo ni verifiqué la cifra.\n- En Hacker News, \"Anthropic's shadow company of AI agents\" (102 puntos) y la discusión de aislar agentes con Firecracker o gVisor (221 puntos, e2b.dev) muestran que el debate técnico ya es cómo desplegarlos sin que rompan algo.\n- Otro hilo (WSJ) dice que la IA no causa despidos masivos sino congelamiento de contratación. Solo vi el título.\n\n*Mis predicciones (opinión, apoyada en lo anterior)*\n- La mayoría de empresas seguirá en pilotos a mitad de 2027; unas pocas rehacen procesos enteros.\n- Ganan primero tareas con reglas claras: soporte IT, facturas, compras.\n- Lo que más se va a vender: auditoría y permisos de agentes, no más agentes.\n\n*Límites:* X no está activado en la skill y Reddit no respondió, así que no leí X. Las dos corridas fueron básicas, con poca evidencia reciente. El ranking de arriba es mío, no de la herramienta.\n\n*El ángulo con más gancho para el grupo:* \"se vende confianza, no agentes\".",
-          "summary": "Sobre el tema de despliegues masivos de IA en 2027, buscado con last30days (HN, TikTok, Instagram, YouTube y web). *Mi lectura: en 2027 el c",
-          "secs": 273,
-          "tools": 10
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T12:30:53-05:00",
-      "who": "esteban",
-      "text": "📦 entregó: este es el documento para review. Añádelo a !ideas"
-    },
     {
       "t": "2026-12-28T12:56:44-05:00",
       "who": "esteban",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T19:29:40-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T19:31:48-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
