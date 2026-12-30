@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T18:07:46-05:00",
+  "updated": "2026-12-30T18:28:12-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "⚠️ Tarea falló",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-30T18:06:58-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T18:28:12-05:00",
+          "kind": "tarea",
+          "task": "empieza a enviar mensajes y correos electrónicos para los prospectos con el vídeo nuevo adjunto y usa los 4 bots",
+          "ok": false,
+          "text": "",
+          "summary": "",
+          "secs": 2407,
+          "tools": 0
+        },
         {
           "t": "2026-12-30T18:07:46-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Mauro, no envié ningún mensaje ni correo a los prospectos, y no adjunté el video.* Esta rutina no puede escribirle ni enviarle mensajes a c",
           "secs": 541,
           "tools": 0
-        },
-        {
-          "t": "2026-12-30T15:16:50-05:00",
-          "kind": "tarea",
-          "task": "haz que tenga música suave y que la voz suene más natural, menos robótica o generada. Una vez termines alista todo para ",
-          "ok": true,
-          "text": "*Video de Brújula AI con música suave y voz tratada, más los mensajes listos para los prospectos.*\n\n*Video (28 s):* mismo guion y subtítulos del anterior. Le puse un fondo de piano suave y cuerdas, hecho desde cero, sin licencias. La música baja sola cuando habla la voz.\n- Seguí con la voz colombiana de Microsoft (Salomé), así que sigue siendo una voz generada. La suavicé: menos brillo digital, más calidez, un poco de aire de cuarto y pausas más naturales entre frases.\n- Lo escuché con la herramienta de audio: -16 LUFS, sin silencios raros, voz clara y música continua. La transcripción automática entendió el guion, con un par de palabras dudosas.\n- Si quieres una voz de verdad humana, hay que grabarla tú o pagar un servicio de voz como ElevenLabs. Con lo que hay hoy en el PC, esto es lo más natural que logré.\n\n*Mensajes (en el archivo adjunto):* usé el PDF de prospectos de Brújula.\n- *LUPA 360* y *CRH Contadoras* (Bogotá): por WhatsApp, a los números que ellos publican en su sitio.\n- *Intelsa* y *Statum Digital*: solo por formulario, porque no publican teléfono ni correo.\n- *ON Digital*: propuesta de alianza, no de venta.\n- Van uno por uno, de 60 a 70 palabras, con una sola pregunta y sin prometer muestra ni resultado.\n- Sugiero escribir a LUPA, luego CRH, y a Intelsa por formulario, con 2 o 3 días de diferencia para ver cuál funciona.\n\nPrimer paso: revisa el video y dime si lo adjunto al primer mensaje o lo guardamos para cuando respondan.",
-          "summary": "Video de Brújula AI con música suave y voz tratada, más los mensajes listos para los prospectos.",
-          "secs": 319,
-          "tools": 54
         }
       ],
       "auditing": false,
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T15:46:37-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: haz lo mismo con este simula el escenario..."
-    },
     {
       "t": "2026-12-29T15:54:44-05:00",
       "who": "mauro",
@@ -840,12 +835,13 @@
       "t": "2026-12-30T18:07:46-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-30T18:28:12-05:00",
+      "who": "mauro",
+      "text": "⚠️ Grok Bot no pudo completar: empieza a enviar mensajes y correos electrónicos para los pr"
     }
   ],
-  "grok": {
-    "mauro": "2026-12-30T17:48:01-05:00"
-  },
-  "grok4": [
-    "mauro"
-  ]
+  "grok": {},
+  "grok4": []
 }
