@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T23:29:15-05:00",
+  "updated": "2026-12-29T23:30:28-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: validate this https://www.instagram.com/…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T23:29:15-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTlkMndiYm4w",
       "workingSince": "2026-12-29T23:29:15-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T23:30:28-05:00",
+          "kind": "tarea",
+          "task": "validate this\n\nhttps://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTlkMndiYm4w",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 71,
+          "tools": 6
+        },
         {
           "t": "2026-12-29T22:13:19-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 491,
           "tools": 46
-        },
-        {
-          "t": "2026-12-29T20:12:43-05:00",
-          "kind": "tarea",
-          "task": "mira este reel completo y rehaz el video de Brújula AI con ese estilo y ritmo, sin copiar sus imágenes\n\nimplementa cuand",
-          "ok": true,
-          "text": "*Sobre el reel de realgrowth.pro: rehice el video de Brújula AI con su estilo y ritmo, y ahora los agentes de IA salen con sus propios íconos. Va adjunto.*\n\n*Qué copié del reel (el estilo, no sus imágenes)*\n- Objetos 3D de colores que caen, rebotan y se frenan en seco.\n- Un número grande (1, 2, 3) que golpea la pantalla y se va a la esquina.\n- Rótulo ámbar con brillo arriba de cada escena.\n- Fondos que cambian de oscuro a claro y otra vez a oscuro.\n- Subtítulos de 1 a 3 palabras, con la palabra que se dice en ámbar.\n\n*Los agentes, ahora visibles (lo que pediste)*\n- Claude (naranja), ChatGPT de OpenAI (verde), Gemini (blanco) y Grok (negro) entran uno por uno justo cuando la voz dice su nombre.\n- Después aparecen cuatro signos de pregunta, uno por agente, en \"nadie sabe cuál sirve para qué\".\n- En el paso 2 cada ícono queda conectado a su \"Tarea A, B, C, D\".\n- En el paso 3 Claude queda frenado por un STOP y aparece una persona con check: el humano al lado.\n\n*Guion (31,9 s, vertical, con voz)*\n- Gancho: \"¿Cuántas IAs pagas?\" con monedas cayendo.\n- Los cuatro agentes y la duda.\n- Brújula AI audita tu uso de IA en 5 días.\n- 1: dónde gastas de más. 2: qué delegar a cada agente. 3: qué no puede tocar sin un humano.\n- Cierre: \"Escríbenos, agenda tu auditoría piloto\".\n\n*Límites que debes saber*\n- Los íconos los dibujé yo, estilizados, no son los logos oficiales. Parecidos, pero sin copiar marcas. Si quieres los logos reales hay que descargarlos y revisar su uso permitido.\n- Del reel miré fotogramas y leí su texto; no oí su audio. El ritmo lo saqué de los cortes que se ven.\n- Revisé 18 fotogramas del resultado y la revisión de HyperFrames pasó sin errores. No oí el audio completo; la voz es la misma Salomé de los videos anteriores.\n- Algunos subtítulos quedan en la franja inferior que Reels puede tapar con su interfaz, y hay un par de espacios apretados (\"Escríbenos y\").\n- Sigue sin precio ni garantía, porque no están decididos.",
-          "summary": "Sobre el reel de realgrowth.pro: rehice el video de Brújula AI con su estilo y ritmo, y ahora los agentes de IA salen con sus propios ícono",
-          "secs": 442,
-          "tools": 36
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T14:40:46-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-28T14:49:49-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T23:29:15-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTl"
+    },
+    {
+      "t": "2026-12-29T23:30:28-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: validate this\n\nhttps://www.instagram.com/reel/Dgf8lqEvsYn/?j"
     }
   ]
 }
