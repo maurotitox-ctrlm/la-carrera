@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T12:08:09-05:00",
+  "updated": "2026-12-30T13:09:39-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -178,7 +178,7 @@
       "hair": "#111111",
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
-      "ideaStatus": "auditoria",
+      "ideaStatus": "aprobada",
       "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
@@ -253,13 +253,7 @@
         }
       ],
       "ideaPdf": true,
-      "audit": {
-        "voted": [
-          "mauro"
-        ],
-        "of": 6,
-        "closes": "2026-12-30T13:08:50-05:00"
-      }
+      "ideaScore": 5.0
     },
     {
       "id": "jhon",
@@ -447,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T19:11:08-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: as a ceo if you have access to my PC check if there is any issue with"
-    },
     {
       "t": "2026-12-28T19:11:58-05:00",
       "who": "mauro",
@@ -846,6 +835,11 @@
       "t": "2026-12-30T12:08:09-05:00",
       "who": "juez",
       "text": "Auditoría de Nruto_Marin: 4 con 2 votos. APROBADA ✅"
+    },
+    {
+      "t": "2026-12-30T13:09:39-05:00",
+      "who": "juez",
+      "text": "Auditoría de Esteban: 5 con 1 voto. APROBADA ✅"
     }
   ],
   "grok": {},
