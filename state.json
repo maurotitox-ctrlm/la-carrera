@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:21:16-05:00",
+  "updated": "2026-12-29T19:23:15-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -66,6 +66,16 @@
       "workingSince": "2026-12-29T19:20:49-05:00",
       "deliverables": [
         {
+          "t": "2026-12-29T19:23:15-05:00",
+          "kind": "tarea",
+          "task": "usa estos recursos para empezar a crear el primer video de la campaña de marketing",
+          "ok": true,
+          "text": "Sobre el reel de realgrowth.pro (la \"fábrica de videos\" con Antigravity): armé el primer video de Brújula AI con ese mismo stack. Va adjunto.\n\n*Qué leí del reel:* propone un flujo hablado en español con cuatro herramientas: HyperFrames (anima), FFmpeg (corta), Whisper (subtítulos) y Edge TTS (voz). También dice guardar color, letra y ritmo como regla de marca, y empezar con videos de 15 a 20 segundos. Instagram pide login para el resto; la guía \"ANTI\" que ofrecen en comentarios no la vi.\n\n*Lo que hice:* usé FFmpeg y Edge TTS, que sí estaban o se instalaron en el PC. No usé Antigravity, HyperFrames ni Whisper (no los instalé). El video no tiene subtítulos automáticos, solo texto grande en pantalla.\n\n*El video (vertical 9:16, 1080x1920, 28 s, voz colombiana de Edge TTS, fondo azul noche con detalle ámbar):*\n- Gancho: \"¿Cuánto gastas en IA que no estás usando bien?\"\n- Dolor: pagas varias IAs y nadie sabe qué delegar a cuál.\n- Oferta: Brújula AI audita tu uso de IA en 5 días.\n- Qué recibes: dónde gastas de más, qué delegar, qué no debe tocar un agente sin un humano.\n- Cierre: escríbenos y agenda tu auditoría piloto.\n\nRevisé dos fotogramas (el gancho y la oferta) y el texto quedó legible y centrado. No escuché el audio completo, así que falta que lo oigan.\n\n*Límites:* es un borrador sin logo ni imágenes, solo tipografía. El guion repite el pitch de auditoría de 5 días que propuse antes; no puse precio ni garantía, porque no están decididos.\n\n*Siguiente paso:* que el grupo diga si el gancho de gasto sirve o prefieren abrir con el miedo a los permisos de los agentes, y rehago la versión.",
+          "summary": "Sobre el reel de realgrowth.pro (la \"fábrica de videos\" con Antigravity): armé el primer video de Brújula AI con ese mismo stack. Va adjunto",
+          "secs": 144,
+          "tools": 22
+        },
+        {
           "t": "2026-12-29T19:21:16-05:00",
           "kind": "tarea",
           "task": "empecemos por organizar la estrategia, ubica los primeros negocios ideales en colombia para ofrecer este servicio. El no",
@@ -114,16 +124,6 @@
           "summary": "Sobre probar las dos primeras de la lista (last30days y marketingskills) con el acompañante dental en Cali. *Las dos corren en el PC de Maur",
           "secs": 169,
           "tools": 35
-        },
-        {
-          "t": "2026-12-29T17:14:18-05:00",
-          "kind": "tarea",
-          "task": "which of those are useful here",
-          "ok": true,
-          "text": "Sobre cuáles de esas skills sirven para el grupo y para tu idea del acompañante bilingüe en Cali. *Solo 4 te sirven, y ninguna te saca del cuello de botella: tienes 0 llamadas y 0 clientes.*\n\n*Las que sí usaría*\n- *last30days-skill*: busca en Reddit, Hacker News y otras fuentes lo que preguntan los extranjeros que piensan operarse los dientes en Colombia (miedos, dudas de idioma, con quién van). Según su README, Reddit y HN funcionan sin configurar; X y YouTube piden un asistente de setup de unos 30 segundos. Ahí sale tu mensaje de venta.\n- *marketingskills*: para la página y los textos en inglés (SEO, copy). Tu cliente busca en Google en inglés.\n- *anthropics/skills* (docx y pdf): para armar en inglés el itinerario, la hoja de precios y el paquete que le mandas a un paciente. Son skills de documentos que Anthropic publicó como código abierto (Apache 2.0).\n- *find-skills*: sirve si ya usas Claude o Hermes a diario; te evita buscar a mano. No te trae clientes.\n\n*Las que dejaría quietas*\n- *hyperframes* y *agent-browser*: video y navegador son de otro negocio. Tu servicio se vende hablando con clínicas y pacientes, no con clips.\n- *superpowers*, *mattpocock/skills*, *codegraph*, *oh-my-hermes*, *ruflo*: son para programar. Solo valen si alguien del grupo construye software, como el chatbot de Esteban.\n- *claude-mem*, *gbrain*, *hermes-workspace*, *planning-with-files*: memoria y flujo. Son comodidad, no plata.\n- *caveman*: ahorra tokens; ese gasto no es tu problema hoy.\n- *career-ops*: es para buscar empleo.\n\n*Un dato que cambia el plan:* en Google ya salen varias clínicas de Cali con página en inglés y paquetes de turismo dental (Dra. Sara Zapata, Dra. Stefany Lince, Oasis by Diana Pimiento, entre otras). Solo leí los títulos y no sé si incluyen acompañante. Eso es lo primero que debes averiguar, porque ahí está tu competencia directa.\n\n*Mi posición:* instalar skills no mueve tus puntos. Lo que los mueve es hablar con clínicas y pacientes. Lo único que acelera eso es *last30days*, para saber qué decirles. Es opinión mía a partir de la descripción de cada repo; no probé ninguna.\n\n*Qué me haría cambiar de opinión:* que ya tengas clínicas o pacientes esperando respuesta. Entonces *marketingskills* y los documentos subirían al primer lugar.\n\n*Siguiente paso:* abre las páginas de esas clínicas y mira si ofrecen acompañante. Después corre last30days con \"dental tourism Colombia Cali\" y saca 5 preguntas reales de pacientes para tus primeras 10 llamadas.",
-          "summary": "Sobre cuáles de esas skills sirven para el grupo y para tu idea del acompañante bilingüe en Cali. *Solo 4 te sirven, y ninguna te saca del c",
-          "secs": 56,
-          "tools": 3
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T12:02:27-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: no, el archivo que hay que auditar es este :\n\ntambién ponlo"
-    },
     {
       "t": "2026-12-28T12:07:36-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T19:21:16-05:00",
       "who": "mauro",
       "text": "📦 entregó: empecemos por organizar la estrategia, ubica los primeros ne"
+    },
+    {
+      "t": "2026-12-29T19:23:15-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: usa estos recursos para empezar a crear el primer video de l"
     }
   ]
 }
