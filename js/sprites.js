@@ -147,11 +147,20 @@ function juez(t) {
   r(11, 8, 2, k.endsWith('1') ? 1 : 2, '#16120f'); r(17, 8, 2, k.endsWith('1') ? 1 : 2, '#16120f'); r(10, 7, 4, 1, '#d8d4c8'); r(16, 7, 4, 1, '#d8d4c8'); r(13, 12, 4, 1, '#7d5a3c'); r(24, 24, 5, 4, '#7a5430'); r(26, 27, 1, 6, '#5a3c20');
   outline(c); cache.set(k, c); return c;
 }
+// Mao Merin, who keeps the archive: a white sailor with a round head and the tide in its visor. It floats, and has no square edge nor antenna, so nobody takes it for one of the bots
 function mao(t) {
-  const f = Math.floor(t / 260) % 4, k = 'mao' + f; if (cache.has(k)) return cache.get(k);
+  const f = Math.floor(t / 260) % 4, shut = !!t && t % 5200 < 140, k = 'mao' + f + (shut ? 1 : 0); if (cache.has(k)) return cache.get(k);
   const c = document.createElement('canvas'); c.width = 28; c.height = 38; const g = c.getContext('2d'), b = [0, -1, -2, -1][f], r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y + b, w, h); };
-  r(4, 9, 20, 13, '#e0a92c'); r(4, 9, 20, 2, '#ffd970'); r(4, 9, 2, 13, '#f4c550'); r(22, 10, 2, 12, '#a87613'); r(4, 21, 20, 1, '#8a5f0d'); r(7, 12, 14, 7, '#14181c'); r(9, 14, 3, 3, '#7bc88a'); r(16, 14, 3, 3, '#7bc88a'); r(9, 14, 1, 1, '#d6ffe0'); r(16, 14, 1, 1, '#d6ffe0');
-  r(13, 4, 2, 5, '#8a5f0d'); r(12, 2, 4, 3, '#c8413b'); r(8, 23, 12, 8, '#a87613'); r(8, 23, 12, 1, '#e0a92c'); r(11, 25, 6, 3, '#14181c'); r(12, 26, 1, 1, '#ffaa33'); r(14, 26, 1, 1, '#ffaa33'); r(3, 23, 4, 6, '#c08a1c'); r(21, 23, 4, 6, '#8a5f0d'); r(11, 32, 6, 2, '#ffaa33'); r(12, 34, 4, 1, '#7a3d00');
+  const W = '#eef1ec', L = '#ffffff', M = '#c9d0d2', S = '#98a3aa', N = '#26345c', SEA = '#2fd6dc', FOAM = '#c4fbfa', INK = '#0b1220';
+  r(8, 3, 12, 1, L); r(6, 4, 16, 3, W); r(18, 4, 4, 3, M); r(7, 7, 14, 2, N); r(12, 5, 4, 3, SEA); r(13, 5, 1, 1, FOAM); r(6, 9, 16, 1, INK);   // the cap
+  r(6, 10, 16, 1, W); r(5, 11, 18, 8, W); r(6, 19, 16, 1, M); r(8, 20, 12, 1, S); r(5, 11, 1, 7, L); r(21, 11, 2, 8, M);   // the head
+  r(3, 13, 2, 4, SEA); r(23, 13, 2, 4, '#1c9aa3'); r(8, 11, 12, 8, INK); r(7, 12, 14, 6, INK);
+  for (const x of [10, 16]) shut ? r(x, 14, 2, 1, FOAM) : (r(x, 12, 2, 3, FOAM), r(x, 12, 1, 1, L));
+  for (let x = 7; x < 21; x++) { const top = 16 + [0, 0, 1, 1][(x + f) % 4]; r(x, top, 1, (x === 7 || x === 20 ? 18 : 19) - top, SEA); if (top === 16) r(x, top, 1, 1, FOAM); }   // the tide
+  r(9, 21, 10, 2, SEA); r(9, 21, 10, 1, FOAM); r(12, 23, 4, 2, SEA); r(13, 25, 2, 2, '#1c9aa3');   // the scarf
+  for (const [x, y, w] of [[7, 23, 14], [8, 27, 12], [10, 30, 8]]) { const h = y === 23 ? 4 : y === 27 ? 3 : 2; r(x, y, w, h, W); r(x, y, 1, h, L); r(x + w - 3, y, 3, h, M); }
+  r(12, 23, 4, 2, SEA); r(13, 25, 2, 2, '#1c9aa3'); r(4, 23, 2, 5, W); r(4, 28, 2, 1, N); r(22, 23, 2, 5, M); r(22, 28, 2, 1, N);
+  r(9, 33, 10, 1, f % 2 ? SEA : FOAM); r(11, 34, 6, 1, f % 2 ? FOAM : SEA);   // what holds it up
   outline(c); cache.set(k, c); return c;
 }
 function portrait(code, crown, size = 1) {   // head and shoulders for the side list

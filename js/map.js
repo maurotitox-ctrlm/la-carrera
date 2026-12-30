@@ -214,7 +214,7 @@ function furnish(g) {
   prop(20, 34, 30, 36, q => { bev(q, 3, 12, 24, 24, '#4a4e55'); bev(q, 0, 0, 30, 18, '#3a3e44'); R(q, 3, 3, 24, 11, '#0e1a18'); R(q, 6, 5, 14, 1, '#7bc88a'); R(q, 6, 8, 18, 1, '#7bc88a'); R(q, 6, 11, 9, 1, '#ffaa33'); });
   // -- archive
   for (const x of [33, 36, 44]) prop(x, 32, 68, 62, q => { bev(q, 0, 0, 68, 62, '#4a3a28'); for (let k = 0; k < 4; k++) { R(q, 3, 4 + k * 14, 62, 11, '#17120d'); let i = 4; while (i < 60) { const w = 3 + (rnd() * 4 | 0), h = 7 + (rnd() * 3 | 0); R(q, i, 4 + k * 14 + 11 - h, w, h, ['#8a3b32', '#b9791c', '#3f5f8a', '#5c7a45', '#c9b48a', '#5b4a78'][rnd() * 6 | 0]); i += w + 1; } } });
-  prop(38, 36, 96, 28, q => { bev(q, 0, 6, 96, 22, '#4a4e55'); R(q, 0, 4, 96, 4, '#d9a53a'); R(q, 6, 13, 40, 9, '#14181a'); R(q, 9, 15, 20, 1, '#ffd34a'); R(q, 9, 18, 30, 1, '#ffd34a'); bev(q, 60, 12, 26, 12, '#3a3e44'); R(q, 70, 0, 12, 6, '#e6d9b8'); });
+  prop(38, 36, 96, 28, q => { bev(q, 0, 6, 96, 22, '#4a4e55'); R(q, 0, 4, 96, 4, '#2bb8c2'); R(q, 6, 13, 40, 9, '#14181a'); R(q, 9, 15, 20, 1, '#8feff0'); R(q, 9, 18, 30, 1, '#8feff0'); bev(q, 60, 12, 26, 12, '#3a3e44'); R(q, 70, 0, 12, 6, '#e6d9b8'); });
   plant(46, 37, 1); plant(32, 37);
   // the bots' office: a glass screen behind Mao, and a desk for each one with the light of its colour
   prop(36, 39, 168, 30, q => { q.fillStyle = 'rgba(120,190,220,.3)'; q.fillRect(3, 4, 162, 22); q.fillStyle = 'rgba(220,245,255,.3)'; for (const x of [118, 142]) for (let i = 0; i < 16; i++) q.fillRect(x + 10 - (i >> 1), 7 + i, 3, 1); bev(q, 0, 0, 168, 4, '#6a6f77'); bev(q, 0, 25, 168, 5, '#4a4e55'); for (const x of [0, 55, 109, 164]) bev(q, x, 0, 4, 30, '#5b616a'); bev(q, 8, 6, 44, 15, '#14181c');
@@ -227,7 +227,7 @@ function television(g) { const { x, y, w, h } = TELE; R(g, x - 5, y - 5, w + 10,
 function lampsAll(g) {
   for (const r of ROOMS) { const n = Math.max(1, Math.round(r.w / 6)); for (let i = 0; i < n; i++) { let x = (r.x + (i + .5) * r.w / n) * T; const tx = x / T | 0; if (isFloor[(r.y - 1) * W + tx]) x += 2 * T;
     const c = { observatorio: '#7fd6e6', arca: '#86e0b0', vestuario: '#cfd0ff', salon: '#ffa04d' }[r.id] || '#ffc56b'; lamp(g, x, (r.y - 2) * T + 1, c, r.h > 8 ? 150 : 115, .75); } if (r.h > 8) for (let i = 0; i < n; i++) lights.push({ x: (r.x + (i + .5) * r.w / n) * T, y: (r.y + 8) * T, r: 140, c: '#ffc56b', a: .42 }); }
-  lights.push({ x: 13 * T - 8, y: 33.4 * T, r: 70, c: '#ff9a3d', a: .7 }, { x: STAGE.x, y: STAGE.y - 6, r: 118, c: '#ffd9a0', a: .62 }, { x: 208, y: 33.2 * T, r: 46, c: '#5fb7cf', a: .5 }, { x: 40 * T, y: 35 * T, r: 80, c: '#ffd34a', a: .5 }, { x: 19 * T, y: 24 * T, r: 60, c: '#ffd34a', a: .55 }, { x: 29 * T, y: 24 * T, r: 60, c: '#ffaa33', a: .6 }, { x: 24 * T, y: 5 * T, r: 90, c: '#ffbe5c', a: .5 });
+  lights.push({ x: 13 * T - 8, y: 33.4 * T, r: 70, c: '#ff9a3d', a: .7 }, { x: STAGE.x, y: STAGE.y - 6, r: 118, c: '#ffd9a0', a: .62 }, { x: 208, y: 33.2 * T, r: 46, c: '#5fb7cf', a: .5 }, { x: 40 * T, y: 35 * T, r: 80, c: '#7fe6ea', a: .5 }, { x: 19 * T, y: 24 * T, r: 60, c: '#ffd34a', a: .55 }, { x: 29 * T, y: 24 * T, r: 60, c: '#ffaa33', a: .6 }, { x: 24 * T, y: 5 * T, r: 90, c: '#ffbe5c', a: .5 });
 }
 
 // ---------------------------------------------------------------- bake
