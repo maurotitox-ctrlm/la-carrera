@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T20:26:06-05:00",
+  "updated": "2026-12-29T20:32:05-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T20:22:14-05:00",
-      "working": false,
+      "lastActive": "2026-12-29T20:32:05-05:00",
+      "working": true,
       "workingOn": "Sigue la conversación",
-      "workingSince": "2026-12-29T20:22:14-05:00",
+      "workingSince": "2026-12-29T20:32:05-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T20:26:06-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T14:16:28-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: create the base structure could be a prompt or a mockup syst"
-    },
-    {
       "t": "2026-12-28T14:30:12-05:00",
       "who": "esteban",
       "text": "conversa con su agente"
@@ -858,6 +853,11 @@
       "t": "2026-12-29T20:26:06-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-29T20:32:05-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ]
 }
