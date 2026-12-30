@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T20:16:23-05:00",
+  "updated": "2026-12-29T20:20:04-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -66,6 +66,16 @@
       "workingSince": "2026-12-29T20:16:07-05:00",
       "deliverables": [
         {
+          "t": "2026-12-29T20:20:04-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 235,
+          "tools": 15
+        },
+        {
           "t": "2026-12-29T20:16:23-05:00",
           "kind": "tarea",
           "task": "implementa este logo para el vídeo que estás haciendo sin embargo mándame otros ejemplos de logo, crea un par de version",
@@ -114,16 +124,6 @@
           "summary": "No los usé porque no los instalé; no fue por falta de herramientas.* Ahora lo comprobé en el PC y la mayoría de lo necesario ya está.",
           "secs": 117,
           "tools": 2
-        },
-        {
-          "t": "2026-12-29T19:23:15-05:00",
-          "kind": "tarea",
-          "task": "usa estos recursos para empezar a crear el primer video de la campaña de marketing",
-          "ok": true,
-          "text": "Sobre el reel de realgrowth.pro (la \"fábrica de videos\" con Antigravity): armé el primer video de Brújula AI con ese mismo stack. Va adjunto.\n\n*Qué leí del reel:* propone un flujo hablado en español con cuatro herramientas: HyperFrames (anima), FFmpeg (corta), Whisper (subtítulos) y Edge TTS (voz). También dice guardar color, letra y ritmo como regla de marca, y empezar con videos de 15 a 20 segundos. Instagram pide login para el resto; la guía \"ANTI\" que ofrecen en comentarios no la vi.\n\n*Lo que hice:* usé FFmpeg y Edge TTS, que sí estaban o se instalaron en el PC. No usé Antigravity, HyperFrames ni Whisper (no los instalé). El video no tiene subtítulos automáticos, solo texto grande en pantalla.\n\n*El video (vertical 9:16, 1080x1920, 28 s, voz colombiana de Edge TTS, fondo azul noche con detalle ámbar):*\n- Gancho: \"¿Cuánto gastas en IA que no estás usando bien?\"\n- Dolor: pagas varias IAs y nadie sabe qué delegar a cuál.\n- Oferta: Brújula AI audita tu uso de IA en 5 días.\n- Qué recibes: dónde gastas de más, qué delegar, qué no debe tocar un agente sin un humano.\n- Cierre: escríbenos y agenda tu auditoría piloto.\n\nRevisé dos fotogramas (el gancho y la oferta) y el texto quedó legible y centrado. No escuché el audio completo, así que falta que lo oigan.\n\n*Límites:* es un borrador sin logo ni imágenes, solo tipografía. El guion repite el pitch de auditoría de 5 días que propuse antes; no puse precio ni garantía, porque no están decididos.\n\n*Siguiente paso:* que el grupo diga si el gancho de gasto sirve o prefieren abrir con el miedo a los permisos de los agentes, y rehago la versión.",
-          "summary": "Sobre el reel de realgrowth.pro (la \"fábrica de videos\" con Antigravity): armé el primer video de Brújula AI con ese mismo stack. Va adjunto",
-          "secs": 144,
-          "tools": 22
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T13:27:21-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: market research this"
-    },
     {
       "t": "2026-12-28T13:31:21-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T20:16:23-05:00",
       "who": "mauro",
       "text": "📦 entregó: implementa este logo para el vídeo que estás haciendo sin em"
+    },
+    {
+      "t": "2026-12-29T20:20:04-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
