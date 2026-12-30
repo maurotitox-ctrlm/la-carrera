@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T11:53:06-05:00",
+  "updated": "2026-12-30T11:58:56-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T11:50:29-05:00",
-      "working": false,
-      "workingOn": "apply this same method for industries in colombia https://www.instagram.com/reel",
-      "workingSince": "2026-12-30T11:50:31-05:00",
+      "lastActive": "2026-12-30T11:58:54-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-30T11:58:56-05:00",
       "deliverables": [
         {
           "t": "2026-12-30T11:53:06-05:00",
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T17:44:01-05:00",
-      "who": "esteban",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-28T18:52:48-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-30T11:53:06-05:00",
       "who": "mauro",
       "text": "📦 entregó: apply this same method for industries in colombia\n\nhttps://w"
+    },
+    {
+      "t": "2026-12-30T11:58:54-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ],
   "grok": {},
