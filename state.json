@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T15:11:30-05:00",
+  "updated": "2026-12-30T15:13:32-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -66,6 +66,16 @@
       "workingSince": "2026-12-30T15:11:30-05:00",
       "deliverables": [
         {
+          "t": "2026-12-30T15:13:32-05:00",
+          "kind": "tarea",
+          "task": "check if our research bot is as well set up as this https://www.instagram.com/reel/DhlLQEdSHTO/?avpt=YWc1dm1tMWRjOXI0",
+          "ok": true,
+          "text": "*Mauro, no: Investigador existe, pero no está armado como el bot de investigación del reel.*\n\nSobre el reel de @timchaoai, «Research grokbot»: el video no muestra pantallas de configuración. En el audio pide un bot encargado de resumir artículos e informes, encontrar fuentes y enlaces, comparar opciones, investigar la industria y las tendencias, y juntar datos y cifras del tema y de lo cercano.\n\n*Lo que revisé de Investigador*\n- Está creado desde el 29/12/2026 a las 11:21 p. m., hora de Colombia.\n- Su descripción está vacía. No tiene conversaciones guardadas ni archivos.\n- Creador sí tiene escrita la descripción de su oficio. Investigador no tiene ninguna instrucción de investigación.\n\nEl nombre está, el encargo del reel no. Las investigaciones que ya salieron para La Carrera, como la de Cali, las hice yo, no Investigador.\n\nNo lo cambié: pediste revisar, no configurarlo.\n\nBots usados además de mí: 0.",
+          "summary": "Mauro, no: Investigador existe, pero no está armado como el bot de investigación del reel.",
+          "secs": 220,
+          "tools": 0
+        },
+        {
           "t": "2026-12-30T12:02:35-05:00",
           "kind": "tarea",
           "task": "Respuesta en la conversación",
@@ -113,16 +123,6 @@
           "text": "Sobre lo que escribió Esteban a las 10:10, con la foto y «Amigos, paro aquí?»:\nMauro, con el texto solo, yo no le diría que pare si lo que pregunta es si deja el ahorro de 100 USD al mes. La foto no vino en el pedido, así que no sé qué muestra.\n\n- Un minuto después dijo que su objetivo es 100 USD al mes como ahorro e inversión, que tiene 6K en ahorros también, y «Pero esto es aparte».\n- Como él mismo separa esos 6K del objetivo mensual, tenerlos no es razón para cortar los 100 USD al mes.\n- Si «paro aquí» fuera salirse de la competencia o de su chatbot para despachos de abogados, eso no está dicho. Esa idea sigue en votación, con 1 de 6 votos, y cierra hoy 30/12 a las 13:08.\n- Si la foto marca un punto concreto, como un saldo o una cifra donde piensa detenerse, la respuesta puede cambiar. Sin verla, no lo puedo afirmar.",
           "summary": "Sobre lo que escribió Esteban a las 10:10, con la foto y «Amigos, paro aquí?»:",
           "secs": 94,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-30T02:18:28-05:00",
-          "kind": "tarea",
-          "task": "how verifiable is this https://www.instagram.com/reel/Dhj5vCGxqwp/?jplx=MW43dGZ4Z2hicTFxbA==",
-          "ok": true,
-          "text": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon lo haya dicho así.*\n\n*Se confirma*\n- El programa está en grok.com/startups, con créditos y soporte, y el botón «Apply as a startup». El pie de la página dice SpaceX Super Intelligence LLC (grok.com/startups).\n- Un solo saldo sirve para Grok, Grok Bot, Grok Build y la API. No hace falta respaldo de inversionistas (grok.com/startups).\n- Revisan cada solicitud y el monto depende de ingresos, tracción, gasto en IA y etapa. La página dice «Apply in five minutes» (grok.com/startups).\n- Si la aprobación no dice otra cosa, los créditos vencen seis meses después de aplicados (spacexsi.com).\n\n*No cuadra del todo*\n- «Aunque haya facturado cero»: evalúan producto en vivo, tracción e ingresos, y no prometen aceptar a una empresa sin ingresos (grok.com/startups).\n- «Elon básicamente dijo que dieran todos los créditos gratis»: no encontré esa frase. Si aprueban, los créditos son promocionales, pero el monto no está publicado y no es ilimitado.\n- Sitio web, correo de empresa y team ID sí se piden, pero también nombre, cargo, LinkedIn y datos de la empresa. Un correo personal no se aprueba (grok.com/startups).\n- «Comenta Grok» es para sumar comentarios, y al final promociona su app CutCam AI.",
-          "summary": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon",
-          "secs": 226,
           "tools": 0
         }
       ],
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T22:49:24-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: investiga sobre el breakthrough y hallazgo de los estudios c"
-    },
     {
       "t": "2026-12-29T10:37:12-05:00",
       "who": "mauro",
@@ -840,10 +835,13 @@
       "t": "2026-12-30T15:11:30-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: haz que tenga música suave y que la voz suene más natural, menos robót"
+    },
+    {
+      "t": "2026-12-30T15:13:32-05:00",
+      "who": "mauro",
+      "text": "📦 entregó con Grok Bot: check if our research bot is as well set up as this https://"
     }
   ],
-  "grok": {
-    "mauro": "2026-12-30T15:09:49-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
