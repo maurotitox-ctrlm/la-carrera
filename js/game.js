@@ -98,6 +98,7 @@ const ITEMS = [
   { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
   { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'chess', x: 4.5, y: 36.3, name: 'Jugar ajedrez', at: [4, 37], r: 38 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
+  ...Bots.LIST.map(b => ({ k: 'bot', id: b.id, x: b.x / T - .5, y: b.desk[1], name: `Hablar con ${b.name}`, at: [Math.floor(b.x / T), b.desk[1] + 1], r: 40 })),
   { k: 'sofa', x: 3.6, y: 35.2, name: 'Sentarte', at: [3, 35], r: 22, sit: 98 }, { k: 'sofa', x: 5.4, y: 35.2, name: 'Sentarte', at: [5, 35], r: 22, sit: 142 },
 ];
 function nearest(a) {
@@ -181,8 +182,10 @@ function desk(a, t) { const d = a.desk, ceo = a.p.ceo, spr = ceo ? World.ceoDesk
 // fx: what the chase does to someone. dx, up: moved from their place; rot, k: turned and shrunk around the waist; low: crouching
 function figure(c, x, y, f) { if (!f) return cx.drawImage(c, x, y); const k = f.k == null ? 1 : f.k, h = Math.round(c.height * .55); cx.save(); cx.translate(x + c.width / 2 + (f.dx || 0), y + h - (f.up || 0)); cx.rotate(f.rot || 0); cx.scale(k, k); cx.drawImage(c, -c.width / 2, -h); cx.restore(); }
 // El Juez and Mao Merin: in their place, unless the chase has them somewhere else
-const STAFF = [{ id: 'juez', name: 'EL JUEZ', ink: '#d9b98a', x: 168, y: 122, dx: 15, top: 36, high: 42, base: 5 * T, tag: 43 }, { id: 'mao', name: 'MAO MERIN', ink: '#ffd34a', x: 960, y: 860, dx: 14, top: 30, high: 37, base: 36 * T, tag: 52, deep: 36 * T - 14, lift: 8 }];
-const staff = t => STAFF.map(q => { const o = guest && guest.staff(q.id, t), c = q.id === 'juez' ? S2.juez(t) : S2.mao(calm.matches ? 0 : t); return !o ? { ...q, c, deep: q.deep || q.y } : o.gone ? null : { ...q, c, x: o.x, y: o.y, top: 36, high: 43, base: o.y, tag: 43, deep: o.y, lift: 0, fx: o.fx }; }).filter(Boolean).concat(window.Ultron ? Ultron.body(t) : []), small = q => !!(q.fx && q.fx.k < .8);
+const STAFF = [{ id: 'juez', name: 'EL JUEZ', ink: '#d9b98a', x: 168, y: 122, dx: 15, top: 36, high: 42, base: 5 * T, tag: 43 }, { id: 'mao', name: 'MAO MERIN', ink: '#ffd34a', x: 960, y: 860, dx: 14, top: 30, high: 37, base: 36 * T, tag: 52, deep: 36 * T - 14, lift: 8 },
+  ...Bots.LIST.map(b => ({ id: b.id, name: b.name.toUpperCase(), ink: b.ink, x: b.x, y: b.y, dx: 14, top: 35, high: 41, base: b.y, tag: 41, bot: b }))];
+function working4() { const L = Bots.busy(S).map(id => S.players.find(p => p.id === id)).filter(Boolean); return L.length ? [`Trabaja para ${L.length > 1 ? L.length + ' personas' : (L[0].alias || L[0].name).slice(0, 14)}`] : null; }   // what Taller says over its desk
+const staff = t => STAFF.map(q => { const o = guest && guest.staff(q.id, t), said = q.bot && q.bot.on ? working4() : null, c = q.bot ? Bots.art(q.id, calm.matches ? 0 : t, !!said) : q.id === 'juez' ? S2.juez(t) : S2.mao(calm.matches ? 0 : t); return !o ? { ...q, c, said, deep: q.deep || q.y } : o.gone ? null : { ...q, c, x: o.x, y: o.y, top: 36, high: 43, base: o.y, tag: 43, deep: o.y, lift: 0, fx: o.fx }; }).filter(Boolean).concat(window.Ultron ? Ultron.body(t) : []), small = q => !!(q.fx && q.fx.k < .8);
 function person(a, t, dim) {
   const p = a.p, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!(a.fx && a.fx.low), fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0, spr = S2.sprite(lookOf(p), a.dir, fr, sit ? 'sit' : 'stand', p.ceo), x = Math.round(a.x) - 12, y = Math.round(a.y) - S2.FOOT;
   if (!sit) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.ellipse(a.x, a.y - 1, 9, 3, 0, 0, 7); cx.fill(); }
