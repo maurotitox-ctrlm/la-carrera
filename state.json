@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T22:14:07-05:00",
+  "updated": "2026-12-29T23:29:15-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: validate this https://www.instagram.com/…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T22:12:22-05:00",
-      "working": false,
-      "workingOn": "dime tres nombres para una barbería en Pasto",
-      "workingSince": "2026-12-29T22:12:22-05:00",
+      "lastActive": "2026-12-29T23:29:15-05:00",
+      "working": true,
+      "workingOn": "validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTlkMndiYm4w",
+      "workingSince": "2026-12-29T23:29:15-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T22:13:19-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T14:40:34-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
-    {
       "t": "2026-12-28T14:40:46-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
@@ -858,6 +853,11 @@
       "t": "2026-12-29T22:14:07-05:00",
       "who": "mauro",
       "text": "publicó una entrega para el equipo"
+    },
+    {
+      "t": "2026-12-29T23:29:15-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTl"
     }
   ]
 }
