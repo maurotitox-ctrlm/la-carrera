@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T00:13:09-05:00",
+  "updated": "2026-12-30T00:14:44-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Grok Bot: dime tres nombres para una barbería en…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T00:14:44-05:00",
+          "kind": "tarea",
+          "task": "dime tres nombres para una barbería en Pasto",
+          "ok": true,
+          "text": "Mauro, tres nombres para una barbería en Pasto: *Barbería Barniz*, *Morasurco Barber* y *Quillacinga Barber*. No repetí Atriz, porque en el centro ya está Barberia Atrizz, en el C.C. Ponte Vedra (agendapro.com), ni Galeras, porque existe Galeras Barber Shop en la Carrera 24 (direccion.com.co).\n\n1. *Barbería Barniz*: sale del barniz de Pasto, la técnica de decorar madera con láminas de resina de mopa-mopa, hoy patrimonio inmaterial de la humanidad (diariodelsur.com.co). Suena a trabajo de precisión, que es lo que se pide en un corte.\n2. *Morasurco Barber*: el Cerro de Morasurco es un cerro tutelar del Valle de Atriz, donde está San Juan de Pasto (turismo.narino.gov.co). Es un nombre de cerro, corto y fácil de poner en un letrero.\n3. *Quillacinga Barber*: los quillacingas son un pueblo indígena originario, entre otros, del municipio de Pasto, y ocupaban el Valle de Atriz. En quichua el nombre significa «nariz de luna» (es.wikipedia.org).\n\nEn las búsquedas de hoy no encontré barberías en Pasto con estos tres nombres. Eso no revisa el registro de marcas, así que antes de usarlo habría que mirarlo allá.",
+          "summary": "Mauro, tres nombres para una barbería en Pasto: *Barbería Barniz*, *Morasurco Barber* y *Quillacinga Barber*. No repetí Atriz, porque en el",
+          "secs": 93,
+          "tools": 0
+        },
         {
           "t": "2026-12-29T23:33:16-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 230,
           "tools": 35
-        },
-        {
-          "t": "2026-12-29T20:20:04-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 235,
-          "tools": 15
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T15:11:18-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: !idea necesito antes de que consideres añadir la siguiente idea revise"
-    },
     {
       "t": "2026-12-28T15:12:16-05:00",
       "who": "mauro",
@@ -853,6 +848,11 @@
       "t": "2026-12-30T00:13:09-05:00",
       "who": "mauro",
       "text": "le pidió a Grok Bot: dime tres nombres para una barbería en Pasto"
+    },
+    {
+      "t": "2026-12-30T00:14:44-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: dime tres nombres para una barbería en Pasto"
     }
   ]
 }
