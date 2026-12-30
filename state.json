@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T18:05:13-05:00",
+  "updated": "2026-12-30T18:05:51-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: según los procesos programados debe esta…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-30T18:05:10-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "según los procesos programados debe estar abierto grok bot para que funcione o p",
       "workingSince": "2026-12-30T18:05:13-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T18:05:51-05:00",
+          "kind": "tarea",
+          "task": "según los procesos programados debe estar abierto grok bot para que funcione o puede estar cerrado",
+          "ok": true,
+          "text": "*Grok Bot puede estar cerrado: hoy no hay ningún proceso programado que lo necesite.*\n\nLo que verifiqué en el PC:\n- Rutinas de la estación: 0, y el programador está detenido por el E-STOP.\n- Hermes (cron): \"No scheduled jobs\", y su archivo de trabajos programados (jobs.json) está vacío, con \"updated_at\" del 14/11.\n\n*No verificado:* no comprobé si el gateway de Hermes o algún bot debe estar abierto para otras cosas (por ejemplo, responder en este grupo o tareas que pides con !grok o !tarea). Eso no sale de los procesos programados y no lo revisé.\n\n*Límite:* no revisé otros programadores de Windows (Tareas programadas) ni ajustes internos de Grok Bot. Si tienes algo programado ahí, dime y lo miro.",
+          "summary": "Grok Bot puede estar cerrado: hoy no hay ningún proceso programado que lo necesite.",
+          "secs": 37,
+          "tools": 5
+        },
         {
           "t": "2026-12-30T16:09:01-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Mauro, no: Investigador existe, pero no está armado como el bot de investigación del reel.",
           "secs": 220,
           "tools": 0
-        },
-        {
-          "t": "2026-12-30T12:02:35-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*Cali está saturada: en las 12 industrias que busqué, ninguna pasa el filtro de 3 o menos empresas con página propia.* Salen de 4 a 8 sitios propios en los 8 primeros resultados de Google. La más cerca es poda de árboles, con 4. Conté dominios sin abrir cada página, así que son cifras aproximadas.\n\n*Lo que salió*\n- Grúas telescópicas: 6 (Montacargas Cali, Intersupply, gruascali, Mono Díaz, Ultras)\n- Destape de cañerías: 8. Reparación de neveras y lavadoras: 8. Fumigación: 8\n- Andamios certificados: 8 (Equialturas, CYMS, Imvalco, Ingeandamios)\n- Cerrajería 24 h: unos 6, más directorios. Trasteos: unos 7\n- Plantas eléctricas: 5 (Cali Energy, Abe Equipos). Portones eléctricos: 5, más Páginas Amarillas. Tanques de agua: 5\n- Impermeabilización: la mayoría con sitio propio (Expercon, Xervis)\n- Poda: 4 (JA Ingeniería, Exteriores Tropicales, Grupaar, Macroambiental)\n\nMi lectura, que es opinión: en una ciudad de este tamaño, la página genérica \"servicio + Cali\" llega tarde.\n\n*Plan de acción para calibrar*\n1. Hoy: repetir la búsqueda por barrio o zona (Ciudad Jardín, Granada, Yumbo, Jamundí) en poda, portones y tanques. Ahí es más probable que quede un hueco.\n2. Misma búsqueda en Palmira, Buga, Tuluá y Cartago, con menos oferta (sin verificar).\n3. En cada candidata, mirar si las empresas que salen tienen WhatsApp visible y reseñas. Si no, hay espacio.\n4. Comprar el dominio .com.co solo con una candidata clara: $75.900 COP al año sin IVA, confirmado hoy en registralo.co/precios.\n5. Página de una pantalla con botón de WhatsApp y aviso de datos (Ley 1581). Medir 2 semanas de contactos antes de ir al dueño del negocio.\n\n*Qué me haría cambiar de opinión:* que poda o portones, buscados por barrio, traigan menos de 3 empresas propias.\n\n*Poda:* no verifiqué qué permisos exige la ciudad. La alcaldía publica un canal oficial para poda y tala (cali.gov.co, sección Desarrollo Institucional, \"Este es el canal habilitado para poda y tala de árboles\"). Me bloqueó el acceso, así que no leí el contenido.\n\nSiguiente paso: corro la búsqueda por barrio y por ciudades vecinas y te traigo la que pase el filtro.",
-          "summary": "Cali está saturada: en las 12 industrias que busqué, ninguna pasa el filtro de 3 o menos empresas con página propia.* Salen de 4 a 8 sitios",
-          "secs": 218,
-          "tools": 18
         }
       ],
       "auditing": false,
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T15:42:14-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-29T15:42:36-05:00",
       "who": "mauro",
@@ -840,6 +835,11 @@
       "t": "2026-12-30T18:05:10-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: según los procesos programados debe estar abierto grok bot para que fu"
+    },
+    {
+      "t": "2026-12-30T18:05:51-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: según los procesos programados debe estar abierto grok bot p"
     }
   ],
   "grok": {
