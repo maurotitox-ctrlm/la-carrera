@@ -51,7 +51,7 @@ function setChess(g) { const was = chess; chess = g || null; emit('chess', chess
 function setMusic(g) { music = g || null; emit('music', music); }
 function setTele(g) { tele = g || null; emit('tele', tele); }
 function setAlien(g) { alien = g || null; emit('alien', alien); }   // goes on through a drop too: the page works the chase out by itself
-function setNpc(g) { npc = g || null; emit('npc', npc); }
+function setNpc(g) { npc = g || null; }
 function hear(m) {
   if (m.t === 'r') { const f = calls.get(m.n); calls.delete(m.n); if (f) f(m); return; }
   if (m.t === 'hi') {
@@ -65,7 +65,7 @@ function hear(m) {
   if (m.t === 'out') return part(m.id);
   if (m.t === 'v' && m.id === BOT) { if (npc) setNpc({ ...npc, v: m.v }); if (!m.v) forget(BOT); else if (m.pub && V.on) pull([BOT]); return; }
   if (m.t === 'npc') { skew = Math.max(skew, m.now - Date.now()); return setNpc(m.g); }
-  if (m.t === 'npcsay') { if (window.Ultron) Ultron.say(m.x); emit('npcsay', m.x); return; }
+  if (m.t === 'npcsay') { if (window.Ultron) Ultron.say(m.x); emit('npcsay', m.x); return; }   // the event is for tests/test_ultron_vivo.py
   if (m.t === 'v') { const q = people.get(m.id); if (q) { const before = q.v; q.v = m.v; if (V.on && !before && m.v) Sound.fx('open'); } if (!m.v) forget(m.id); else if (m.pub && V.on && m.id !== id) pull([m.id]); refresh(); return; }
   if (m.t === 'vout') { hangUp(); refresh(); return; }
   if (m.t === 'stage') { skew = Math.max(skew, m.now - Date.now()); return setStage(m.s); }   // the message that travelled least gives the best clock

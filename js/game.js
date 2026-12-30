@@ -21,7 +21,7 @@ const emit = (k, ...a) => on[k] && on[k](...a);
 const pts = p => { const r = S.rules, s = p.stats; return s.respuestas * r.respuesta + s.llamadas * r.llamada + s.clientes * r.cliente + Math.floor(s.cop / r.cop_por_punto) + (s.bonus || 0); };
 const lvl = x => 1 + Math.floor(Math.sqrt(x / 5));
 const recent = (t, ms) => !!t && Date.now() - new Date(t) < ms;
-const working = p => !!p.working && recent(p.workingSince, 12e5);
+const working = p => !!p.working && recent(p.workingSince, p.ceo ? 75e5 : 12e5);   // the CEO's can take two hours
 const audited = p => !!p.auditing && recent(p.auditingSince, 12e5);
 const asleep = p => !p.ceo && !(actors[p.id] && (actors[p.id].online || actors[p.id].held)) && !working(p) && !recent(p.lastActive, 3 * 864e5);
 const clean = s => String(s ?? '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu, '').replace(/\s*\[MENSAJE CITADO\][\s\S]*$/, '').replace(/\s{2,}/g, ' ').trim();
@@ -350,7 +350,7 @@ function tap(p) { if (view === 'tsunami') return setView('station'); if (!S) ret
 
 window.Game = {
   guest(v) { guest = v; }, rush(a, dt) { toSeat(a); follow(a, dt, .13); }, taken: id => !!actors[id] && taken(actors[id]), get away() { return away; }, set away(v) { away = v || null; },   // for alien.js and ui.js
-  calm, on, sync, setView, setFirst, setScene, watch, sitAt, react, say, sign, pads, show, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, recent, actors, mini, cam, ITEMS,
+  calm, on, sync, setView, setFirst, setScene, watch, sitAt, react, say, sign, pads, show, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, actors, mini, cam, ITEMS,
   get state() { return S; }, get view() { return view; }, get me() { return meId; }, get room() { return meId ? roomId : ''; }, sendHome(id) { const a = actors[id]; if (a && id !== meId) { a.live = null; a.sofa = a.chair = null; a.role = ''; a.flag = false; toSeat(a); } }, get first() { return first; }, get scene() { return scene; }, get tele() { return !!tele; }, get ang() { return ang; }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
   enter(id) { if (first) setFirst(false); setScene(false); watch(null); meId = id && actors[id] ? id : null; near = null; roomId = ''; const a = actors[meId]; if (a) { a.path = []; a.then = null; a.goingHome = false; a.party = 0; cam.free = false; cam.x = a.x; cam.y = a.y; resize(); cam.tz = homeZoom(); } else { cam.free = true; resize(); cam.tz = fitZoom(); } emit('prompt', null); },   // resize first: at the very beginning the canvas has no size yet, and whoever closed the welcome saw the station tiny
   tryLook(id, code) { preview = id && code ? { id, code } : null; },

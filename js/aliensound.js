@@ -106,7 +106,7 @@ const FX = {
 window.AlienSound = {
   start(k, s) { kind = k; seed = 1 + s % 2147483646; level = 0; beat = 0; next = 0; alive = true; Sound.hush(true); if (!timer) timer = setInterval(pump, 90); },
   stop() { alive = false; pump(); Sound.hush(false); setTimeout(() => { if (!alive) { clearInterval(timer); timer = 0; } }, 3e3); },
-  tune(k) { kind = k; beat = 0; }, level(v) { level = v; }, get kind() { return alive ? kind : ''; }, get level01() { return level; }, get files() { return { musica: has('musica'), voces: has('voces'), playing: !!song }; },
+  tune(k) { kind = k; beat = 0; }, level(v) { level = v; }, get kind() { return alive ? kind : ''; }, get files() { return { musica: has('musica'), voces: has('voces'), playing: !!song }; },
   play(name, o, ...rest) { if (ready()) FX[name](from(o), now(), ...rest); },
 };
 })();

@@ -161,5 +161,5 @@ $('acts').onclick = e => { const b = e.target.closest('[data-a]'); if (b) run(b)
 Live.on.said = (id, x) => { if (!G.visible(id)) UI.toast(`${nm(id)}: ${x}`); };
 Live.on.bell = id => { Sound.fx('bell'); if (id !== Live.id && G.room !== 'salon') UI.toast(`${nm(id)} llama a todos al Salón.`, G.me ? ['Ir', () => G.walkTo('salon')] : null); };
 function ring() { if (!ready()) return UI.join(); Live.act('bell', 'ring').then(() => UI.toast('Sonó para todos los conectados.')).catch(e => UI.toast(e.message === 'espera' ? `La campana descansa ${e.left > 60 ? Math.ceil(e.left / 60) + ' min' : e.left + ' s'} más.` : WHY[e.message] || 'No se pudo.')); }
-window.Salon = { refresh, panel, ring, settle, nm, WHY, mmss, readBars, get place() { return mine; } };
+window.Salon = { refresh, panel, ring, settle, nm, WHY, mmss, get place() { return mine; } };
 })();
