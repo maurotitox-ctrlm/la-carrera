@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T12:02:35-05:00",
+  "updated": "2026-12-30T12:08:09-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -52,7 +52,7 @@
       "hair": "#2b1d14",
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
-      "ideaStatus": "auditoria",
+      "ideaStatus": "aprobada",
       "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
@@ -129,14 +129,7 @@
       "auditing": false,
       "auditingSince": "2026-12-21T19:37:15-05:00",
       "look": "0001b51231",
-      "audit": {
-        "voted": [
-          "esteban",
-          "franco"
-        ],
-        "of": 6,
-        "closes": "2026-12-30T12:07:36-05:00"
-      }
+      "ideaScore": 4.0
     },
     {
       "id": "andres",
@@ -454,11 +447,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T18:55:36-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: re run @Esteban tasks again"
-    },
     {
       "t": "2026-12-28T19:11:08-05:00",
       "who": "mauro",
@@ -853,6 +841,11 @@
       "t": "2026-12-30T12:02:35-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-30T12:08:09-05:00",
+      "who": "juez",
+      "text": "Auditoría de Nruto_Marin: 4 con 2 votos. APROBADA ✅"
     }
   ],
   "grok": {},
