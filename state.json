@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T13:09:39-05:00",
+  "updated": "2026-12-30T15:09:49-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: check if our research bot is as well s…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T11:58:54-05:00",
+      "lastActive": "2026-12-30T15:09:49-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-30T11:58:56-05:00",
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T19:11:58-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: as a ceo if you have access to my PC check if there is any i"
-    },
     {
       "t": "2026-12-28T22:48:14-05:00",
       "who": "mauro",
@@ -840,8 +835,15 @@
       "t": "2026-12-30T13:09:39-05:00",
       "who": "juez",
       "text": "Auditoría de Esteban: 5 con 1 voto. APROBADA ✅"
+    },
+    {
+      "t": "2026-12-30T15:09:49-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: check if our research bot is as well set up as this https://www.instag"
     }
   ],
-  "grok": {},
+  "grok": {
+    "mauro": "2026-12-30T15:09:49-05:00"
+  },
   "grok4": []
 }
