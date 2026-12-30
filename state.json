@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T22:12:22-05:00",
+  "updated": "2026-12-29T22:13:19-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: dime tres nombres para una barbería en P…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T22:12:22-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "dime tres nombres para una barbería en Pasto",
       "workingSince": "2026-12-29T22:12:22-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T22:13:19-05:00",
+          "kind": "tarea",
+          "task": "dime tres nombres para una barbería en Pasto",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 55,
+          "tools": 3
+        },
         {
           "t": "2026-12-29T20:39:19-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre el reel de realgrowth.pro: rehice el video de Brújula AI con su estilo y ritmo, y ahora los agentes de IA salen con sus propios ícono",
           "secs": 442,
           "tools": 36
-        },
-        {
-          "t": "2026-12-29T19:47:55-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*Instalé Whisper y HyperFrames y rehice el video con movimiento y subtítulos palabra por palabra. Va adjunto.*\n\n*Qué quedó instalado*\n- *Whisper (faster-whisper 1.2.1):* funciona. Sacó el tiempo de cada una de las 56 palabras de la voz.\n- *HyperFrames 0.10.81:* corre con npx y renderizó el video. Es HTML con animaciones GSAP, renderizado a MP4.\n- *Antigravity:* no lo instalé. Es una app de escritorio y no hacía falta; HyperFrames ya cubre la animación.\n\n*El video (vertical 1080x1920, 27 s, 10,7 MB, con voz)*\n- Monedas \"$\" cayendo en el gancho y \"EN IA\" gigante que late.\n- Tarjetas \"IA 1, IA 2, IA 3\" que flotan con signos de pregunta.\n- Brújula animada y un \"5\" que golpea la pantalla.\n- Tres tarjetas que entran deslizando con lo que recibe el cliente.\n- Botón \"Agenda tu auditoría piloto\" que late.\n- Subtítulos de máximo 3 palabras, y la palabra que se dice se pinta ámbar.\n\n*Cómo lo revisé:* pasó la revisión de HyperFrames sin errores, y miré fotogramas de las cinco escenas. Los subtítulos se pisaban y los corregí en dos rondas. No oí el audio completo; la voz es la misma del primer video.\n\n*Límites:* sin logo ni fotos, solo tipografía y formas. El guion sigue sin precio ni garantía porque no están decididos. El prompt de animación escena por escena quedó guardado en el PC (prompt_animacion.txt) para reutilizarlo en los siguientes videos.",
-          "summary": "Instalé Whisper y HyperFrames y rehice el video con movimiento y subtítulos palabra por palabra. Va adjunto.",
-          "secs": 1092,
-          "tools": 65
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T14:37:47-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: revisa si @Esteban tiene su idea ya a bordo"
-    },
     {
       "t": "2026-12-28T14:38:28-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T22:12:22-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: dime tres nombres para una barbería en Pasto"
+    },
+    {
+      "t": "2026-12-29T22:13:19-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: dime tres nombres para una barbería en Pasto"
     }
   ]
 }
