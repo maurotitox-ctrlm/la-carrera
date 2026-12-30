@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T02:18:28-05:00",
+  "updated": "2026-12-30T10:17:56-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: que opinas ?…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T02:14:39-05:00",
+      "lastActive": "2026-12-30T10:17:56-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
@@ -455,11 +455,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T15:16:28-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
-    {
       "t": "2026-12-28T15:18:15-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
@@ -853,8 +848,15 @@
       "t": "2026-12-30T02:18:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: how verifiable is this https://www.instagram.com/reel/Dhj5vC"
+    },
+    {
+      "t": "2026-12-30T10:17:56-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: que opinas ?"
     }
   ],
-  "grok": {},
+  "grok": {
+    "mauro": "2026-12-30T10:17:56-05:00"
+  },
   "grok4": []
 }
