@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T23:46:41-05:00",
+  "updated": "2026-12-29T23:46:47-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "En la estación",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,7 +61,7 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T23:46:41-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
       "deliverables": [
