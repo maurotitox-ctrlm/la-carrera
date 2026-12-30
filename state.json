@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T20:22:14-05:00",
+  "updated": "2026-12-29T20:26:06-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T20:22:14-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T20:22:14-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T20:26:06-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 230,
+          "tools": 35
+        },
         {
           "t": "2026-12-29T20:20:04-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Te dejo el prompt de la versión 2 de Brújula AI listo para usar, pero el video nuevo todavía no está renderizado.* Mi espacio de trabajo es",
           "secs": 432,
           "tools": 9
-        },
-        {
-          "t": "2026-12-29T19:28:12-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*No los usé porque no los instalé; no fue por falta de herramientas.* Ahora lo comprobé en el PC y la mayoría de lo necesario ya está.\n\n*Lo que encontré*\n- Node y npx instalados, que es lo que normalmente se necesita para correr herramientas de animación en JavaScript como HyperFrames.\n- Python instalado, suficiente para Whisper.\n- FFmpeg instalado en dos versiones.\n- Whisper no está instalado todavía.\n- No comprobé si HyperFrames existe como paquete ni cómo se instala; eso lo tengo que leer antes de afirmarlo. Antigravity tampoco lo revisé: es una aplicación de escritorio y no sé si está instalada ni si puedo manejarla desde aquí.\n\n*Lo que costó*\n- Sin Whisper el video no tiene subtítulos automáticos, solo texto fijo.\n- Sin HyperFrames el movimiento es mínimo, y por eso quedó más plano que el reel.\n\n*Siguiente paso:* instalo Whisper y busco cómo se instala HyperFrames, y rehago el video con más movimiento, subtítulos palabra por palabra y el prompt de animación que pediste. Si HyperFrames no se deja instalar, te lo digo y compenso el movimiento con FFmpeg.",
-          "summary": "No los usé porque no los instalé; no fue por falta de herramientas.* Ahora lo comprobé en el PC y la mayoría de lo necesario ya está.",
-          "secs": 117,
-          "tools": 2
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T14:13:01-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: create the base structure could be a prompt or a mockup system where t"
-    },
     {
       "t": "2026-12-28T14:16:28-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T20:22:14-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-29T20:26:06-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ]
 }
