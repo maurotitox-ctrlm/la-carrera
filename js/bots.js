@@ -54,5 +54,7 @@ function art(id, t, busy) {
 }
 // who Taller is working for: the engine says since when, and one that never ended stops counting by itself
 const busy = S => Object.entries((S && S.grok) || {}).filter(([, t]) => Date.now() - new Date(t) < 50 * 6e4).map(([id]) => id);
-window.Bots = { LIST, LAMPS, art, busy, of: id => LIST.find(b => b.id === id) };
+// for whom one of them works now. The other four only when Taller shares out a large order
+const work = (S, id) => busy(S).filter(p => id === 'taller' || ((S && S.grok4) || []).includes(p));
+window.Bots = { LIST, LAMPS, art, busy, work, of: id => LIST.find(b => b.id === id) };
 })();
