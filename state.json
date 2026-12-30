@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T15:39:07-05:00",
+  "updated": "2026-12-30T15:48:10-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: empieza a enviar mensajes y correos el…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "haz que tenga música suave y que la voz suene más natural, menos robótica o gene",
       "workingSince": "2026-12-30T15:11:30-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T15:48:10-05:00",
+          "kind": "tarea",
+          "task": "empieza a enviar mensajes y correos electrónicos para los prospectos con el vídeo nuevo adjunto",
+          "ok": true,
+          "text": "*Mauro, no envié ningún mensaje ni correo a los prospectos, y no adjunté el video.* Esta rutina no puede escribirle ni enviarle mensajes a clientes ni a ninguna persona. Además, brujula_video7.mp4 y mensajes_prospectos.md no están en este computador, y tu PC está desconectado, así que no recuperé los textos originales.\n*Contactos que abrí hoy*\n- *CRH Contadoras* (Bogotá): WhatsApp +57 350 208 4863 y correo contacto@crhcontadoras.com (crhcontadoras.com).\n- *Intelsa* (Medellín): teléfono +57 323 838 8269 y formulario en intelsa.co/quiero-asesoria. No encontré correo.\n- *Statum Digital* (Cali): correo info@statumdigital.com y formulario en statumdigital.com/contacto.\n- *LUPA 360*: hay más de un negocio con ese nombre y no confirmé cuál es el del PDF. No le asignes un número todavía.\n- *ON Digital*: ondigital.co pidió una verificación y no pude leer la página, así que no confirmo su contacto.\n*Borradores para que los envíes tú, uno por uno*\n- *CRH:* Vi que su asistente de IA responde dudas de contabilidad las 24 horas (crhcontadoras.com). Soy Mauro, de Brújula AI, y en cinco días reviso qué herramientas de IA se pagan y se usan de más, qué conviene delegar y qué necesita aprobación humana. ¿Les sirve que les cuente cómo es esa revisión?\n- *Intelsa:* Vi que Intelsa se presenta como un BPO con IA para atención al cliente (intelsa.co). Soy Mauro, de Brújula AI, y hago esa misma revisión de cinco días. ¿Les sirve que les cuente cómo es?\n- *Statum:* Vi que Statum se presenta como agencia de marketing digital con IA (statumdigital.com). Soy Mauro, de Brújula AI, y hago esa revisión de cinco días. ¿Les sirve que les cuente cómo es?\n- *LUPA 360:* ¿Tienen herramientas de IA que están pagando y que el equipo no aprovecha? Soy Mauro, de Brújula AI, y en cinco días reviso el gasto, qué delegar y qué necesita aprobación humana. ¿Les sirve que les cuente cómo es?\n- *ON Digital*, alianza y no venta: Soy Mauro, de Brújula AI. ¿Les interesaría explorar una alianza?\nEl video nuevo lo adjuntas tú si decides mandarlo. Orden sugerido de la entrega anterior: CRH primero entre los que tienen contacto confirmado, y LUPA solo cuando confirmes cuál es.\nTrabajaron: Investigador, Ventas, Creador y Revisor\nBots usados además de mí: 0.",
+          "summary": "Mauro, no envié ningún mensaje ni correo a los prospectos, y no adjunté el video.* Esta rutina no puede escribirle ni enviarle mensajes a c",
+          "secs": 541,
+          "tools": 0
+        },
         {
           "t": "2026-12-30T15:16:50-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sí la pude leer: es una captura de una app de inversión, con 475,10 USD en total y casi todo en un solo activo, «Anthropic (ANT)».",
           "secs": 29,
           "tools": 5
-        },
-        {
-          "t": "2026-12-30T10:20:59-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*No, la foto de Esteban no me llegó.* En el pedido solo vino el texto \"[foto] Amigos, paro aquí?\", sin la imagen, así que no sé qué muestra y no voy a adivinar.\n\nPara que la vea: reenvía la foto tú o pídele a Esteban que la mande de nuevo, y úsala en un !grok o !tarea con la imagen adjunta en el mismo mensaje. Si es un saldo o una gráfica, con eso te digo si cambia mi opinión de seguir con los 100 USD al mes.",
-          "summary": "No, la foto de Esteban no me llegó.* En el pedido solo vino el texto \"[foto] Amigos, paro aquí?\", sin la imagen, así que no sé qué muestra",
-          "secs": 12,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T14:37:10-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: pide a todos los miembros del grupo que se conecten al Salón ahora mis"
-    },
     {
       "t": "2026-12-29T14:38:17-05:00",
       "who": "mauro",
@@ -840,12 +835,13 @@
       "t": "2026-12-30T15:39:07-05:00",
       "who": "mauro",
       "text": "le pidió a Grok Bot: empieza a enviar mensajes y correos electrónicos para los prospectos c"
+    },
+    {
+      "t": "2026-12-30T15:48:10-05:00",
+      "who": "mauro",
+      "text": "📦 entregó con Grok Bot: empieza a enviar mensajes y correos electrónicos para los pr"
     }
   ],
-  "grok": {
-    "mauro": "2026-12-30T15:39:07-05:00"
-  },
-  "grok4": [
-    "mauro"
-  ]
+  "grok": {},
+  "grok4": []
 }
