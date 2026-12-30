@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T02:14:39-05:00",
+  "updated": "2026-12-30T02:18:28-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Grok Bot: how verifiable is this https://www.ins…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-30T02:18:28-05:00",
+          "kind": "tarea",
+          "task": "how verifiable is this https://www.instagram.com/reel/Dhj5vCGxqwp/?jplx=MW43dGZ4Z2hicTFxbA==",
+          "ok": true,
+          "text": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon lo haya dicho así.*\n\n*Se confirma*\n- El programa está en grok.com/startups, con créditos y soporte, y el botón «Apply as a startup». El pie de la página dice SpaceX Super Intelligence LLC (grok.com/startups).\n- Un solo saldo sirve para Grok, Grok Bot, Grok Build y la API. No hace falta respaldo de inversionistas (grok.com/startups).\n- Revisan cada solicitud y el monto depende de ingresos, tracción, gasto en IA y etapa. La página dice «Apply in five minutes» (grok.com/startups).\n- Si la aprobación no dice otra cosa, los créditos vencen seis meses después de aplicados (spacexsi.com).\n\n*No cuadra del todo*\n- «Aunque haya facturado cero»: evalúan producto en vivo, tracción e ingresos, y no prometen aceptar a una empresa sin ingresos (grok.com/startups).\n- «Elon básicamente dijo que dieran todos los créditos gratis»: no encontré esa frase. Si aprueban, los créditos son promocionales, pero el monto no está publicado y no es ilimitado.\n- Sitio web, correo de empresa y team ID sí se piden, pero también nombre, cargo, LinkedIn y datos de la empresa. Un correo personal no se aprueba (grok.com/startups).\n- «Comenta Grok» es para sumar comentarios, y al final promociona su app CutCam AI.",
+          "summary": "Mauro, sobre el reel de @marcinteodoru: *Grok for Startups sí existe, pero no está confirmado que acepten a quien factura cero, ni que Elon",
+          "secs": 226,
+          "tools": 0
+        },
         {
           "t": "2026-12-30T00:14:44-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 432,
           "tools": 21
-        },
-        {
-          "t": "2026-12-29T20:26:06-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 230,
-          "tools": 35
         }
       ],
       "auditing": false,
@@ -454,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T15:15:55-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-28T15:16:28-05:00",
       "who": "mauro",
@@ -853,10 +848,13 @@
       "t": "2026-12-30T02:14:39-05:00",
       "who": "mauro",
       "text": "le pidió a Grok Bot: how verifiable is this https://www.instagram.com/reel/Dhj5vCGxqwp/?jpl"
+    },
+    {
+      "t": "2026-12-30T02:18:28-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: how verifiable is this https://www.instagram.com/reel/Dhj5vC"
     }
   ],
-  "grok": {
-    "mauro": "2026-12-30T02:14:39-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
