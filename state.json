@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:47:55-05:00",
+  "updated": "2026-12-29T20:05:19-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: mira este reel completo y rehaz el video…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T19:29:40-05:00",
-      "working": false,
-      "workingOn": "Sigue la conversación",
-      "workingSince": "2026-12-29T19:29:40-05:00",
+      "lastActive": "2026-12-29T20:05:19-05:00",
+      "working": true,
+      "workingOn": "mira este reel completo y rehaz el video de Brújula AI con ese estilo y ritmo, s",
+      "workingSince": "2026-12-29T20:05:19-05:00",
       "deliverables": [
         {
           "t": "2026-12-29T19:47:55-05:00",
@@ -460,11 +460,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-28T12:57:36-05:00",
-      "who": "esteban",
-      "text": "📦 entregó: confirma adecuadamente en que consiste los portales actuales"
-    },
-    {
       "t": "2026-12-28T13:08:50-05:00",
       "who": "esteban",
       "text": "📦 entregó: Respuesta en la conversación"
@@ -858,6 +853,11 @@
       "t": "2026-12-29T19:47:55-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-29T20:05:19-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: mira este reel completo y rehaz el video de Brújula AI con ese estilo"
     }
   ]
 }
