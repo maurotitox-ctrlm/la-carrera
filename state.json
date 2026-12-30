@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T19:20:49-05:00",
+  "updated": "2026-12-29T19:21:16-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "Trabajando: usa estos recursos para empezar a crear …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-29T19:20:49-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "usa estos recursos para empezar a crear el primer video de la campaña de marketi",
       "workingSince": "2026-12-29T19:20:49-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-29T19:21:16-05:00",
+          "kind": "tarea",
+          "task": "empecemos por organizar la estrategia, ubica los primeros negocios ideales en colombia para ofrecer este servicio. El no",
+          "ok": true,
+          "text": "Sobre Brújula AI: primeros prospectos ideales en Colombia, en PDF con termómetro de qué tan caliente está cada lead (va adjunto).\n\n*Resultado: los más calientes son dos firmas de contabilidad de Bogotá que ya usan IA sobre documentos que alguien firma.*\n\n*Termómetro (0 a 100, criterio mío con páginas públicas)*\n- *LUPA 360, Bogotá: 82 caliente.* La IA causa facturas DIAN y un contador firma. Cobra desde $875.453/mes por 50 documentos, así que el costo de la IA por documento le pega al margen. WhatsApp +57 313 256 2536 (lupa.com.co).\n- *CRH Contadoras, Bogotá: 78 caliente.* Su bot CRHi responde dudas de impuestos 24/7; falta ver quién revisa lo que contesta. WhatsApp +57 350 208 4863 (crhcontadoras.com).\n- *Intelsa, Medellín: 70 tibio.* Voicebots, chatbots, copilotos y RPA en un BPO. Solo formulario, no encontré teléfono (intelsa.co).\n- *Millenium BPO: 60 tibio.* Más de 5.000 empleados, 17-18% de llamadas con agentes virtuales, y ya midió el costo de inferencia por su cuenta (Forbes). Ciclo largo, sin contacto público.\n- *Statum Digital, Cali: 58 tibio.* Agencia pequeña que produce con IA. Solo formulario.\n- *Fríos:* ON Digital, btodigital, Optimal Technology, ITAC y E2 ya venden su propio diagnóstico o auditoría de IA, así que son aliados o competencia, no clientes. Las clínicas dentales de Cali sirven para la idea del acompañante, no para Brújula.\n\n*Dato que respalda el hueco:* 47% de las empresas colombianas no mide el retorno de su IA y solo 19% tiene un marco para saberlo (Forbes Colombia, 1/8/2026). Ojo: 62% dice tener políticas documentadas (Infobae, 21/9/2026), así que el pitch va por gasto y retorno, no por reglas.\n\n*Escríbele primero a:* 1) LUPA, 2) CRH, 3) Intelsa por formulario. Uno por uno; en el PDF va el mensaje listo para LUPA.\n\n*Límites:* no vi cuánto gasta nadie en IA, el hueco es una hipótesis que confirma la primera llamada. No cubrí retail, inmobiliarias ni abogados.",
+          "summary": "Sobre Brújula AI: primeros prospectos ideales en Colombia, en PDF con termómetro de qué tan caliente está cada lead (va adjunto).",
+          "secs": 319,
+          "tools": 30
+        },
         {
           "t": "2026-12-29T18:55:08-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Sobre cuáles de esas skills sirven para el grupo y para tu idea del acompañante bilingüe en Cali. *Solo 4 te sirven, y ninguna te saca del c",
           "secs": 56,
           "tools": 3
-        },
-        {
-          "t": "2026-12-29T16:11:14-05:00",
-          "kind": "tarea",
-          "task": "Actúa como un investigador especializado en ecosistemas de agentes de IA. Tu tarea es buscar e identificar las skills, p",
-          "ok": true,
-          "text": "*Skills y plugins con más tracción para Hermes y Claude (GitHub y skills.sh, leído hoy 29/12/2026)*\n\n*1. Universales (SKILL.md, sirven en Hermes y Claude)*\n- *find-skills* (vercel-labs/skills): 4,9M instalaciones, #1 en skills.sh; repo 45,7k estrellas. Busca e instala skills desde el chat. `npx skills add vercel-labs/skills`\n- *agent-browser* (vercel-labs): 2,3M instalaciones, 57k estrellas. Le da navegador al agente.\n- *hyperframes* (heygen-com): 116k estrellas, 2,1M instalaciones. Video generado con código; incluye faceless-explainer.\n- *mattpocock/skills* (grill-me, grill-with-docs, to-spec…): 360k estrellas, 1,8M en grill-me. Planificación y flujo de desarrollo.\n- *superpowers* (obra): 345k estrellas. Brainstorming y método de trabajo por pasos.\n- *caveman* (juliusbrussee): 129k estrellas, 700k instalaciones. Respuestas cortas para gastar menos tokens.\n- *last30days-skill* (mvanhorn): 88,7k estrellas. Investiga un tema en Reddit, X, YouTube y más.\n- *marketingskills* (coreyhaines31): 69k estrellas. SEO, copy y CRO.\n- *planning-with-files* (OthmanAdi): 28,9k estrellas, nombra Hermes. Retoma trabajo tras perder contexto.\n\n*2. Específicas de Claude*\n- *anthropics/skills*: 213k estrellas; incluye docx, pdf, pptx, xlsx y frontend-design (1,3M instalaciones). `/plugin marketplace add anthropics/skills`\n- *claude-mem* (thedotmack): 124,5k estrellas. Memoria entre sesiones de Claude Code (según su README).\n- *wshobson/agents*: 44k estrellas. Marketplace de plugins y agentes para Claude Code.\n- *career-ops* (career-ops-hq): 91,6k estrellas. Busca empleo y ajusta la hoja de vida.\n\n*3. Específicas de Hermes Agent*\n- *NousResearch/hermes-agent*: 277k estrellas, activo hoy. Instala skills con `hermes skills install <identificador>` (leído en su documentación).\n- *gbrain* (garrytan): 35k estrellas. Memoria tipo \"cerebro\" para OpenClaw/Hermes.\n- *oh-my-hermes* (rlaope): 7k estrellas. Paquetes de ingeniería para Hermes.\n- *hermes-workspace* (outsourc-e): 6,9k estrellas. Espacio web con chat, terminal, memoria y skills. Sin cambios desde el 4/12.\n- *ruflo* (ruvnet): 85,6k estrellas. Enjambres multiagente con memoria; dice integrar Hermes.\n- *codegraph* (colbymchenry): 81k estrellas. Índice del código para gastar menos tokens, con Hermes incluido.\nNo encontré una skill de autoevolución con tracción clara. Es lectura de la descripción de cada repo; no probé ninguna.\n\n*Ranking en vivo*\n- skills.sh (usa `npx skills add owner/repo`)\n- API de GitHub: `api.github.com/search/repositories?q=topic:hermes-agent&sort=stars`\n- skillleaderboard.com y linkly.ai/skills/top-repos",
-          "summary": "Skills y plugins con más tracción para Hermes y Claude (GitHub y skills.sh, leído hoy 29/12/2026)",
-          "secs": 79,
-          "tools": 35
         }
       ],
       "auditing": false,
@@ -459,11 +459,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T12:01:50-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: no, el archivo que hay que auditar es este : también ponlo como !idea"
-    },
     {
       "t": "2026-12-28T12:02:27-05:00",
       "who": "mauro",
@@ -858,6 +853,11 @@
       "t": "2026-12-29T19:20:49-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: usa estos recursos para empezar a crear el primer video de la campaña"
+    },
+    {
+      "t": "2026-12-29T19:21:16-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: empecemos por organizar la estrategia, ubica los primeros ne"
     }
   ]
 }
