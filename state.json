@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T23:46:47-05:00",
+  "updated": "2026-12-30T00:13:09-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "auditoria",
-      "status": "En la estación",
+      "status": "Grok Bot: dime tres nombres para una barbería en…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-29T23:46:41-05:00",
+      "lastActive": "2026-12-30T00:13:09-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-29T23:46:41-05:00",
@@ -266,11 +266,6 @@
         ],
         "of": 6,
         "closes": "2026-12-30T13:08:50-05:00"
-      },
-      "today": {
-        "d": "2026-12-29",
-        "n": 2,
-        "max": 5
       }
     },
     {
@@ -459,11 +454,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-28T15:03:00-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-28T15:11:18-05:00",
       "who": "mauro",
@@ -858,6 +848,11 @@
       "t": "2026-12-29T23:46:41-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2026-12-30T00:13:09-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: dime tres nombres para una barbería en Pasto"
     }
   ]
 }
