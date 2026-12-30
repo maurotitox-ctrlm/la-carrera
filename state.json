@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T15:16:50-05:00",
+  "updated": "2026-12-30T15:39:07-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: empieza a enviar mensajes y correos el…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-30T15:11:30-05:00",
+      "lastActive": "2026-12-30T15:39:07-05:00",
       "working": false,
       "workingOn": "haz que tenga música suave y que la voz suene más natural, menos robótica o gene",
       "workingSince": "2026-12-30T15:11:30-05:00",
@@ -441,11 +441,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T11:23:27-05:00",
-      "who": "esteban",
-      "text": "⚖️ votó la idea de Nruto_Marin"
-    },
     {
       "t": "2026-12-29T14:37:10-05:00",
       "who": "mauro",
@@ -840,8 +835,17 @@
       "t": "2026-12-30T15:16:50-05:00",
       "who": "mauro",
       "text": "📦 entregó: haz que tenga música suave y que la voz suene más natural, m"
+    },
+    {
+      "t": "2026-12-30T15:39:07-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: empieza a enviar mensajes y correos electrónicos para los prospectos c"
     }
   ],
-  "grok": {},
-  "grok4": []
+  "grok": {
+    "mauro": "2026-12-30T15:39:07-05:00"
+  },
+  "grok4": [
+    "mauro"
+  ]
 }
