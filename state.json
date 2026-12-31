@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T13:57:53-05:00",
+  "updated": "2026-12-31T13:59:24-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: so what ?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-31T13:57:53-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "so what ?",
-      "workingSince": "2026-12-31T13:57:53-05:00",
+      "workingSince": "2026-12-31T13:58:25-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-31T13:59:24-05:00",
+          "kind": "tarea",
+          "task": "so what ?",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 88,
+          "tools": 3
+        },
         {
           "t": "2026-12-31T13:00:42-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "*Mauro, la imagen de Ultron va adjunta:* ultron_salon.png. Muestra la figura de Ultron en la entrada de un salón y dice \"Ultron los invita al Salón\".\n\n*No la publiqué en el grupo de WhatsApp:* desde aquí no puedo publicar ni enviar mensajes. Queda en esta entrega para que la compartan.\n\nBots usados además de mí: 0.",
           "summary": "Mauro, la imagen de Ultron va adjunta:* ultron_salon.png. Muestra la figura de Ultron en la entrada de un salón y dice \"Ultron los invita a",
           "secs": 111,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-30T18:28:12-05:00",
-          "kind": "tarea",
-          "task": "empieza a enviar mensajes y correos electrónicos para los prospectos con el vídeo nuevo adjunto y usa los 4 bots",
-          "ok": false,
-          "text": "",
-          "summary": "",
-          "secs": 2407,
           "tools": 0
         }
       ],
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T19:20:49-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: usa estos recursos para empezar a crear el primer video de la campaña"
-    },
     {
       "t": "2026-12-29T19:21:16-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T13:57:53-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: so what ?"
+    },
+    {
+      "t": "2026-12-31T13:59:24-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: so what ?"
     }
   ],
   "grok": {},
