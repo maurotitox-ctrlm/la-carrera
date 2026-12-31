@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T14:22:01-05:00",
+  "updated": "2026-12-31T14:22:15-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -440,7 +440,7 @@
       "skin": "#e0ac69",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Instalando su Arquitecto IA… 🛠️",
+      "status": "Arquitecto listo en su escritorio 🛰️",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -448,7 +448,8 @@
         "cop": 0
       },
       "lastActive": "2026-12-31T14:22:01-05:00",
-      "joined": "2026-12-31T14:22:01-05:00"
+      "joined": "2026-12-31T14:22:01-05:00",
+      "agent": "jacobo"
     }
   ],
   "npcs": [
@@ -466,11 +467,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T19:23:15-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: usa estos recursos para empezar a crear el primer video de l"
-    },
     {
       "t": "2026-12-29T19:24:32-05:00",
       "who": "mauro",
@@ -865,6 +861,11 @@
       "t": "2026-12-31T14:22:01-05:00",
       "who": "jacobo",
       "text": "abordó la estación 🚀 (nuevo integrante)"
+    },
+    {
+      "t": "2026-12-31T14:22:15-05:00",
+      "who": "jacobo",
+      "text": "recibió su Arquitecto en la estación 🛰️"
     }
   ],
   "grok": {},
