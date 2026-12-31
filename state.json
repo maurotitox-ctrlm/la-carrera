@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T14:56:33-05:00",
+  "updated": "2026-12-31T15:40:57-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,17 +179,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: que diferencia y que tan caro es Mistral…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-31T14:23:11-05:00",
-      "working": false,
-      "workingOn": "busca que opciones podemos usar para tener un sistema de IA seguro con ZDR para ",
-      "workingSince": "2026-12-31T14:23:13-05:00",
+      "lastActive": "2026-12-31T15:40:57-05:00",
+      "working": true,
+      "workingOn": "que diferencia y que tan caro es Mistral o comparación de Claude y Chat GPT?",
+      "workingSince": "2026-12-31T15:40:57-05:00",
       "deliverables": [
         {
           "t": "2026-12-31T14:27:44-05:00",
@@ -256,7 +256,7 @@
       "ideaScore": 5.0,
       "today": {
         "d": "2026-12-31",
-        "n": 2,
+        "n": 3,
         "max": 10
       }
     },
@@ -467,11 +467,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T19:31:48-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-29T19:47:55-05:00",
       "who": "mauro",
@@ -866,6 +861,11 @@
       "t": "2026-12-31T14:56:33-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-31T15:40:57-05:00",
+      "who": "esteban",
+      "text": "🛠️ delegó a su Arquitecto: que diferencia y que tan caro es Mistral o comparación de Claude y Cha"
     }
   ],
   "grok": {},
