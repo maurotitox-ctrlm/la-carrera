@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T13:00:42-05:00",
+  "updated": "2026-12-31T13:57:53-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: so what ?…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-31T12:58:29-05:00",
-      "working": false,
-      "workingOn": "vuelve a repetir esta request",
-      "workingSince": "2026-12-31T12:58:42-05:00",
+      "lastActive": "2026-12-31T13:57:53-05:00",
+      "working": true,
+      "workingOn": "so what ?",
+      "workingSince": "2026-12-31T13:57:53-05:00",
       "deliverables": [
         {
           "t": "2026-12-31T13:00:42-05:00",
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T19:15:54-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: empecemos por organizar la estrategia, ubica los primeros negocios ide"
-    },
     {
       "t": "2026-12-29T19:20:49-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T13:00:42-05:00",
       "who": "mauro",
       "text": "📦 entregó: vuelve a repetir esta request"
+    },
+    {
+      "t": "2026-12-31T13:57:53-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: so what ?"
     }
   ],
   "grok": {},
