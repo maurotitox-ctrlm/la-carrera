@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T12:18:27-05:00",
+  "updated": "2026-12-31T12:18:46-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: rehacer el logo de Astra Advisors como i…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-31T12:18:13-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la moneda de la última",
       "workingSince": "2026-12-31T12:18:21-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-31T12:18:46-05:00",
+          "kind": "tarea",
+          "task": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la moneda de la última foto de Esteban.",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 31,
+          "tools": 0
+        },
         {
           "t": "2026-12-31T12:18:27-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "*Grok Bot puede estar cerrado: hoy no hay ningún proceso programado que lo necesite.*\n\nLo que verifiqué en el PC:\n- Rutinas de la estación: 0, y el programador está detenido por el E-STOP.\n- Hermes (cron): \"No scheduled jobs\", y su archivo de trabajos programados (jobs.json) está vacío, con \"updated_at\" del 14/11.\n\n*No verificado:* no comprobé si el gateway de Hermes o algún bot debe estar abierto para otras cosas (por ejemplo, responder en este grupo o tareas que pides con !grok o !tarea). Eso no sale de los procesos programados y no lo revisé.\n\n*Límite:* no revisé otros programadores de Windows (Tareas programadas) ni ajustes internos de Grok Bot. Si tienes algo programado ahí, dime y lo miro.",
           "summary": "Grok Bot puede estar cerrado: hoy no hay ningún proceso programado que lo necesite.",
           "secs": 37,
-          "tools": 5
-        },
-        {
-          "t": "2026-12-30T16:09:01-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*Mauro, tu mensaje llegó cortado (\"...para que el equipo pueda usar una\") y no toqué nada.* Prefiero no adivinar el final: emparejar WhatsApp de nuevo podría desconectar la sesión que hoy atiende este grupo.\n\n*Lo que verifiqué en el PC*\n- WhatsApp ya figura como *configurado* en Hermes, y el gateway está corriendo (es el que te responde en este grupo).\n- Mi canal de envío propio sigue vacío: 0 destinos y 0 conectores. Por eso no pude escribirle a los prospectos.\n- Hermes tiene un comando para emparejar WhatsApp con código QR, pero necesita que tú escanees el QR con el celular. Yo no puedo hacerlo por ti.\n- No comprobé si Hermes puede enviar mensajes a números de prospectos con la sesión actual; eso sigue sin verificar.\n\n*Lo que necesito para seguir*\nTermina la frase: ¿quieres una sesión de WhatsApp aparte, con otro número, para que el equipo escriba a los prospectos? ¿O que use la sesión actual para enviar a CRH, Intelsa y los demás?\n\n*Pendiente:* los textos y el video brujula_video7.mp4 siguen listos en el PC. Ningún mensaje a prospectos ha salido todavía.",
-          "summary": "Mauro, tu mensaje llegó cortado (\"...para que el equipo pueda usar una\") y no toqué nada.* Prefiero no adivinar el final: emparejar WhatsAp",
-          "secs": 43,
           "tools": 5
         }
       ],
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T17:44:07-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: que otro tema de conversación con tracción hablá de desplieg"
-    },
     {
       "t": "2026-12-29T18:43:07-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T12:18:27-05:00",
       "who": "mauro",
       "text": "📦 entregó con Grok Bot: rehacer el logo de Astra Advisors como imagen, fiel a la mon"
+    },
+    {
+      "t": "2026-12-31T12:18:46-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: rehacer el logo de Astra Advisors como imagen PNG, fiel a la"
     }
   ],
   "grok": {},
