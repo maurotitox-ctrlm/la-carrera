@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T13:59:24-05:00",
+  "updated": "2026-12-31T14:22:01-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -429,6 +429,26 @@
       "lastActive": "2026-12-22T01:22:47-05:00",
       "joined": "2026-12-22T01:22:47-05:00",
       "agent": "yerika"
+    },
+    {
+      "id": "jacobo",
+      "name": "Jacobo",
+      "alias": "Jacobo",
+      "role": "Arquitecto",
+      "shirt": "#945ecf",
+      "hair": "#3b2a1a",
+      "skin": "#e0ac69",
+      "idea": "",
+      "ideaStatus": "sin idea",
+      "status": "Instalando su Arquitecto IA… 🛠️",
+      "stats": {
+        "respuestas": 0,
+        "llamadas": 0,
+        "clientes": 0,
+        "cop": 0
+      },
+      "lastActive": "2026-12-31T14:22:01-05:00",
+      "joined": "2026-12-31T14:22:01-05:00"
     }
   ],
   "npcs": [
@@ -446,11 +466,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T19:21:16-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: empecemos por organizar la estrategia, ubica los primeros ne"
-    },
     {
       "t": "2026-12-29T19:23:15-05:00",
       "who": "mauro",
@@ -845,6 +860,11 @@
       "t": "2026-12-31T13:59:24-05:00",
       "who": "mauro",
       "text": "📦 entregó: so what ?"
+    },
+    {
+      "t": "2026-12-31T14:22:01-05:00",
+      "who": "jacobo",
+      "text": "abordó la estación 🚀 (nuevo integrante)"
     }
   ],
   "grok": {},
