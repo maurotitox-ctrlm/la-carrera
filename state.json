@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T12:20:02-05:00",
+  "updated": "2026-12-31T12:58:29-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: vuelve a repetir esta request…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-31T12:19:29-05:00",
-      "working": false,
-      "workingOn": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la foto de la moneda q",
-      "workingSince": "2026-12-31T12:19:37-05:00",
+      "lastActive": "2026-12-31T12:58:29-05:00",
+      "working": true,
+      "workingOn": "vuelve a repetir esta request",
+      "workingSince": "2026-12-31T12:58:29-05:00",
       "deliverables": [
         {
           "t": "2026-12-31T12:20:02-05:00",
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T18:53:02-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-29T18:55:08-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T12:20:02-05:00",
       "who": "mauro",
       "text": "📦 entregó: rehacer el logo de Astra Advisors como imagen PNG, fiel a la"
+    },
+    {
+      "t": "2026-12-31T12:58:29-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: vuelve a repetir esta request"
     }
   ],
   "grok": {},
