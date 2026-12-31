@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T10:54:37-05:00",
+  "updated": "2026-12-31T12:16:19-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: rehacer el logo de Astra Advisors como…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-31T01:51:45-05:00",
+      "lastActive": "2026-12-31T12:16:19-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2026-12-30T18:06:58-05:00",
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T17:21:01-05:00",
-      "who": "esteban",
-      "text": "🛠️ delegó a su Arquitecto: verifica la fiabilidad de esto"
-    },
     {
       "t": "2026-12-29T17:23:59-05:00",
       "who": "esteban",
@@ -845,8 +840,15 @@
       "t": "2026-12-31T10:54:37-05:00",
       "who": "esteban",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2026-12-31T12:16:19-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: rehacer el logo de Astra Advisors como imagen, fiel a la moneda de la"
     }
   ],
-  "grok": {},
+  "grok": {
+    "mauro": "2026-12-31T12:16:19-05:00"
+  },
   "grok4": []
 }
