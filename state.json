@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T10:18:02-05:00",
+  "updated": "2026-12-31T10:22:19-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,17 +179,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2026-12-31T10:14:38-05:00",
-      "working": false,
-      "workingOn": "podrías diseñar un logotipo basado en esta moneda para una agencia de asesoría l",
-      "workingSince": "2026-12-31T10:14:53-05:00",
+      "lastActive": "2026-12-31T10:22:18-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2026-12-31T10:22:19-05:00",
       "deliverables": [
         {
           "t": "2026-12-31T10:18:02-05:00",
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T17:13:19-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: which of those are useful here"
-    },
     {
       "t": "2026-12-29T17:14:18-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T10:18:02-05:00",
       "who": "esteban",
       "text": "📦 entregó: podrías diseñar un logotipo basado en esta moneda para una a"
+    },
+    {
+      "t": "2026-12-31T10:22:18-05:00",
+      "who": "esteban",
+      "text": "conversa con su agente"
     }
   ],
   "grok": {},
