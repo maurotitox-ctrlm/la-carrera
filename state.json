@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T12:58:29-05:00",
+  "updated": "2026-12-31T13:00:42-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: vuelve a repetir esta request…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-31T12:58:29-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "vuelve a repetir esta request",
-      "workingSince": "2026-12-31T12:58:29-05:00",
+      "workingSince": "2026-12-31T12:58:42-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-31T13:00:42-05:00",
+          "kind": "tarea",
+          "task": "vuelve a repetir esta request",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 129,
+          "tools": 20
+        },
         {
           "t": "2026-12-31T12:20:02-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "",
           "secs": 2407,
           "tools": 0
-        },
-        {
-          "t": "2026-12-30T18:07:46-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "*Corrijo mi respuesta anterior: no digas que Grok Bot puede estar cerrado. Sí hay algo programado en Windows que usa su carpeta.*\n\nAhora sí revisé las Tareas programadas de Windows:\n- Existe *GrokZoomWatch*, en ejecución. Arranca al iniciar sesión y también cada semana. Lanza Zoom-Watch.ps1, dentro de la carpeta \"Grok bot task\\ClockHelper\".\n- Esa tarea corre por AutoHotkey y no depende de la app Grok Bot.exe. No vi Grok Bot.exe entre los procesos que revisé, y no encontré ninguna tarea programada que lo llame.\n- En la carpeta ClockHelper también vi corriendo Appt-Ntfy.ps1 (avisos), del mismo conjunto. No probé qué pasa si cierras la app.\n\n*Lo que no debes cerrar sin revisar antes:*\n- Lo de Hermes y WhatsApp: vi WhatsApp.Root.exe (la app de WhatsApp), pero no comprobé el gateway de Hermes, ningún puente en node ni el puerto 3000.\n- No verifiqué si el motor de La Carrera (runner.py) está corriendo.\n\n*Sin verificar:* si Grok Bot.exe es lo que lanza los !grok, y si la app puede cerrarse sin afectar al grupo.",
-          "summary": "Corrijo mi respuesta anterior: no digas que Grok Bot puede estar cerrado. Sí hay algo programado en Windows que usa su carpeta.",
-          "secs": 47,
-          "tools": 3
         }
       ],
       "auditing": false,
@@ -446,11 +446,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T18:55:08-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-29T19:15:54-05:00",
       "who": "mauro",
@@ -845,6 +840,11 @@
       "t": "2026-12-31T12:58:29-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: vuelve a repetir esta request"
+    },
+    {
+      "t": "2026-12-31T13:00:42-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: vuelve a repetir esta request"
     }
   ],
   "grok": {},
