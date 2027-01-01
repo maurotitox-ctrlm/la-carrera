@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:55:01-05:00",
+  "updated": "2027-01-01T00:56:01-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T00:55:00-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T00:55:01-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T00:56:01-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*No encontré el enlace exacto de @sapjil.mole, pero sí apareció un enlace de promo de OpenAI que puedes probar:*\nhttps://chatgpt.com/pricing/offers?promoCode=WTHH7YCT5WGTRD6H\n\n*Lo que sé y lo que no*\n• Su perfil de Threads solo trae litt.ly/sapjil.mole. Ahí no hay ningún botón que diga ChatGPT Business; el enlace puede estar en su \"conciso canal de anuncios\" o en el archivo, que no pude abrir.\n• El enlace de arriba salió en una búsqueda y está en chatgpt.com, pero al abrirlo sin sesión la página no mostró nada. No pude confirmar que sea el mismo que usa él, ni que hoy dé el mes gratis.\n• jimmmi.com (no es de OpenAI, revisado el 29 de nov.) describe esa misma mecánica: no todas las cuentas califican y, si el total de pago no da $0, esa cuenta no es elegible.\n\n*Ojo con los puestos:* jimmmi dice que la oferta es con 5 puestos Standard y que renueva en US$125 al mes. El post de él dice bajar a 1 puesto y confirmar $0. Haz lo que diga el pago: si con 1 puesto el total de hoy no es $0, no sigas.\n\n*Antes de pagar:* entra con tu cuenta, elige Business mensual, mira que diga $0 y cancela el mismo día para que no te cobren US$25.",
+          "summary": "No encontré el enlace exacto de @sapjil.mole, pero sí apareció un enlace de promo de OpenAI que puedes probar:",
+          "secs": 60,
+          "tools": 10
+        },
         {
           "t": "2027-01-01T00:53:56-05:00",
           "kind": "tarea",
@@ -113,16 +123,6 @@
           "text": "Entrega enviada al grupo.",
           "summary": "Entrega enviada al grupo.",
           "secs": 72,
-          "tools": 3
-        },
-        {
-          "t": "2026-12-31T13:59:24-05:00",
-          "kind": "tarea",
-          "task": "so what ?",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 88,
           "tools": 3
         }
       ],
@@ -462,11 +462,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T23:33:16-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-29T23:38:17-05:00",
       "who": "esteban",
@@ -861,6 +856,11 @@
       "t": "2027-01-01T00:55:00-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2027-01-01T00:56:01-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ],
   "grok": {},
