@@ -43,7 +43,7 @@ function sync(state) {
   for (const a of Object.values(actors)) { const g = a.p.lastGain; if (!g || !g.pts) continue; const k = a.p.id + g.t; if (seen.has(k)) continue; seen.add(k);
     if (recent(g.t, 9e5)) { FX.push({ a, txt: `+${g.pts} PTS`, t0: performance.now() }); Sound.fx('points'); if (a.p.id !== meId && !a.live) { a.party = performance.now() + 14e3; go(a, World.SPOTS.ranking); } } }
 }
-function go(a, [tx, ty], then) { if (a === actors[meId]) looked = false; const [x, y] = tileOf(a); a.path = World.path(x, y, tx, ty); a.seat = false; a.sofa = a.chair = a.goal = null; a.then = then || null; return a.path.length > 0; }
+function go(a, [tx, ty], then) { if (a === actors[meId]) looked = false; const [x, y] = tileOf(a); a.path = World.path(x, y, tx, ty); a.seat = a.hurry = false; a.sofa = a.chair = a.goal = null; a.then = then || null; return a.path.length > 0; }
 function toSeat(a) { if (a.seat || a.goingHome) return; a.goingHome = true; go(a, [a.desk.sx, a.desk.sy], () => { a.x = a.sx; a.y = a.sy; a.seat = true; a.goingHome = false; a.dir = 'u'; }); if (!a.path.length) { a.x = a.sx; a.y = a.sy; a.seat = true; a.goingHome = false; a.dir = 'u'; } }
 const HAUNTS = [[2, 37], [13, 36], [14, 43], [19, 26], [28, 26], [23, 26], [42, 6], [37, 8], [40, 38], [24, 14], [42, 22], [7, 26], [24, 35], [14, 14], [34, 13]];
 const byStage = q => q[0] < 16 && q[1] > 31;
@@ -74,7 +74,7 @@ function follow(a, dt, speed) {
 }
 const open = (x, y) => World.free(Math.floor(x / T), Math.floor(y / T));
 const fits = (x, y) => open(x - 7, y - 7) && open(x + 7, y - 7) && open(x - 7, y - 1) && open(x + 7, y - 1);
-function rise(a) { a.path = []; a.then = a.goal = null; a.goingHome = false; if (a.seat || a.sofa || a.chair || !fits(a.x, a.y)) { a.seat = false; a.sofa = a.chair = null; const n = World.nearest(...tileOf(a)); if (n) [a.x, a.y] = foot(...n); } }
+function rise(a) { a.path = []; a.then = a.goal = null; a.goingHome = a.hurry = false; if (a.seat || a.sofa || a.chair || !fits(a.x, a.y)) { a.seat = false; a.sofa = a.chair = null; const n = World.nearest(...tileOf(a)); if (n) [a.x, a.y] = foot(...n); } }
 function stride(a, dx, dy, dt, speed) { const k = speed * dt / Math.hypot(dx, dy), nx = a.x + dx * k, ny = a.y + dy * k; let moved = false; if (fits(nx, a.y)) { moved = nx !== a.x; a.x = nx; } if (fits(a.x, ny)) { moved = moved || ny !== a.y; a.y = ny; } a.moving = moved; return true; }
 function steer(a, dt) {
   let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); if (!dx && !dy && stick) [dx, dy] = stick; if ((!dx && !dy) || (play && play.still)) return false;
@@ -187,8 +187,18 @@ function screens(t) {
   for (let i = 0; i < 40; i++) px(ox + (i * 71 % ow), oy + (i * 29 % 20), 1, 1, i % 4 ? 'rgba(255,217,163,.5)' : '#fff'); px(ox, oy + 24, ow, 8, '#06222c'); const wh = 5 + 24 * I.f, ww = 40 + 120 * I.f; cx.fillStyle = '#0f6f86'; cx.beginPath(); cx.moveTo(ox, oy + 26); cx.lineTo(ox, oy + 26 - wh); for (let x = 0; x <= ww; x += 3) cx.lineTo(ox + x, oy + 26 - wh * (1 - (x / ww) ** 1.6) - Math.sin(x * .2 + t / 500)); cx.lineTo(ox + ww, oy + 26); cx.fill();
   for (let x = 0; x < ww; x += 4) px(ox + x, Math.round(oy + 25 - wh * (1 - (x / ww) ** 1.6) - Math.sin(x * .2 + t / 500)), 3, 1, '#a6f1ff'); cx.restore(); for (const x of [ox + ow / 3, ox + ow * 2 / 3]) px(Math.round(x) - 2, oy, 4, oh, '#5b616a');
 }
-function desk(a, t) { const d = a.desk, ceo = a.p.ceo, spr = ceo ? World.ceoDesk : World.deskSprite, x = d.x * T - 1, y = (d.y + 1) * T - 49; cx.drawImage(spr, x, y);
-  const w = spr.width - 18, busy = working(a.p); if (busy) { px(x + 9, y + 5, w, 18, '#241503'); for (let i = 0; i < 5; i++) { const n = (S2.hash(a.p.id + i + Math.floor(t / 420)) % 34) + 8; px(x + 11, y + 7 + i * 3, Math.min(n, w - 6), 1, i % 3 ? '#ffaa33' : '#ffd9a3'); } } else if (!asleep(a.p)) { px(x + 11, y + 8, 14, 1, '#3f7f56'); px(x + 11, y + 11, 24, 1, '#2f5f41'); px(x + 11, y + 14, 9, 1, '#3f7f56'); } }
+// their own desk is marked only for them, with the gold of the ring under their feet: the edge of the bench, the floor around the chair and, while
+// they are away from it, a sign. When it is out of the picture, a small arrow at the border says which way
+const GOLD = '#ffd34a', away2 = a => !!a && !play && !scene && !tele && !(a.seat && !a.moving); let post = '';
+function ground(a) { const k = away2(a) ? '#ffd34a' : '#a9701b', x = Math.round(a.sx) - 18, y = Math.round(a.sy) - 14, w = 36, h = 27; for (const [i, j, p, q] of [[0, 0, 1, 1], [w, 0, -1, 1], [0, h, 1, -1], [w, h, -1, -1]]) { px(p > 0 ? x + i : x + i - 7, q > 0 ? y + j : y + j - 2, 7, 2, k); px(p > 0 ? x + i : x + i - 2, q > 0 ? y + j : y + j - 7, 2, 7, k); } }
+function pointer(a, z, ox, oy) {
+  const x = ox + a.sx * z, y = oy + (a.desk.y * T - 10) * z, wide = cv.width > 620 * dpr, l = (pads.l + 52) * dpr, r = cv.width - (pads.r + 108) * dpr, u = (pads.t + (wide ? 102 : 74)) * dpr, b = Math.max(u + 30 * dpr, cv.height - (pads.b + (wide ? 176 : 136)) * dpr);   /* clear of the room's card, the tools and the small map */ if (x > pads.l * dpr + 20 * dpr && x < cv.width - (pads.r + 20) * dpr && y > (pads.t + 20) * dpr && y < cv.height - (pads.b + 20) * dpr) return 'puesto';
+  const mx = (l + r) / 2, my = (u + b) / 2, dx = x - mx, dy = y - my, k = Math.min((r - l) / 2 / Math.max(1, Math.abs(dx)), (b - u) / 2 / Math.max(1, Math.abs(dy))), X = Math.round(mx + dx * k), Y = Math.round(my + dy * k), f = Math.round(17 * dpr), s = 5 * dpr, side = Math.abs(dx) * k >= (r - l) / 2 - 1;
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.font = f + 'px VT323'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; const w = cx.measureText('TU PUESTO').width + 12 * dpr, h = f * 1.15; cx.fillStyle = 'rgba(8,7,6,.86)'; cx.fillRect(Math.round(X - w / 2), Math.round(Y - h / 2), Math.round(w), Math.round(h)); cx.fillStyle = GOLD; cx.fillText('TU PUESTO', X, Y + 1);
+  cx.beginPath(); if (side) { const q = Math.sign(dx), e = X + q * (w / 2 + 3 * dpr); cx.moveTo(e, Y - s); cx.lineTo(e + q * s * 1.5, Y); cx.lineTo(e, Y + s); } else { const q = Math.sign(dy), e = Y + q * (h / 2 + 3 * dpr); cx.moveTo(X - s, e); cx.lineTo(X, e + q * s * 1.5); cx.lineTo(X + s, e); } cx.fill(); return 'borde';
+}
+function desk(a, t) { const d = a.desk, ceo = a.p.ceo, spr = ceo ? World.ceoDesk : World.deskSprite, x = d.x * T - 1, y = (d.y + 1) * T - 49, hue = window.Terminal && Terminal.glow(a.p.id); cx.drawImage(spr, x, y); if (a.p.id === meId) px(x + 1, y + 27, spr.width - 2, 2, GOLD);
+  const w = spr.width - 18, busy = working(a.p); if (busy) { px(x + 9, y + 5, w, 18, '#241503'); for (let i = 0; i < 5; i++) { const n = (S2.hash(a.p.id + i + Math.floor(t / 420)) % 34) + 8; px(x + 11, y + 7 + i * 3, Math.min(n, w - 6), 1, i % 3 ? '#ffaa33' : '#ffd9a3'); } } else if (!asleep(a.p)) { const [c, e] = hue || ['#3f7f56', '#2f5f41']; px(x + 11, y + 8, 14, 1, c); px(x + 11, y + 11, 24, 1, e); px(x + 11, y + 14, 9, 1, c); } }
 // fx: what the chase does to someone. dx, up: moved from their place; rot, k: turned and shrunk around the waist; low: crouching
 function figure(c, x, y, f) { if (!f) return cx.drawImage(c, x, y); const k = f.k == null ? 1 : f.k, h = Math.round(c.height * .55); cx.save(); cx.translate(x + c.width / 2 + (f.dx || 0), y + h - (f.up || 0)); cx.rotate(f.rot || 0); cx.scale(k, k); cx.drawImage(c, -c.width / 2, -h); cx.restore(); }
 // El Juez and Mao Merin: in their place, unless the chase has them somewhere else
@@ -242,6 +252,7 @@ function drawStation(t) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#040506'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z, 0, 0, z, ox, oy);
   cx.drawImage(World.base, 0, 0); screens(t); for (const [x, y, s, c] of records()) label(x, y, s, c, { size: 8, plain: true, min: 1.8 });
   const L = [], add = (b, f) => L.push([b, f]), every = Object.values(actors), all = play ? every.filter(play.shows) : every, arca = Tsunami.info(S).arca;
+  const own = play ? null : actors[meId], far = away2(own); post = ''; if (own) ground(own);
   for (const p of World.props) add(p.base, () => cx.drawImage(p.c, p.x, p.y));
   for (const a of every) { const off = taken(a) || (play && !all.includes(a)); add((a.desk.y + 1) * T - 2, () => desk(a, t)); if (off || !(a.seat && !a.moving)) add(a.sy - 6, () => cx.drawImage(World.chairSprite, Math.round(a.sx) - 11, Math.round(a.sy) - 15)); if (off) continue; add(a.y + (a.sofa ? 30 : 0), () => person(a, t, play ? a.dim : asleep(a.p))); if (a.pet && !play) add(a.pet.y - 1, () => Pets.draw(cx, a, t, calm.matches)); }
   if (play) { play.paint(add, cx, t, person); all.push(...[...play.extras.values()].filter(play.shows)); }
@@ -267,9 +278,10 @@ function drawStation(t) {
     if (zz && !a.moving) { const k = calm.matches ? 2 : Math.floor(t / 800) % 3; label(a.x + 12 + k * 2, a.y - 36 - k * 4, 'z'.repeat(k + 1), '#a08a68', { plain: true, size: 11 }); }
     const down = (a.chair && show.dim && a.y > STAGE.y + 40 && a.y < STAGE.y + 70) || (tele && a.y < 34 * T); bubble(a, a.x, down ? a.y + 19 : a.y - 43 - (p.ceo ? 6 : 0), t, down); }   // from those two seats it would land on the table, and in front of the television on the picture
   for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i], age = (t - f.t0) / 1000; if (age > 4) { FX.splice(i, 1); continue; } label(f.a.x, f.a.y - 52 - age * 7, f.txt, '#9be3a8', { size: 13 }); }
+  if (far) label(own.sx, own.desk.y * T - 33, 'TU PUESTO', GOLD, { me: true });
   if (guest) guest.words(label, t);
   if (z < 1.6 * dpr || cam.free) for (const r of World.ROOMS) if (r.id !== 'pasillo') label((r.x + r.w / 2) * T, (r.y - 1.45) * T, r.name.toUpperCase(), '#f0c98a', { size: 12, room: true });
-  text(z, ox, oy);
+  text(z, ox, oy); if (far) post = pointer(own, z, ox, oy);
 }
 // names at screen resolution so they stay sharp; bubbles rise until they are clear of other text, or are dropped
 function text(z, ox, oy) {
@@ -318,6 +330,7 @@ function firstPerson(t, me) {
   if (guest) guest.stand(L, (dir, v) => seenAs(heading[dir], v));
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); if (guest) guest.haze(main, cv, ang, t); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
   for (const a of all) if (a !== me && !taken(a) && !small(a)) { const q = tag(a.x, a.y, (a.seat || a.sofa || a.chair) && !a.moving ? 37 : 41, nameOf(a), tone(a), 340, null); if (q) { TX[TX.length - 1].on = a.online; if (q.d < 230) bubble(a, q.x / z, q.y / z - 15, t); } }
+  post = ''; if (away2(me) && tag(me.sx, (me.desk.y + 1) * T - 4, 37, 'TU PUESTO', GOLD, 900, null)) { TX[TX.length - 1].me = true; post = 'puesto'; }
   for (const q of crew) if ((q.name || q.said) && !small(q)) { const p = q.name ? tag(q.x, q.deep, q.tag, q.name, q.ink, 300) : FP.at(q.x, q.deep, q.tag), L = q.said || (window.Ultron && Ultron.reply(q.id)); if (p && L && p.d < 230) label(p.x / z, p.y / z - 15, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
   if (me.y < 11 * T) for (const q of bandText) tag(q.x, 3 * T + 1, 3 * T - q.y, q.txt, q.col, 330, { size: q.size, plain: true }); for (const [x, y, s, c] of records()) tag(x, 32 * T + 1, 32 * T - y, s, c, 220, { size: 8, plain: true });
   for (const [x, y, c, title, rows] of boards()) { tag(x, y, 42, title, c, 330, { size: 7, plain: true }); rows.forEach((r, i) => tag(x, y, 35 - i * 6.4, r, '#ffe7c2', 330, { size: 6.4, plain: true })); }
@@ -335,7 +348,7 @@ function frame(t) {
   if (S.players.length > capsBlocked) { for (const [x, y] of CAPS.slice(capsBlocked, S.players.length)) World.blockTile(x, y); capsBlocked = S.players.length; }
   const me = actors[meId]; if (tele && (first || scene || view !== 'station' || (me && stood && Math.hypot(me.x - stood[0], me.y - stood[1]) > 4))) watch(null);   // whoever walks away stops watching
   if (guest) guest.step(t, dt); if (play) play.step(t, dt);
-  for (const a of Object.values(actors)) { const x = a.x, y = a.y; a.held = !!guest && guest.holds(a, t, dt); if (a.held) { /* the chase has them */ } else if (a === me) { if (view !== 'station' || !(first ? steerFirst(a, dt) : steer(a, dt))) { follow(a, dt, .105); if (first && a.moving && !looked) ang += turnTo(ang, Math.atan2(a.y - y, a.x - x)) * (1 - Math.exp(-dt / 170)); } } else if (a.live) remote(a, t, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live || a.held ? .055 : .035); Pets.step(a, dress(a.p), dt, t, asleep(a.p)); }
+  for (const a of Object.values(actors)) { const x = a.x, y = a.y; a.held = !!guest && guest.holds(a, t, dt); if (a.held) { /* the chase has them */ } else if (a === me) { if (view !== 'station' || !(first ? steerFirst(a, dt) : steer(a, dt))) { follow(a, dt, a.hurry ? .16 : .105); if (first && a.moving && !looked) ang += turnTo(ang, Math.atan2(a.y - y, a.x - x)) * (1 - Math.exp(-dt / 170)); } } else if (a.live) remote(a, t, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live || a.held ? .055 : .035); Pets.step(a, dress(a.p), dt, t, asleep(a.p)); }
   dimK += ((show.dim ? 1 : 0) - dimK) * (calm.matches ? 1 : 1 - Math.exp(-dt / 350));
   if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); }
     const n = me.moving && me.path.length ? null : nearest(me), key = n ? n.k + (n.id || '') + n.name : ''; if (key !== (near ? near.k + (near.id || '') + near.name : '')) { near = n; emit('prompt', n); } }
@@ -380,6 +393,11 @@ window.Game = {
   walkTo(roomIdent) { let r = World.ROOMS.find(q => q.id === roomIdent); const a = actors[meId]; if (!r) return; if (r.id === 'salon' && a) r = { ...r, y: 35, h: 4 };   // by the door, not on the stage
     if (play && play.still) return; setScene(false); watch(null); if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
   useItem(k) { if (play) return; const L = ITEMS.filter(i => i.k === k), a = actors[meId], d = i => Math.hypot(i.x * T - a.x, i.y * T - a.y); if (!L.length) return; if (view !== 'station') setView('station'); walkAndUse(a ? L.sort((p, q) => d(p) - d(q))[0] : L[0]); },
+  // to their own desk, and sitting. 'aqui': they already are; 'no': leaving now would end something they are in (a game, a debate, a video); 'va': on the way
+  toDesk(then) {
+    const a = actors[meId]; if (!a || play || a.held || tele || a.role || (a.chair && show.dim)) return 'no'; if (a.seat && !a.path.length) return 'aqui'; if (view !== 'station') setView('station'); setScene(false); cam.free = false;
+    const sit = () => { Object.assign(a, { x: a.sx, y: a.sy, dir: 'u', seat: true, hurry: false, path: [] }); if (first) ang = heading.u; then(); }; go(a, [a.desk.sx, a.desk.sy], sit); a.hurry = true; if (!a.path.length && a.then) { a.then = null; sit(); } return 'va';
+  }, get post() { return post; },
   standUp() { const a = actors[meId]; if (a && (a.chair || a.goal)) rise(a); },
   clearStage() { const a = actors[meId]; if (a && !a.path.length && ((a.x - STAGE.x) / 120) ** 2 + ((a.y - STAGE.y) / 72) ** 2 < 1) go(a, World.nearest(Math.max(2, Math.min(14, Math.floor(a.x / T))), 36)); },   // whoever has no part in it steps aside
   visible(id) { const a = actors[id]; if (!a || view !== 'station') return false; return first ? !!FP.at(a.x, a.y, 30) : inView(a); },
