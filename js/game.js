@@ -113,7 +113,8 @@ function nearest(a) {
   if (a.chair && show.dim) return null;   // sitting in a debate
   let best = null, bd = 1e9; const test = (x, y, r, it) => { const d = Math.hypot(a.x - x, a.y - 6 - y); if (d < r && d < bd) { bd = d; best = it; } };
   for (const it of ITEMS) if (!it.off) test(it.x * T + 12, it.y * T + 6, it.r || 34, it);
-  test(a.sx, a.desk.sy * T + 12, 30, { k: 'puesto', name: a.seat ? 'Dar trabajo a tu agente' : 'Usar tu puesto' });
+  test(a.sx, a.desk.sy * T + 12, 30, { k: 'puesto', name: 'Abrir tu terminal' });
+  for (const b of Object.values(actors)) if (b !== a) test(b.sx, b.desk.sy * T + 12, 26, { k: 'terminal', id: b.p.id, name: `Ver la terminal de ${b.p.alias || b.p.name}` });
   for (const b of Object.values(actors)) if (b !== a && !taken(b)) test(b.x, b.y - 6, 26, { k: 'persona', id: b.p.id, name: `Ver a ${b.p.alias || b.p.name}` });
   return best;
 }
@@ -360,7 +361,7 @@ cv.addEventListener('pointermove', e => { const p = at(e); if (!touches.has(e.po
 const lift = e => { touches.delete(e.pointerId); stick = null; if (!drag) return; const d = drag; if (!touches.size) drag = null; if (!d.moved && e.type === 'pointerup') tap(at(e)); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (view === 'tsunami' || first) return; const now = performance.now(); if (now - (cv._w || 0) < 160) return; cv._w = now; zoom(e.deltaY > 0 ? -1 : 1); }, { passive: false });
-function target(p) { const [x, y] = toWorld(...p); if (play) return play.target(x, y); for (const a of Object.values(actors)) if (a.p.id !== meId && !taken(a) && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (!it.off && d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Usar tu puesto' }; return best; }
+function target(p) { const [x, y] = toWorld(...p); if (play) return play.target(x, y); for (const a of Object.values(actors)) if (a.p.id !== meId && !taken(a) && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (!it.off && d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Abrir tu terminal' }; for (const b of Object.values(actors)) if (b !== me && Math.hypot(b.sx - x, b.sy - 24 - y) < 20) return { k: 'terminal', id: b.p.id, at: World.nearest(b.desk.sx, b.desk.sy + 1), name: 'Ver su terminal' }; return best; }
 function hoverAt(p) { if (first && view === 'station') { cv.style.cursor = 'grab'; return; } if (view !== 'station' || !S) { cv.style.cursor = 'pointer'; return; } hover = target(p); cv.style.cursor = hover ? 'pointer' : 'default'; }
 function tap(p) { if (view === 'tsunami') return setView('station'); if (!S || (play && play.still)) return;
   if (first) { const q = FP.pick(...p), a = actors[meId]; if (q.id) return emit('use', 'persona', { id: q.id }); const n = a && World.nearest(Math.floor(q.x / T), Math.floor(q.y / T)); if (n) go(a, n); return; }

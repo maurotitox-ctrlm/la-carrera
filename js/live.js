@@ -75,6 +75,7 @@ function hear(m) {
   if (m.t === 'music') { skew = Math.max(skew, m.now - Date.now()); return setMusic(m.g); }
   if (m.t === 'tele') { skew = Math.max(skew, m.now - Date.now()); return setTele(m.g); }
   if (m.t === 'alien') { skew = Math.max(skew, m.now - Date.now()); return setAlien(m.g); }
+  if (m.t === 'term') return emit('term', m);
   if (m.t === 'juke') return emit('juke', m.k, m.x);
   if (m.t === 'imp') { skew = Math.max(skew, m.now - Date.now()); return setImp(m.g); }
   if (m.t === 'top') { top = m.top; return emit('top', m.by, m.n); }
@@ -157,6 +158,6 @@ setInterval(async () => {
   if (V.mic && V.sender) try { for (const r of (await V.sender.getStats()).values()) if (r.type === 'media-source' && r.audioLevel > .015) loud(id); } catch { /* closed meanwhile */ }
 }, 160);
 
-window.Live = { on, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
+window.Live = { on, paper: f => `${RELAY}/paper/${f}`, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
   isOn: pid => (linked && pid === id) || people.has(pid), inVoice: () => [...people.values()].filter(q => q.v).length + (V.on ? 1 : 0) };
 })();
