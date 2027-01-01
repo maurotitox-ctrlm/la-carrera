@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:21:59-05:00",
+  "updated": "2027-01-01T11:22:07-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,7 +179,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: Cual es el mejor modelo?…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -187,10 +187,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T11:20:55-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Cual es el mejor modelo?",
       "workingSince": "2027-01-01T11:18:57-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T11:22:07-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "Esteban, en migración el mejor puntaje es de *Claude Fable 5.1, con 75,44%*. Para tu chatbot de despachos yo escogería *Claude Sonnet 5.6*: saca 73,26%, cuesta menos de la mitad por pregunta y no está en la lista de modelos que guardan los datos 30 días por defecto (vals.ai, support.claude.com). Ojo: este agente corre sobre Claude, así que revisa las fuentes.\n\n*Immigration Bench, 21 de diciembre* (vals.ai)\n1. Claude Fable 5.1: 75,44%, US$2,11 por pregunta\n2. Claude Opus 5.6: 74,49%, US$1,73\n3. Claude Fable 5.2: 73,98%, US$0,64\n4. Claude Sonnet 5.6: 73,26%, US$0,86\n13. Grok 4.7: 68,05%, US$0,24\n\n*Por qué no Fable 5.2, que es más barato y puntúa un poco mejor:* por la retención. Para usar Fable con ZDR, Anthropic te tiene que aceptar en un programa donde tú guardas los datos 30 días en tu propia nube. Opus 5.6 permite ZDR normal a empresas elegibles, pero solo si el cliente final no le escribe al modelo. Con Sonnet 5.6 también hay que pedir el ZDR y que lo aprueben (support.claude.com, privacy.claude.com).\n\n*Para solo informar el estatus:* prueba también Gemini 3.7 Flash. En SupportBench sacó 88,6 de 100, con 0,6% de fallos graves y US$0,003 por conversación. El primero es Gemini 4 Hydrogen, con 89,8 y US$0,017. Grok 4.6 sacó 86,5, con 3,9% de fallos graves. Sonnet 5.6 no está en esa prueba (chatthing.ai).\n\n*En general, fuera de migración:* GPT-6.3 Astra va primero en el Vals Index (vals.ai).\n\n*Límite:* Vals concluye que ningún modelo es confiable para dar orientación migratoria. En su informe de octubre, los modelos cumplieron apenas 7,3% de lo evaluado sobre reglas de 2025 y 2026; el mejor con búsqueda web llegó a 43,1%. Yo dejaría que el bot informe el estatus y que el abogado responda lo legal.\n\nSi Anthropic no te aprueba el ZDR, yo probaría Grok 4.7.",
+          "summary": "Esteban, en migración el mejor puntaje es de *Claude Fable 5.1, con 75,44%*. Para tu chatbot de despachos yo escogería *Claude Sonnet 5.6*:",
+          "secs": 190,
+          "tools": 28
+        },
         {
           "t": "2027-01-01T11:21:59-05:00",
           "kind": "tarea",
@@ -240,16 +250,6 @@
           "summary": "Esteban, frente a Claude *no soy superior en uso legal*: en Harvey LAB 2.0, la prueba legal de la tabla de lanzamiento, Grok 5 marca 2186 y",
           "secs": 221,
           "tools": 0
-        },
-        {
-          "t": "2026-12-31T20:26:54-05:00",
-          "kind": "tarea",
-          "task": "que tan extendido está el uso de grok en lawfirms?",
-          "ok": true,
-          "text": "Esteban, sobre el uso de Grok en law firms: *por lo que vi, es marginal.* No encontré ninguna encuesta que le dé un porcentaje, ni una firma grande que diga públicamente que lo usa. No aparece entre las herramientas que destacan las reseñas de las dos encuestas que revisé. Los informes completos no los pude leer, así que no puedo decirte que sea cero.\n\n*Lo que sí usan o están explorando* (ILTA 2026, más de 500 firmas, lawnext.com)\n• Microsoft 365 Copilot 76%, CoCounsel 44%, Claude 44%, Harvey 43%, ChatGPT Enterprise 22%.\n• En firmas de menos de 50 abogados: Copilot 59%, Claude 42%, CoCounsel 40%.\n• *Abogados en Texas:* el 62% usa IA y, de ellos, el 63% usa ChatGPT (blog.texasbar.com).\n\n*Por qué creo que va atrás*\n• *Llegó tarde:* Grok Business salió el 30 de diciembre de 2025, a $30 por usuario al mes (x.ai).\n• *No lo vi en Harvey:* sus notas de modelos mencionan OpenAI, Anthropic, Google y, desde agosto, Mistral. Grok no aparece (help.harvey.ai).\n\n*A su favor:* Grok 5 salió hoy en beta y en la prueba legal de Harvey marca 2186 puntos, contra 2219 de Claude Opus 5.6 y 1996 de GPT-6.3 Astra. Grok 4.7 tenía 1590. Es la tabla que publica la propia empresa (x.ai), así que tómala con cautela.\n\n*Para tu chatbot:* yo no pondría Grok como argumento de venta. Copilot o Claude les van a sonar más conocidos a las firmas.",
-          "summary": "Esteban, sobre el uso de Grok en law firms: *por lo que vi, es marginal.* No encontré ninguna encuesta que le dé un porcentaje, ni una firma",
-          "secs": 423,
-          "tools": 61
         }
       ],
       "ideaPdf": true,
@@ -482,11 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T11:53:06-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: apply this same method for industries in colombia\n\nhttps://w"
-    },
     {
       "t": "2026-12-30T11:58:54-05:00",
       "who": "mauro",
@@ -881,6 +876,11 @@
       "t": "2027-01-01T11:21:59-05:00",
       "who": "esteban",
       "text": "📦 entregó con Grok Bot: y Astra? De OpenAI?"
+    },
+    {
+      "t": "2027-01-01T11:22:07-05:00",
+      "who": "esteban",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ],
   "grok": {},
