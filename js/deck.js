@@ -129,7 +129,7 @@ function desk({ op, kind, title, state, need, T, who, top, more, changed }) {
     box.innerHTML = `<p>${esc(t)}</p>${r.more.length ? `<p class="mut">${T.other}</p><div class="opts stack">${r.more.map(q => `<button data-id="${esc(q.id)}">${esc(q.title)}<small>${esc(q.by)}</small></button>`).join('')}</div>` : ''}`;
     box.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { b.disabled = true; Live.act(op, 'swap', { s: r.s, id: b.dataset.id }).then(x => done({ ...x, more: [r.song, ...r.more].filter(q => q.id !== x.song.id) })).catch(e => { b.disabled = false; UI.toast(e.message === 'fase' && on() ? T.why.tarde : why(e)); }); }; });
   }
-  return { open, list, skip, skipText, skipOff };
+  return { open, list, skip, skipText, skipOff, why };
 }
 window.Deck = { player, desk, draw, privacy, agree, ready, esc, nm, icon, link, TERMS, get agreed() { return agreed; } };
 })();

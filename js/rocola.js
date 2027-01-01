@@ -10,7 +10,7 @@ const need = () => Math.floor(crew() / 2) + 1, art = d => `<svg viewBox="0 0 10 
 const ICON = { ask: art('M4 1h2v3h3v2H6v3H4V6H1V4h3z'), skip: art('M1 1h1v8H1zM2 2h1v6H2zM3 3h1v4H3zM4 4h1v2H4zM5 1h1v8H5zM6 2h1v6H6zM7 3h1v4H7zM8 4h1v2H8zM9 1h1v8H9z'), off: art('M1 1h2v1h1v1h2V2h1V1h2v2H8v1H7v2h1v1h1v2H7V8H6V7H4v1H3v1H1V7h1V6h1V4H2V3H1z') };
 const slim = v => { rock.classList.toggle('slim', v); rock.parentNode.classList.toggle('slim', v); };   // one line, while nothing is needed from this person
 const playing = () => { const m = Live.music; return m && m.on && m.on.at ? m.on : null; }, song = () => (hears && Sound.prefs.on && !watching() ? playing() : null);
-const P = Deck.player({ id: 'dj', host, hidden: true, song, paint: () => paint(), fail: s => Live.act('music', 'fail', { s: s.n }).catch(() => {}) });
+const P = Deck.player({ id: 'dj', host, hidden: true, song, paint: () => paint(), fail: s => { UI.toast(`YouTube no deja oír «${s.title}» en este dispositivo. Pide otra versión.`); Live.act('music', 'fail', { s: s.n }).catch(() => {}); } });
 
 const T = { label: 'Canción o enlace de YouTube', hint: 'Nirvana Come As You Are', guest: 'Para poner música tienes que estar conectado.', foot: 'Con el enlace de una lista de YouTube, sus canciones suenan una tras otra.', offline: 'La rocola necesita la conexión en vivo y ahora no la hay. Se reintenta sola.', now: 'Suena ahora', none: 'No suena nada. La primera canción empieza de inmediato.',
   left: n => (n === 1 ? 'Queda 1 canción' : `Quedan ${n} canciones`), count: n => (n === 1 ? '1 canción' : `${n} canciones`), first: 'Lo que se pida suelto suena antes.', both: ['Ese enlace abre una canción dentro de una lista. ¿Qué pongo?', 'Solo la canción'], other: '¿No era esa? Cámbiala por otra:',
@@ -42,11 +42,21 @@ function panel() {
   if (ready() && G.room !== 'salon') { UI.close(); return G.useItem('rocola'); }   // the character walks there, and the panel opens on arrival
   D.open();
 }
+// why this device would stay silent while the jukebox plays, and how it is mended
+const deaf = () => (!Sound.prefs.on ? ['El sonido está apagado en este dispositivo.', 'Encender el sonido'] : !hears ? ['Apagaste la rocola en este dispositivo.', 'Volver a oírla'] : watching() ? ['Mientras ves la tele no oyes la rocola.', 'Dejar la tele'] : !Sound.prefs.music ? ['El volumen de la música está en cero en este dispositivo.', 'Subirlo'] : null);
+function mend() { if (Sound.prefs.on && hears && watching()) return Tele.watch(false); Sound.set('on', true); if (!Sound.prefs.music) Sound.set('music', 45); UI.mute(); hear(true); }
 function notice(b) {   // the person may be asking for music that this device will not play
-  const t = !Sound.prefs.on ? ['El sonido está apagado en este dispositivo.', 'Encender el sonido'] : !hears ? ['Apagaste la rocola en este dispositivo.', 'Volver a oírla'] : watching() ? ['Mientras ves la tele no oyes la rocola.', 'Dejar la tele'] : null; b.hidden = !t; b.innerHTML = t ? `<p>${t[0]}</p><div class="row"><button class="btn" id="qo">${t[1]}</button></div>` : '';
-  if (t) $('qo').onclick = () => { if (Sound.prefs.on && hears) { Tele.watch(false); return; } Sound.set('on', true); UI.mute(); hear(true); };
+  const t = deaf(); b.hidden = !t; b.innerHTML = t ? `<p>${t[0]}</p><div class="row"><button class="btn" id="qo">${t[1]}</button></div>` : '';
+  if (t) $('qo').onclick = mend;
 }
 Live.on.music = refresh;
+Live.on.juke = (k, x) => {   // what became of a song this person asked Ultron for
+  const t = deaf(), song = `«${x}»`; if (k === 'busca') return UI.toast(`Ultron busca ${song} para la rocola.`);
+  if (k === 'no') return UI.toast(`Ultron no pudo poner la canción. ${D.why({ message: x })}`);
+  if (k === 'fila') return UI.toast(`${song} quedó en la fila de la rocola.`);
+  if (t) return UI.toast(`Suena ${song}, pero aquí no la oyes. ${t[0]}`, [t[1], mend]);
+  UI.toast(Deck.agreed ? `Suena ${song}. La pidió Ultron.` : `Suena ${song}. Toca «Oírla» para escucharla en este dispositivo.`);
+};
 setInterval(() => { P.pulse(); sync(); paint(); }, 1000);
 window.Rocola = { panel, hear, refresh, privacy: () => Deck.privacy(), get agreed() { return Deck.agreed; }, get hears() { return hears; }, get tv() { return P.tv; }, get now() { return { ...P.now, peek }; } };
 })();

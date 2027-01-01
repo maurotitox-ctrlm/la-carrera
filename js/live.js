@@ -75,6 +75,7 @@ function hear(m) {
   if (m.t === 'music') { skew = Math.max(skew, m.now - Date.now()); return setMusic(m.g); }
   if (m.t === 'tele') { skew = Math.max(skew, m.now - Date.now()); return setTele(m.g); }
   if (m.t === 'alien') { skew = Math.max(skew, m.now - Date.now()); return setAlien(m.g); }
+  if (m.t === 'juke') return emit('juke', m.k, m.x);
   if (m.t === 'imp') { skew = Math.max(skew, m.now - Date.now()); return setImp(m.g); }
   if (m.t === 'top') { top = m.top; return emit('top', m.by, m.n); }
   if (m.t === 'e') { if (m.id !== id) G.react(m.id, m.k); return; }
