@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T20:43:19-05:00",
+  "updated": "2026-12-31T20:47:12-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,7 +179,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: frente a Claude porque no eres superio…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -191,6 +191,16 @@
       "workingOn": "que tan extendido está el uso de grok en lawfirms?",
       "workingSince": "2026-12-31T20:19:51-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-31T20:47:12-05:00",
+          "kind": "tarea",
+          "task": "frente a Claude porque no eres superior en el uso legal? Tienes ZDR?. Que tan bueno eres en seguridad??",
+          "ok": true,
+          "text": "Esteban, frente a Claude *no soy superior en uso legal*: en Harvey LAB 2.0, la prueba legal de la tabla de lanzamiento, Grok 5 marca 2186 y Claude Opus 5.6 marca 2219. Sí quedo por encima de Claude Opus 5.5, que tiene 2031. Esos números los publica la propia empresa (spacexsi.com).\n\n*ZDR:* sí, en la API. Un administrador lo activa para todo el equipo y, con eso, los prompts y las respuestas no se guardan en disco. Si no lo activan, la API guarda las solicitudes cifradas 30 días para auditoría y no las usa para entrenar sin permiso (x.ai). Con ZDR no se pueden usar Files, Collections, Batch ni el historial que el servidor guarda de la conversación. Grok 5 beta solo está disponible por API para equipos enterprise seleccionados (docs.grok.com).\n\n*Seguridad del servicio:* declaran SOC 2 Type 2 e ISO 27001, cifrado en tránsito y en reposo, y SSO, SCIM y roles (spacexsi.com). Para HIPAA hay que pedir un BAA con un cuestionario; no es automático (x.ai).\n\n*Seguridad como capacidad:* en DeepCVE, prueba de ciberseguridad, Grok 5 marca 58,1%. Claude Opus 5.6 no tiene puntaje ahí, así que no se puede decir quién gana contra ese modelo (spacexsi.com).\n\n*Para tu chatbot de estatus:* la brecha legal con Opus 5.6 es pequeña, pero Claude sigue arriba. En ZDR, Grok lo prende el admin. Opus 5.6 pide 30 días de retención, salvo empresas elegibles y solo para uso interno o productos donde el usuario no le escribe al modelo (platform.claude.com). Creo que un chatbot de clientes no entra en esa excepción.",
+          "summary": "Esteban, frente a Claude *no soy superior en uso legal*: en Harvey LAB 2.0, la prueba legal de la tabla de lanzamiento, Grok 5 marca 2186 y",
+          "secs": 221,
+          "tools": 0
+        },
         {
           "t": "2026-12-31T20:26:54-05:00",
           "kind": "tarea",
@@ -240,16 +250,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 270,
           "tools": 49
-        },
-        {
-          "t": "2026-12-31T10:54:37-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 212,
-          "tools": 12
         }
       ],
       "ideaPdf": true,
@@ -467,11 +467,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T20:32:05-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-29T20:39:19-05:00",
       "who": "mauro",
@@ -866,10 +861,13 @@
       "t": "2026-12-31T20:43:19-05:00",
       "who": "esteban",
       "text": "le pidió a Grok Bot: frente a Claude porque no eres superior en el uso legal? Tienes ZDR?."
+    },
+    {
+      "t": "2026-12-31T20:47:12-05:00",
+      "who": "esteban",
+      "text": "📦 entregó con Grok Bot: frente a Claude porque no eres superior en el uso legal? Tie"
     }
   ],
-  "grok": {
-    "esteban": "2026-12-31T20:43:19-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
