@@ -56,12 +56,14 @@ function ideaCard(p) {
 const rankRows = () => [...S().players].sort((a, b) => G.pts(b) - G.pts(a)).map((p, i) => `<div class="rank"><span>${i + 1}.</span><span>${esc(name(p))}<small>${plural(p.stats.llamadas, 'llamada', 'llamadas')}, ${plural(p.stats.clientes, 'cliente', 'clientes')}${p.verifiedPts ? `, ${p.verifiedPts} pts verificados` : ''}</small></span><b>${G.pts(p)} pts</b></div>`).join('');
 const ideasHtml = () => S().players.filter(p => p.idea).map(ideaCard).join('') || '<p>Todavía no hay ideas. La primera se registra desde “Mi agente”, en la pestaña Idea.</p>';
 const bindVotes = root => root.querySelectorAll('[data-vote]').forEach(b => { b.onclick = () => vote(b.dataset.vote); });
+// the owner's own way to Hermes: a link that Windows hands to the app on that PC. Nothing of Hermes passes through this page
+const hermes = () => { const p = P(G.me); return p && p.ceo && Live.id === p.id && /Windows/.test(navigator.userAgent) ? '<a class="btn" href="hermes:abrir" title="Abre la app de Hermes en este PC">Abrir Hermes</a>' : ''; };
 function person(id) {
   const p = P(id); if (!p) return; const s = p.stats, n = G.pts(p), mine = id === G.me;
   show('person', name(p), `<p class="mut">${p.ceo ? 'CEO, ' : ''}nivel ${G.lvl(n)}, ${n} puntos${p.verifiedPts ? ` (${p.verifiedPts} verificados)` : ''}. Última actividad: ${ago(p.lastActive)}.</p>${Live.enabled ? `<p>${Live.isOn(id) ? '<span class="live">En línea ahora.</span> Lo que ves en el mapa es su movimiento real.' : G.taken(id) ? 'Se lo llevó el alienígena. Vuelve cuando se conecte.' : 'Ausente. Su personaje se mueve solo.'}</p>` : ''}
   <div class="stats"><div><b>${s.llamadas}</b>Llamadas</div><div><b>${s.respuestas}</b>Respuestas</div><div><b>${s.clientes}</b>Clientes</div><div><b>${(s.cop / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M</b>COP</div><div><b>${p.prospects || 0}</b>Prospectos</div></div>
   ${p.idea ? ideaCard(p) : '<p>Sin idea registrada.</p>'}<p>${G.working(p) ? 'Su agente trabaja en: ' + clean(p.workingOn) : clean(p.status) || 'Sin estado.'}</p>
-  <div class="row">${mine ? '<button class="btn main" id="p1">Mi terminal</button><button class="btn" id="p2">Apariencia</button>' : `${G.me ? '<button class="btn main" id="p5">Ir a su lado</button>' : ''}<button class="btn" id="p3">Ver en el mapa</button><button class="btn" id="p6">Ver su terminal</button>${G.me ? '' : '<button class="btn main" id="p4">Este soy yo</button>'}`}</div>${deliveries(p)}`);
+  <div class="row">${mine ? '<button class="btn main" id="p1">Mi terminal</button><button class="btn" id="p2">Apariencia</button>' + hermes() : `${G.me ? '<button class="btn main" id="p5">Ir a su lado</button>' : ''}<button class="btn" id="p3">Ver en el mapa</button><button class="btn" id="p6">Ver su terminal</button>${G.me ? '' : '<button class="btn main" id="p4">Este soy yo</button>'}`}</div>${deliveries(p)}`);
   bindVotes($('db')); const on = (i, f) => { if ($(i)) $(i).onclick = f; }; on('p1', () => Terminal.open()); on('p6', () => Terminal.open(id)); on('p2', wardrobe); on('p3', () => { close(); G.focus(id); }); on('p5', () => { close(); G.walkTo2(id); }); on('p4', () => enter(id, true));
 }
 const plain = t => esc(String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\*([^*\n]+)\*/g, '$1').replace(/^\s*[-•]\s+/gm, '· ')).replace(/https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<])*(?!&(?:quot|#39|lt|gt);)[^\s<.,;:)\]]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 46)}</a>`);
@@ -250,5 +252,5 @@ async function boot() {
   if (await load()) begin(); setInterval(async () => { if (document.hidden) return; if (await load()) begin(); }, 2e4); document.addEventListener('visibilitychange', () => { if (!document.hidden) load().then(ok => ok && begin()); });
 }
 if (!window.reopening) boot();   // index.html: a file is missing and the page is opening again
-window.UI = { fight, mayFight, voice: () => Live.join().then(() => Live.mic(true)).catch(why), asset, aboard: () => store.set('nave', '1'), route, enter, close, show, toast, tools, crew, esc, join, waLink, mute, agent, ago, quota, starts: STARTS, get kind() { return dlg.open ? current : null; } };
+window.UI = { hermes, fight, mayFight, voice: () => Live.join().then(() => Live.mic(true)).catch(why), asset, aboard: () => store.set('nave', '1'), route, enter, close, show, toast, tools, crew, esc, join, waLink, mute, agent, ago, quota, starts: STARTS, get kind() { return dlg.open ? current : null; } };
 })();
