@@ -56,8 +56,9 @@ function ideaCard(p) {
 const rankRows = () => [...S().players].sort((a, b) => G.pts(b) - G.pts(a)).map((p, i) => `<div class="rank"><span>${i + 1}.</span><span>${esc(name(p))}<small>${plural(p.stats.llamadas, 'llamada', 'llamadas')}, ${plural(p.stats.clientes, 'cliente', 'clientes')}${p.verifiedPts ? `, ${p.verifiedPts} pts verificados` : ''}</small></span><b>${G.pts(p)} pts</b></div>`).join('');
 const ideasHtml = () => S().players.filter(p => p.idea).map(ideaCard).join('') || '<p>Todavía no hay ideas. La primera se registra desde “Mi agente”, en la pestaña Idea.</p>';
 const bindVotes = root => root.querySelectorAll('[data-vote]').forEach(b => { b.onclick = () => vote(b.dataset.vote); });
-// the owner's own way to Hermes: a link that Windows hands to the app on that PC. Nothing of Hermes passes through this page
-const hermes = () => { const p = P(G.me); return p && p.ceo && Live.id === p.id && /Windows/.test(navigator.userAgent) ? '<a class="btn" href="hermes:abrir" title="Abre la app de Hermes en este PC">Abrir Hermes</a>' : ''; };
+// the owner's own way to Hermes: a link that his PC or his Android phone hands to the app there. Nothing of Hermes passes through this page
+const HERMES_APP = [[/Windows/, 'hermes://launch', 'PC'], [/Android/, 'intent://launch#Intent;scheme=hermes;package=ai.nousresearch.hermes.mobile;end', 'celular']];
+const hermes = () => { const p = P(G.me), app = p && p.ceo && Live.id === p.id && HERMES_APP.find(x => x[0].test(navigator.userAgent)); return app ? `<a class="btn" href="${app[1]}" title="Abre la app de Hermes en este ${app[2]}">Abrir Hermes</a>` : ''; };
 function person(id) {
   const p = P(id); if (!p) return; const s = p.stats, n = G.pts(p), mine = id === G.me;
   show('person', name(p), `<p class="mut">${p.ceo ? 'CEO, ' : ''}nivel ${G.lvl(n)}, ${n} puntos${p.verifiedPts ? ` (${p.verifiedPts} verificados)` : ''}. Última actividad: ${ago(p.lastActive)}.</p>${Live.enabled ? `<p>${Live.isOn(id) ? '<span class="live">En línea ahora.</span> Lo que ves en el mapa es su movimiento real.' : G.taken(id) ? 'Se lo llevó el alienígena. Vuelve cuando se conecte.' : 'Ausente. Su personaje se mueve solo.'}</p>` : ''}
