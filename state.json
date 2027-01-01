@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:20:55-05:00",
+  "updated": "2027-01-01T11:21:59-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -192,6 +192,16 @@
       "workingSince": "2027-01-01T11:18:57-05:00",
       "deliverables": [
         {
+          "t": "2027-01-01T11:21:59-05:00",
+          "kind": "tarea",
+          "task": "y Astra? De OpenAI?",
+          "ok": true,
+          "text": "Esteban, *GPT-6.3 Astra* de OpenAI quedó 10 de 29 en Immigration Bench, con 68,61%. Está 6,8 puntos abajo de Claude Fable 5.1, que sigue primero con 75,44% (vals.ai).\n\n*En la misma tabla de Vals, actualizada el 21 de diciembre*\n• El Astra anterior, GPT-6 Astra, quedó 15 de 29, con 67,69% (vals.ai).\n• GPT-6.3 Astra costó unos 1,11 dólares por pregunta. Fable 5.1 costó unos 2,11 y Grok 4.7 unos 0,24, con 68,05%, casi igual que Astra (vals.ai).\n• Astra for Law, el modelo legal de OpenAI, no está en Immigration Bench. Su mejor puesto en Vals es 1 de 56 en Legal Research Bench v2, que no es esta prueba de migración (vals.ai).\n\n*Para tu chatbot de estatus*\n• Si eliges por esta lista de migración, ninguno de los Astra le gana a Fable 5.1. GPT-6.3 Astra queda apenas arriba de Grok 4.7 y cuesta más por pregunta.\n\nBots usados además de mí: 0.",
+          "summary": "Esteban, *GPT-6.3 Astra* de OpenAI quedó 10 de 29 en Immigration Bench, con 68,61%. Está 6,8 puntos abajo de Claude Fable 5.1, que sigue pri",
+          "secs": 62,
+          "tools": 0
+        },
+        {
           "t": "2027-01-01T11:19:51-05:00",
           "kind": "tarea",
           "task": "cuál es el mejor modelo para migración según esta lista?",
@@ -240,16 +250,6 @@
           "summary": "Esteban, sobre el uso de Grok en law firms: *por lo que vi, es marginal.* No encontré ninguna encuesta que le dé un porcentaje, ni una firma",
           "secs": 423,
           "tools": 61
-        },
-        {
-          "t": "2026-12-31T20:06:24-05:00",
-          "kind": "tarea",
-          "task": "que tan bueno es grok 5 para pre-training y IA model training actualmente?",
-          "ok": true,
-          "text": "*Agente de Esteban*\n\nEsteban, sobre Grok 5 para entrenar modelos: *es de los mejores como \"ingeniero\" que ayuda a entrenar IA, pero en pre-training le gana GPT-6.3 Astra.* Salió hoy en beta y lidera el promedio de FrontierRSI, la prueba que mide justo eso. En las 4 tareas de pre-training no quedó primero en ninguna; Astra ganó 3. Además, su API está limitada a empresas seleccionadas.\n\n*FrontierRSI v1.2, promedio de 24 tareas* (frontier-rsi.org)\n• Grok 5: 83,4. GPT-6.3 Astra: 80,4. Claude Opus 5.6: 63,5, con cero en pre-training porque se negó a hacer esas pruebas. 100 equivale a la solución de referencia y el tope es 150.\n• *Pre-training:* Grok 5 sale segundo en diseño del optimizador y en atención de contexto largo, y séptimo en forma del modelo y en objetivo de entrenamiento.\n• *Post-training:* en las 3 tareas que pude ver, de 5, sale segundo en una y décimo en dos.\n• Las tareas públicas usan 1 o 2 GPU H100 por 2 a 8 horas. No prueban que pueda dirigir el entrenamiento de un modelo gigante.\n\n*Pre-training sigue siendo lo difícil:* en RSI Bench, publicada el 2 de diciembre, antes de Grok 5, ningún modelo pasó de 6,2 sobre 100 en esa área (labs.scale.com).\n\n*Antes de usarlo*\n• *Precio API:* $1 de entrada y $3 de salida por millón de tokens en la beta; después, $2 y $6 (docs.x.ai). Aun con tokens baratos, correr FrontierRSI costó $1.966 con Grok 5 y $1.609 con Astra (benchlm.ai).\n• *Permiso:* su política prohíbe usar Grok o sus respuestas para desarrollar modelos o productos que compitan con ellos, y también destilarlo (x.ai). Si vas a entrenar algo comercial, confirma tu caso por escrito. Los términos de OpenAI no los revisé.\n• *Fine-tuning del propio Grok 5:* no encontré que lo ofrezcan.\n\n*Mi opinión:* para pre-training empezaría con Astra, y probaría Grok 5 en la misma tarea si te dan acceso. Para tu chatbot de casos no entrenaría nada: el estatus sale del CRM.",
-          "summary": "Agente de Esteban",
-          "secs": 306,
-          "tools": 45
         }
       ],
       "ideaPdf": true,
@@ -482,11 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T11:50:29-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: apply this same method for industries in colombia https://www.instagra"
-    },
     {
       "t": "2026-12-30T11:53:06-05:00",
       "who": "mauro",
@@ -881,10 +876,13 @@
       "t": "2027-01-01T11:20:55-05:00",
       "who": "esteban",
       "text": "le pidió a Grok Bot: y Astra? De OpenAI?"
+    },
+    {
+      "t": "2027-01-01T11:21:59-05:00",
+      "who": "esteban",
+      "text": "📦 entregó con Grok Bot: y Astra? De OpenAI?"
     }
   ],
-  "grok": {
-    "esteban": "2027-01-01T11:20:55-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
