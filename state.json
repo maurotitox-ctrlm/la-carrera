@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:44:23-05:00",
+  "updated": "2027-01-01T00:45:22-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: como va el proceso de Hermes , cual es s…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T00:44:20-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "como va el proceso de Hermes , cual es su estatus ? ya terminó sus tareas ?",
       "workingSince": "2027-01-01T00:44:23-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T00:45:22-05:00",
+          "kind": "tarea",
+          "task": "como va el proceso de Hermes , cual es su estatus ? ya terminó sus tareas ?",
+          "ok": true,
+          "text": "Entrega enviada al grupo.",
+          "summary": "Entrega enviada al grupo.",
+          "secs": 59,
+          "tools": 11
+        },
         {
           "t": "2026-12-31T20:23:05-05:00",
           "kind": "tarea",
@@ -109,16 +119,6 @@
           "t": "2026-12-31T12:20:02-05:00",
           "kind": "tarea",
           "task": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la foto de la moneda que mandó Esteban.",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 31,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-31T12:18:46-05:00",
-          "kind": "tarea",
-          "task": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la moneda de la última foto de Esteban.",
           "ok": true,
           "text": "Entrega enviada al grupo.",
           "summary": "Entrega enviada al grupo.",
@@ -462,11 +462,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T22:12:22-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: dime tres nombres para una barbería en Pasto"
-    },
     {
       "t": "2026-12-29T22:13:19-05:00",
       "who": "mauro",
@@ -861,6 +856,11 @@
       "t": "2027-01-01T00:44:20-05:00",
       "who": "mauro",
       "text": "🛠️ delegó a su Arquitecto: como va el proceso de Hermes , cual es su estatus ? ya terminó sus tar"
+    },
+    {
+      "t": "2027-01-01T00:45:22-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: como va el proceso de Hermes , cual es su estatus ? ya termi"
     }
   ],
   "grok": {},
