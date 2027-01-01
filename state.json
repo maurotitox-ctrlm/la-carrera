@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:48:51-05:00",
+  "updated": "2027-01-01T00:52:08-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: https://www.threads.com/@sapjil.mole/pos…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T00:48:13-05:00",
-      "working": false,
-      "workingOn": "Sigue la conversación",
-      "workingSince": "2027-01-01T00:48:14-05:00",
+      "lastActive": "2027-01-01T00:52:07-05:00",
+      "working": true,
+      "workingOn": "https://www.threads.com/@sapjil.mole/post/DhZ-feikVI8?xmt=AQF0mB4keKpNK_AZWsh3Ew",
+      "workingSince": "2027-01-01T00:52:08-05:00",
       "deliverables": [
         {
           "t": "2027-01-01T00:48:51-05:00",
@@ -463,11 +463,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-29T23:29:15-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: validate this https://www.instagram.com/reel/Dgf8lqEvsYn/?jplx=NXZtdTl"
-    },
-    {
       "t": "2026-12-29T23:30:28-05:00",
       "who": "mauro",
       "text": "📦 entregó: validate this\n\nhttps://www.instagram.com/reel/Dgf8lqEvsYn/?j"
@@ -861,6 +856,11 @@
       "t": "2027-01-01T00:48:51-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2027-01-01T00:52:07-05:00",
+      "who": "mauro",
+      "text": "🛠️ delegó a su Arquitecto: https://www.threads.com/@sapjil.mole/post/DhZ-feikVI8?xmt=AQF0mB4keKpN"
     }
   ],
   "grok": {},
