@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T01:36:34-05:00",
+  "updated": "2027-01-01T01:39:38-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: genera otro link https://www.threads.c…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T00:55:01-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T01:39:38-05:00",
+          "kind": "tarea",
+          "task": "genera otro link\n\nhttps://www.threads.com/@sapjil.mole/post/DhZ-feikVI8?xmt=AQF0mB4keKpNK_AZWsh3EwWKBzD6op0s7PDwPkH-_wCZ",
+          "ok": true,
+          "text": "Sobre otro enlace para la promo de ChatGPT Business: *no puedo regenerar el código WTHH7YCT5WGTRD6H, porque esos códigos los emite OpenAI. Encontré otro enlace distinto, publicado como alternativa si el primero falla:*\nhttps://chatgpt.com/promo/business-offer?promo_code=WTHHB5Q9C6C3B7Z2\n\n*Otro enlace, de la prueba de 1 mes con hasta 5 puestos Standard:*\nhttps://chatgpt.com/?promo_campaign=team-1-month-free\n\n*Qué pude comprobar*\n• El enlace alterno lo cita embreadai.tech, en una revisión del 28 de diciembre: dice que jackluos abrió Business en $0 por esa vía y que se puede probar si el enlace original falla. No trae fecha de corte.\n• El de 5 puestos aparece en el repositorio chatgpt-offer-toolkit como oferta de cinco puestos. La ayuda de OpenAI (help.openai.com) dice que, si ves la oferta al iniciar sesión y tu cuenta califica, puedes abrir un espacio Business nuevo con hasta 5 puestos Standard gratis 1 mes. Pide tarjeta. Si el pago muestra el precio normal, esa cuenta no califica.\n• Abrí los dos enlaces sin iniciar sesión y ChatGPT no mostró la promo, así que no confirmé que hoy den $0.\n• hotukdeals.com marca como vencida hace unas 7 horas una oferta de un mes gratis de ChatGPT Business con código, para un puesto. No es OpenAI, pero puede ser que la promo de 1 puesto ya haya terminado.\n\nSi entras, Mauro, confirma que el total de hoy diga $0 antes de seguir. Si solo quieres el mes, cancela el mismo día.\n\nBots usados además de mí: 0.",
+          "summary": "Sobre otro enlace para la promo de ChatGPT Business: *no puedo regenerar el código WTHH7YCT5WGTRD6H, porque esos códigos los emite OpenAI. E",
+          "secs": 183,
+          "tools": 0
+        },
         {
           "t": "2027-01-01T01:11:38-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 59,
           "tools": 11
-        },
-        {
-          "t": "2026-12-31T20:23:05-05:00",
-          "kind": "tarea",
-          "task": "que tan que tan extendido estás el uso de lawfirms?",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 132,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -462,11 +462,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T00:13:09-05:00",
-      "who": "mauro",
-      "text": "le pidió a Grok Bot: dime tres nombres para una barbería en Pasto"
-    },
     {
       "t": "2026-12-30T00:14:44-05:00",
       "who": "mauro",
@@ -861,10 +856,13 @@
       "t": "2027-01-01T01:36:34-05:00",
       "who": "mauro",
       "text": "le pidió a Grok Bot: genera otro link https://www.threads.com/@sapjil.mole/post/DhZ-feikVI8"
+    },
+    {
+      "t": "2027-01-01T01:39:38-05:00",
+      "who": "mauro",
+      "text": "📦 entregó con Grok Bot: genera otro link\n\nhttps://www.threads.com/@sapjil.mole/post/"
     }
   ],
-  "grok": {
-    "mauro": "2027-01-01T01:36:34-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
