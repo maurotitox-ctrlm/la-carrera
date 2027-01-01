@@ -8,7 +8,7 @@ const KEY = 'lacarrera.token', G = Game, on = {}, emit = (k, ...a) => on[k] && o
 let mem = null;   // private mode: the session lasts for this visit
 const token = { get() { try { return localStorage.getItem(KEY) || mem; } catch { return mem; } }, set(v) { mem = v; try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* private mode */ } } };
 let ws = null, id = null, linked = false, tries = 0, retry = 0, lost = 0, elsewhere = false, heard = 0, sent = '', calls = new Map(), callN = 0, canVoice = false, again = 0, redo = null;   // again: voice to restore after a drop, 1 listening, 2 with the microphone on; redo: the restore under way
-let skew = 0, stage = null, four = null, chess = null, music = null, tele = null, alien = null, npc = null, imp = null, top = [];   // skew: the relay's clock minus this device's
+let skew = 0, stage = null, four = null, chess = null, music = null, tele = null, alien = null, npc = null, imp = null, mis = null, top = [];   // skew: the relay's clock minus this device's
 const BOT = '_ultron';   // he has a voice, but he is not one of the people
 const people = new Map();   // pid -> {v: voice, trail: [{t, x, y, d, w, s}]}: everyone online except this device
 
@@ -44,7 +44,7 @@ function ended(s, code) {   // closed, or silent for too long
 function probe(wait) { const s = ws; if (!s || s.readyState !== 1) return connect(); const h = heard; s.send('ping'); setTimeout(() => { if (ws === s && heard === h) { s.close(); ended(s, 0); } }, wait); }
 const wake = () => { tries = 0; probe(2500); };
 // the song goes on through a drop, but not when this person moves to another tab or device
-function vanish(quiet) { const was = linked; linked = false; people.clear(); setStage(null); setFour(null); setChess(null); if (quiet === true) { setMusic(null); setTele(null); setAlien(null); setImp(null); } refresh(); if (was && quiet !== true) emit('link', false); }
+function vanish(quiet) { const was = linked; linked = false; people.clear(); setStage(null); setFour(null); setChess(null); if (quiet === true) { setMusic(null); setTele(null); setAlien(null); setImp(null); mis = null; emit('mis', null); } refresh(); if (was && quiet !== true) emit('link', false); }
 function setStage(s) { const was = stage; stage = s || null; if (was || stage) emit('stage', stage, was); rule(); }
 function setFour(g) { const was = four; four = g || null; emit('four', four, was); }
 function setChess(g) { const was = chess; chess = g || null; emit('chess', chess, was); }
@@ -58,7 +58,7 @@ function hear(m) {
   if (m.t === 'hi') {
     clearTimeout(lost); tries = 0; const back = !linked; linked = true; id = m.id || null; canVoice = !!m.voice; if (m.now) skew = m.now - Date.now(); const old = new Map(people); people.clear();
     for (const p of m.people) { const q = old.get(p.id) || { trail: [] }; stay(q); q.v = p.v; if (p.x != null) step(q, p); people.set(p.id, q); }
-    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien); setNpc(m.npc); setImp(m.imp);
+    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien); setNpc(m.npc); setImp(m.imp); mis = m.mis || null; emit('mis', mis);
     if (again) { const job = redo = { n: again }; again = 0; if (!id) redo = null; else join().then(() => job.n === 2 && mic(true)).catch(() => {}).finally(() => { if (redo === job) redo = null; }); } return;
   }
   if (m.t === 'm') { const q = people.get(m.id) || { v: 0, trail: [] }, fresh = !q.trail.length; stay(q); step(q, m); people.set(m.id, q); put(m.id); if (fresh) emit('change'); return; }
@@ -76,6 +76,8 @@ function hear(m) {
   if (m.t === 'tele') { skew = Math.max(skew, m.now - Date.now()); return setTele(m.g); }
   if (m.t === 'alien') { skew = Math.max(skew, m.now - Date.now()); return setAlien(m.g); }
   if (m.t === 'term') return emit('term', m);
+  if (m.t === 'mz') return emit('mz', m);
+  if (m.t === 'mis') { skew = Math.max(skew, m.now - Date.now()); mis = m.g; return emit('mis', mis); }
   if (m.t === 'juke') return emit('juke', m.k, m.x);
   if (m.t === 'imp') { skew = Math.max(skew, m.now - Date.now()); return setImp(m.g); }
   if (m.t === 'top') { top = m.top; return emit('top', m.by, m.n); }
@@ -158,6 +160,6 @@ setInterval(async () => {
   if (V.mic && V.sender) try { for (const r of (await V.sender.getStats()).values()) if (r.type === 'media-source' && r.audioLevel > .015) loud(id); } catch { /* closed meanwhile */ }
 }, 160);
 
-window.Live = { on, paper: f => `${RELAY}/paper/${f}`, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
+window.Live = { on, mz: q => send({ t: 'mz', ...q }), get mis() { return mis; }, paper: f => `${RELAY}/paper/${f}`, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
   isOn: pid => (linked && pid === id) || people.has(pid), inVoice: () => [...people.values()].filter(q => q.v).length + (V.on ? 1 : 0) };
 })();

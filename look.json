@@ -148,6 +148,10 @@
     },
     {
      "n": "Traje espacial"
+    },
+    {
+     "n": "Traje de Ultron",
+     "only": "traje"
     }
    ]
   },
@@ -291,6 +295,10 @@
     },
     {
      "n": "Barba y gafas"
+    },
+    {
+     "n": "Máscara de alien",
+     "only": "mascara"
     }
    ]
   },
@@ -318,7 +326,15 @@
     },
     {
      "n": "Dron"
-    }, {"n": "Rocky", "only": "rocky"}
+    },
+    {
+     "n": "Rocky",
+     "only": "rocky"
+    },
+    {
+     "n": "Principito",
+     "only": "principito"
+    }
    ]
   },
   {

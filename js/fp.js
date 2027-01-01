@@ -47,6 +47,7 @@ const { T, W, H, PW, PH, isFloor, face } = World, WALL = 48, BAND = 3 * T;
 const buf = document.createElement('canvas'), bx = buf.getContext('2d');
 let w = 0, h = 0, K = 1, F = 1, hor = 0, ca = 1, sa = 0, eye = null;   // buffer size, screen pixels per buffer pixel, focal length, horizon, view direction
 let img = null, out = null, zb = null, zz = null, hi = null, lo = null, hits = [];   // pixels; per column: depth of the wall and its first and last row; zz: per pixel, depth of what stands in front of it
+let lum = null, own = 0;   // lum: the pixels of whatever gives its own light, which the fog does not darken; own: whether what is being drawn does
 let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, lr = 256, lg = 256, lb = 256;   // lr, lg, lb: the light on what is being drawn
 
 function ready() {
@@ -58,7 +59,7 @@ function ready() {
 const side = id => new Uint32Array(World.wallArt(id).getContext('2d').getImageData(0, 0, 144, WALL).data.buffer);
 const lit = (x, y) => (Math.max(0, Math.min(LH - 1, y >> 2)) * LW + Math.max(0, Math.min(LW - 1, x >> 2))) * 4;   // index of that place in the light map
 const fog = d => 1 / (1 + (d / 620) ** 2);
-const shine = (x, y, glow) => { if (glow) { lr = lg = lb = 256; return; } const i = lit(x, y); lr = lamp[i] + 30; lg = lamp[i + 1] + 30; lb = lamp[i + 2] + 30; };
+const shine = (x, y, glow) => { own = glow ? 1 : 0; if (glow) { lr = lg = lb = 256; return; } const i = lit(x, y); lr = lamp[i] + 30; lg = lamp[i + 1] + 30; lb = lamp[i + 2] + 30; };
 
 function walls(band) {
   const ex = eye.x / T, ey = eye.y / T, up = WALL - eye.h;
@@ -97,7 +98,7 @@ function panel(ax, ay, bx, by, z0, z1, t, u0, u1, v0, v1, k) {
   for (let c = a; c < b; c++) {
     const m = (c + .5 - x0) / (x1 - x0), iz = i0 + (i1 - i0) * m, d = 1 / iz; if (d > zb[c]) continue; const s = F * iz, ya = hor + (eye.h - z1) * s, yb = hor + (eye.h - z0) * s, y0 = Math.max(0, Math.ceil(ya - .5)), y1 = Math.min(h, Math.ceil(yb - .5)); if (y0 >= y1) continue;
     const u = Math.max(low, Math.min(top, Math.floor(u0 + (u1 - u0) * (t0 * i0 + (t1 * i1 - t0 * i0) * m) * d))), st = (v1 - v0) / (yb - ya), f = fog(d) * k, r = Math.min(256, lr * f), g = Math.min(256, lg * f), q = Math.min(256, lb * f); let v = v0 + (y0 + .5 - ya) * st, o = y0 * w + c;
-    for (let y = y0; y < y1; y++, v += st, o += w) { if (zz[o] <= d) continue; const p = t.d[Math.min(v1 - 1, v | 0) * t.w + u], al = p >>> 24; if (al > 200) { zz[o] = d; out[o] = tint(p, r, g, q); } else if (al > 16) out[o] = over(out[o], tint(p, r, g, q), al); }
+    for (let y = y0; y < y1; y++, v += st, o += w) { if (zz[o] <= d) continue; const p = t.d[Math.min(v1 - 1, v | 0) * t.w + u], al = p >>> 24; if (al > 200) { zz[o] = d; lum[o] = own; out[o] = tint(p, r, g, q); } else if (al > 16) out[o] = over(out[o], tint(p, r, g, q), al); }
   }
 }
 function lid(q) {   // seen from above
@@ -106,7 +107,7 @@ function lid(q) {   // seen from above
   if (far < NEAR) return; if (cut) { a = 0; b = w; } a = Math.max(0, Math.floor(a)); b = Math.min(w, Math.ceil(b)); const y0 = Math.max(0, Math.floor(hor + up * F / far)), y1 = Math.min(h, Math.ceil(hor + up * F / Math.max(NEAR, near))), t = q.lid, W1 = q.x1 - q.x0, H1 = q.y1 - q.y0;
   for (let y = y0; y < y1; y++) {
     const d = up * F / (y + .5 - hor); if (!(d > 0)) continue; const k = (a + .5 - w / 2) / F, dx = -sa * d / F, dy = ca * d / F, f = fog(d) * .96, r = Math.min(256, lr * f), g = Math.min(256, lg * f), l = Math.min(256, lb * f); let x = eye.x + d * (ca - sa * k) - q.x0, z = eye.y + d * (sa + ca * k) - q.y0, o = y * w + a;
-    for (let c = a; c < b; c++, o++, x += dx, z += dy) { if (x < 0 || z < 0 || x >= W1 || z >= H1 || d > zb[c] || zz[o] <= d) continue; if (q.round && (2 * x / W1 - 1) ** 2 + (2 * z / H1 - 1) ** 2 > 1) continue; const p = t.d[(z / H1 * t.h | 0) * t.w + (x / W1 * t.w | 0)]; if (p >>> 24 < 128) continue; zz[o] = d; out[o] = tint(p, r, g, l); }
+    for (let c = a; c < b; c++, o++, x += dx, z += dy) { if (x < 0 || z < 0 || x >= W1 || z >= H1 || d > zb[c] || zz[o] <= d) continue; if (q.round && (2 * x / W1 - 1) ** 2 + (2 * z / H1 - 1) ** 2 > 1) continue; const p = t.d[(z / H1 * t.h | 0) * t.w + (x / W1 * t.w | 0)]; if (p >>> 24 < 128) continue; zz[o] = d; lum[o] = own; out[o] = tint(p, r, g, l); }
   }
 }
 function block(q) {
@@ -137,19 +138,38 @@ function stand(list) {
   }
   L.sort((a, b) => b.d - a.d);
   for (const q of L) {
-    const p = pix(q.c, q.s.live), x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), y0 = Math.max(0, Math.round(q.Y)), y1 = Math.min(h, Math.round(q.Y + q.sh)), ku = p.w / q.sw, kv = p.h / q.sh, d = q.d; let a = w, b = -1; shine(q.s.x, q.s.y - 8, q.s.glow);
+    const p = pix(q.c, q.s.live), x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), y0 = Math.max(0, Math.round(q.Y)), y1 = Math.min(h, Math.round(q.Y + q.sh)), ku = p.w / q.sw, kv = p.h / q.sh, d = q.d; let a = w, b = -1; shine(q.s.x, q.s.y - 8, q.s.glow); if (q.s.least) { lr = Math.max(lr, q.s.least); lg = Math.max(lg, q.s.least); lb = Math.max(lb, q.s.least); }   // least: so that whoever matters is seen in the dark
     const f = q.s.glow ? 1 : fog(q.z), r = Math.min(256, lr * f), g = Math.min(256, lg * f), l = Math.min(256, lb * f);
     for (let x = x0; x < x1; x++) {
       if (zb[x] <= d - 3) continue; const u = Math.min(p.w - 1, (x + .5 - q.X) * ku | 0); a = Math.min(a, x); b = x + 1; let o = y0 * w + x, v = Math.max(0, (y0 + .5 - q.Y) * kv);
-      for (let y = y0; y < y1; y++, o += w, v += kv) { if (zz[o] < d) continue; const c = p.d[Math.min(p.h - 1, v | 0) * p.w + u], al = c >>> 24; if (al > 200) { zz[o] = d; out[o] = tint(c, r, g, l); } else if (al > 8) out[o] = over(out[o], tint(c, r, g, l), al); }
+      for (let y = y0; y < y1; y++, o += w, v += kv) { if (zz[o] < d) continue; const c = p.d[Math.min(p.h - 1, v | 0) * p.w + u], al = c >>> 24; if (al > 200) { zz[o] = d; lum[o] = own; out[o] = tint(c, r, g, l); } else if (al > 8) out[o] = over(out[o], tint(c, r, g, l), al); }
     }
     if (b >= 0 && (q.s.id || q.s.item)) hits.unshift({ id: q.s.id, item: q.s.item, x0: a * K, x1: b * K, y0: q.Y * K, y1: (q.Y + q.sh) * K });   // nearest first
   }
 }
-function draw(cv, cx, e, list, band) {
-  ready(); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
-  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
-  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); blocks(list); stand(list); bx.putImageData(img, 0, 0);
+// ---------------------------------------------------------------- fog with depth, for asalto.js. m = {c: its colour, near, far: where it begins and how
+// fast it thickens, most: how much it can hide, dim: how dark the place is in red, green and blue, flash: a shot lights what is close, x, y: where the clouds are}
+let NOISE = null;
+function clouds() {
+  if (NOISE) return NOISE; const n = 128, sum = new Float32Array(n * n); let s = 4711, amp = 1, all = 0; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let c = 4; c <= 32; c *= 2) { const v = Array.from({ length: c * c }, rnd); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * c, w = y / n * c, i = u | 0, j = w | 0, a = u - i, b = w - j, e = a * a * (3 - 2 * a), f = b * b * (3 - 2 * b), at = (p, o) => v[o % c * c + p % c]; sum[y * n + x] += amp * ((at(i, j) * (1 - e) + at(i + 1, j) * e) * (1 - f) + (at(i, j + 1) * (1 - e) + at(i + 1, j + 1) * e) * f); } all += amp; amp *= .55; }
+  return NOISE = Uint8Array.from(sum, q => Math.max(0, Math.min(255, (q / all - .22) / .56 * 235)));
+}
+const MR = new Uint16Array(256), MG = new Uint16Array(256), MB = new Uint16Array(256), AR = new Uint16Array(256), AG = new Uint16Array(256), AB = new Uint16Array(256), GL = new Uint16Array(256);
+function haze(m) {
+  const N = clouds(), sx = Math.round(m.x || 0), sy = Math.round(m.y || 0); for (let i = 0; i < 256; i++) { const d = i * 4, f = m.most * (1 - Math.exp(-Math.max(0, d - m.near) / m.far)), lit = 1 + (m.flash || 0) * 2.1 / (1 + (d / 150) ** 2); MR[i] = Math.min(700, m.dim[0] * lit * (1 - f) * 256); MG[i] = Math.min(700, m.dim[1] * lit * (1 - f) * 256); MB[i] = Math.min(700, m.dim[2] * lit * (1 - f) * 256); AR[i] = m.c[0] * f * 2; AG[i] = m.c[1] * f * 2; AB[i] = m.c[2] * f * 2; GL[i] = 256 * (1 - f * .55); }
+  for (let y = 0; y < h; y++) {
+    const under = y >= hor, rd = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5), ri = Math.min(255, rd >> 2), row = ((y + sy >> 1) & 127) << 7; let o = y * w;
+    for (let c = 0; c < w; c++, o++) {
+      const z = zz[o], i = z < 1e8 ? (z > 1020 ? 255 : z >> 2) : y >= hi[c] && y < lo[c] ? (zb[c] > 1020 ? 255 : zb[c] >> 2) : ri, p = out[o], q = N[row + ((c + sx >> 1) & 127)]; let r = p & 255, g = p >>> 8 & 255, b = p >>> 16 & 255;
+      if (lum[o]) { const k = GL[i]; r = r * k >> 8; g = g * k >> 8; b = b * k >> 8; } else { r = (r * MR[i] >> 8) + (AR[i] * q >> 8); g = (g * MG[i] >> 8) + (AG[i] * q >> 8); b = (b * MB[i] >> 8) + (AB[i] * q >> 8); } out[o] = FULL | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r);
+    }
+  }
+}
+function draw(cv, cx, e, list, band) {   // e.fine: more detail; e.mist: see haze()
+  ready(); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (e.fine ? (wide ? 600 : 300) : wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
+  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); lum = new Uint8Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
+  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); if (e.mist) lum.fill(0); blocks(list); stand(list); if (e.mist) haze(e.mist); bx.putImageData(img, 0, 0);
   for (const s of list) if (s.paint && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { bx.save(); bx.scale(1 / K, 1 / K); s.paint(bx); bx.restore(); }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, w * K, h * K);
 }

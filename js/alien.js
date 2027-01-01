@@ -58,10 +58,10 @@ function step(t, dt) {
   once('fall', m > 250 && m < 2500, () => { Snd.play('fall'); UI.toast('Se fue la luz en toda la estación.'); }); once('black', m > DARK - 800 && m < DARK, () => Snd.play('black'));
   if (m < DARK) return;
   if (!E.run) { E.cast = E.cast || crowd(); E.run = Chase.run({ seed: on.seed, kind: on.kind, log: on.log, dark: DARK }, E.cast); E.who = new Map(E.run.V.map(v => [v.id, v])); }
-  const at = on.phase === 'sweep' ? (m - DARK) / STEP : 9e3, n = Math.floor(at); E.run.to(n); E.f = E.run.over ? 1 : at - n; if (E.ear < 0) E.ear = m < DARK + 1500 ? 0 : E.run.i;
+  const at = on.phase === 'sweep' ? (m - DARK) / STEP : on.cut ? Math.max(0, (on.cut - DARK) / STEP) : 9e3, n = Math.floor(at); E.run.to(n); E.f = E.run.over ? 1 : at - n; if (E.ear < 0) E.ear = m < DARK + 1500 ? 0 : E.run.i;
   for (const e of E.run.ev) if (e.i > E.ear) hear(e, t); E.ear = Math.max(E.ear, E.run.i);
   once('way', m < DARK + 900, () => Snd.play('arrive', place(E.run.A.x, E.run.A.y), E.run.way));
-  once('warn', m > DARK + 3300 && on.phase === 'sweep', () => (G.me && !mine ? UI.toast('Hay un intruso, y va por quienes no están conectados. Tú tampoco lo estás.', ['Conectarme', UI.join]) : UI.mayFight() ? UI.toast('Hay un intruso. Va por quienes no están conectados. Puedes subir a su nave y traer a una persona.', ['Atacar', UI.fight]) : UI.toast('Hay un intruso. Va por quienes no están conectados.')));
+  once('warn', m > DARK + 3300 && on.phase === 'sweep', () => (G.me && !mine ? UI.toast('Hay un intruso, y va por quienes no están conectados. Tú tampoco lo estás.', ['Conectarme', UI.join]) : UI.mayFight() ? UI.toast('Hay un intruso. Va por quienes no están conectados. Puedes salir a pelear y salvar a una persona.', ['Pelear', UI.fight]) : UI.toast('Hay un intruso. Va por quienes no están conectados.')));
   if (E.run.over && on.phase === 'sweep' && Live.id && t - E.asked > 2500) { E.asked = t; Live.act('alien', 'done', { e: on.n }).catch(() => {}); }
   E.p = on.phase === 'sweep' ? roam() : on.phase === 'hunt' ? stalk(t, dt) : part(g); dress(E.p, t, dt); news(t, g, mine);
 }
@@ -124,7 +124,7 @@ function body(v, t) {   // how the chase has someone at this moment
   if (v.m === 'start') fx = { up: w * Math.sin(clamp(n / 7) * Math.PI) * 6, mark: true }; else if (v.m === 'hide') fx = { low: true, dx: w * Math.sin(t / 26 + side) * .7 }; else if (v.m === 'bump') fx = { rot: w * side * .3 * (1 - clamp(n / 12)), stars: true };
   else if (v.m === 'trip') { const k = 1 - clamp((n - 42) / 14); fx = { rot: side * Math.PI / 2 * k, up: -9 * k, lie: k > .5, stars: k > .5 }; }
   else if (v.m === 'held') fx = A.t === v && A.m === 'pull' ? raise(x, y, clamp((E.run.i - 1 + E.f - A.s) / LIFT)) : { dx: w * Math.sin(t / 19) * .9, up: 1 };
-  return { x, y, dir: v.dir, moving: v.moving, work: v.m === 'work', fx };
+  return { x, y, dir: v.dir, moving: v.moving && !on.cut, work: v.m === 'work', fx };
 }
 function holds(a, t, dt) {   // true when this character is his business and not their owner's
   a.fx = null; a.gone = false; if (!on) return false; const id = a.p.id;
@@ -177,7 +177,7 @@ function shine(cx, t) {   // everything that gives light, over the darkness
   if (p) {
     if (p.ray > 0) column(cx, p.x, p.y, p.ray, c); if (p.hole > 0) { cx.globalAlpha = .5 * p.hole; cx.drawImage(glow(c), p.x - 60, p.y - 30, 120, 56); cx.globalAlpha = 1; } if (E.beam) cone(cx, ...E.tip, E.beam, 5 + 13 * E.beam.k, c, t);
     cx.globalCompositeOperation = 'source-over'; if (p.steam > 0) for (let i = 0; i < 7; i++) { const r = 20 + 46 * (1 - p.steam) + i * 3, u = i * 1.9; cx.globalAlpha = .55 * p.steam; cx.drawImage(glow('205,218,220'), p.x + Math.cos(u) * r * .8 - r, p.y - 24 + Math.sin(u) * r * .4 - r, r * 2, r * 2); }
-    if (p.ship >= 0 && p.ship < 7200) { const q = p.ship, x = p.x + (ease((q - 300) / 2100) - 1) * 620 + clamp((q - 5400) / 1500) ** 2 * 900, y = p.y - 262 + (calm.matches ? 0 : Math.sin(q / 420) * 3) - clamp((q - 5400) / 1500) ** 2 * 260; cx.globalAlpha = .3; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(x, p.y, 120, 26, 0, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.drawImage(Z.ship(), Math.round(x) - 143, Math.round(y), 286, 109); }
+    if (p.ship >= 0 && p.ship < 7200) { const q = p.ship, x = p.x + (ease((q - 300) / 2100) - 1) * 620 + clamp((q - 5400) / 1500) ** 2 * 900, y = p.y - 262 + (calm.matches ? 0 : Math.sin(q / 420) * 3) - clamp((q - 5400) / 1500) ** 2 * 260; cx.globalAlpha = .3; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(x, p.y, 120, 26, 0, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.drawImage(Z.ship(1.3), Math.round(x) - 143, Math.round(y)); }
     if (E.sign && p.a > .5) { const age = t - E.sign.t0, k = Math.min(1, age / 150, (1900 - age) / 400); if (k > 0) { const w = E.sign.txt.length * 6.4; cx.globalAlpha = k; cx.fillStyle = 'rgba(3,8,6,.78)'; cx.fillRect(Math.round(p.x - w / 2) - 5, Math.round(p.y - p.up) - (on.kind === 'gris' ? 89 : 112), w + 9, 14); Z.write(cx, E.sign.txt, Math.round(p.x - w / 2), Math.round(p.y - p.up) - (on.kind === 'gris' ? 85 : 108), 1, `rgb(${c})`); } else if (age > 1900) E.sign = null; }
   }
   cx.restore();
@@ -217,5 +217,5 @@ function haze(cx, cv, ang, t) {
   if (on && on.phase === 'ship' && on.who === G.me) { cx.globalAlpha = .9 * ease(since() / RAISE) * (1 - clamp((since() - RAISE - 1500) / 1000)); cx.fillStyle = `rgb(${TONE[on.kind].glow})`; cx.fillRect(0, 0, cv.width, cv.height); cx.globalAlpha = 1; }   // from inside the beam
 }
 
-const Invader = window.Invader = { set, step, holds, staff, paint, veil, words, scrawl, stand, haze, get black() { return E ? E.b : 0; }, get spot() { return E && E.p && E.p.a > .3 ? E.p : null; }, get state() { return { on, E }; } };
+const Invader = window.Invader = { set, step, holds, staff, paint, veil, words, scrawl, stand, haze, get black() { return E ? E.b : 0; }, get spot() { return E && E.p && E.p.a > .3 ? E.p : null; }, get state() { return { on, E }; }, get spared() { return on && on.phase === 'sweep' && E && E.run ? E.run.V.filter(v => !(v.id in STAFF) && v.m !== 'gone').map(v => v.id) : []; } };   // spared: whoever he has not lifted yet
 })();

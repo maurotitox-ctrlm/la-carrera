@@ -75,7 +75,7 @@ function sprite(kind, dir, leg, gun, tilt = 0, shut = 0) {
   cache.set(key, c); return c;
 }
 
-// ---------------------------------------------------------------- fog, writing and the ship
+// ---------------------------------------------------------------- fog and writing
 // a square of fog that repeats without a seam
 function fog(size, [r, g, b], seed, low, high, cells = 4) {
   const c = canvas(size, size), q = c.getContext('2d'), im = q.createImageData(size, size), d = im.data; let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, sum = new Float32Array(size * size); let amp = 1, all = 0;
@@ -88,12 +88,85 @@ const SIGNS = (() => { let s = 4711; const rnd = n => (s = (s * 16807) % 2147483
 function write(g, text, x, y, z, colour) {   // answers how wide it is
   g.fillStyle = colour; let X = x; for (const ch of text.toLowerCase()) { const i = ch.charCodeAt(0) - 97; if (i < 0 || i > 25) { X += 4 * z; continue; } const m = SIGNS[i]; for (let k = 0; k < 35; k++) if (m[k]) g.fillRect(Math.round(X + (k % 5) * z), Math.round(y + (k / 5 | 0) * z), Math.ceil(z), Math.ceil(z)); X += 6.4 * z; } return X - x;
 }
-let saucer = null;
-function ship() {   // the mother ship, from the side
-  if (saucer) return saucer; const c = saucer = canvas(220, 84), g = c.getContext('2d'), r = ink(g), M = '#5c6873';
-  for (let j = 0; j < 26; j++) { const w = Math.round(38 * Math.sqrt(1 - ((26 - j) / 26) ** 2)); r(110 - w, 6 + j, w * 2, 1, '#2f5a4a'); r(110 - w, 6 + j, Math.max(1, w * .5 | 0), 1, '#5aa07f'); r(110 + w * .55, 6 + j, Math.max(1, w * .4 | 0), 1, '#1c3a30'); }
-  for (let j = 0; j < 34; j++) { const k = j < 12 ? Math.sqrt(1 - ((12 - j) / 13) ** 2) : Math.sqrt(1 - ((j - 12) / 23) ** 2), w = Math.round(104 * k); r(110 - w, 30 + j, w * 2, 1, j < 11 ? M : shade(M, -.35 - (j - 11) * .012)); r(110 - w, 30 + j, w * .55 | 0, 1, j < 11 ? shade(M, .22) : shade(M, -.18 - (j - 11) * .012)); }
-  for (let i = 0; i < 15; i++) { const x = 14 + i * 13.7; r(x, 41, 5, 3, i % 2 ? '#ffb054' : '#8dffb4'); r(x, 41, 5, 1, '#fff'); } for (let i = 0; i < 9; i++) r(48 + i * 14, 34 + (i % 2), 8, 1, shade(M, -.3)); r(88, 62, 44, 3, '#22282e'); r(94, 65, 32, 3, '#8dffb4'); r(98, 65, 24, 1, '#fff'); outline(c, [6, 8, 12]); return c;
+// ---------------------------------------------------------------- ships, sky and fire: worked out dot by dot, so each one is drawn as fine as it is going to be seen
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), RAMP = Object.fromEntries(Object.entries({
+  metal: '0b0e12 161b21 242b33 36404a 4b5763 65727f 8a97a3 b9c4cd', glass: '06120f 0d241d 173a2f 245545 37775f 5aa584 9fdcc0 e6fff4', fire: '1f1c1d 3b2522 6e2416 b23c1c f06f2a ffab45 ffe08a fffbe8', ours: '15171b 262a30 3d434a 59616a 7a838d 9ca6af c3cbd1 f0f4f6',
+  amber: '6e3d10 d98a1f ffb054 fff0cf', green: '1f6b3e 4fd486 8dffb4 f2fff7', red: '4a0f0c a8241a ff3a2c ffd2c4', verde: '03040a 04070d 071013 0b1a1b 102725 173731', rojo: '04040a 090508 130810 200c14 30131a 441d1f', world: '08070d 160f1a 2b1a26 4d2b2d 7d4532 b06d41 dba263 f4d9a4', plasma: '0b2a1a 14532f 1f8a4a 3fbf77 8dffb4 d8ffe6 ffffff', solar: '0a1120 14213c 203765 355894 6a96cc cfe4f8',
+}).map(([k, v]) => [k, v.split(' ').map(c => [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)))]));
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], hash = (x, y = 0, z = 0) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1103515245); h = Math.imul(h ^ h >>> 15, 668265263); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const veil = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j, z) * (1 - a) + hash(i + 1, j, z) * a) * (1 - b) + (hash(i, j + 1, z) * (1 - a) + hash(i + 1, j + 1, z) * a) * b; }, cloud = (x, y, z) => veil(x, y, z) * .55 + veil(x * 2.1, y * 2.1, z + 1) * .29 + veil(x * 4.3, y * 4.3, z + 2) * .16;
+function dots(w, h, f) {   // f(x, y): nothing, or [which colours, how light from 0 to 1, how solid]. Between two colours the dots alternate, as in old drawings
+  const c = canvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const q = f(x, y); if (!q) continue; const L = RAMP[q[0]], p = L[clamp(Math.round(q[1] * (L.length - 1) + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47) * .85), 0, L.length - 1)]; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; d[i + 3] = q[2] ?? 255; }
+  g.putImageData(im, 0, 0); return c;
 }
-window.AlienArt = { CW, CH, MID, FLOOR, STEPS, KIND, sprite, fog, write, ship, canvas };
+const made = new Map(), once = (key, f) => { let c = made.get(key); if (!c) { if (made.size > 200) made.clear(); made.set(key, c = f()); } return c; };
+const lamp = (n, on) => [n % 2 ? 'amber' : 'green', on ? 1 : .62];
+// the mother ship from the side: 220 by 84, with k dots for each unit. clear: one sees who is under the dome
+const ship = (k = 1, clear = false) => once(`ship${k}${clear}`, () => {
+  const e = 1 / k, fine = k > 1, ROWS = [33, 36.2, 39.2, 41.4, 48.4, 52.6, 56.8, 60.4, 66], width = y => { const q = y < 42 ? (42 - y) / 13 : (y - 42) / 23; return q < 1 ? 104 * Math.sqrt(1 - q * q) : 0; }, arch = y => { const q = (33 - y) / 27; return q > 0 && q < 1 ? 38 * Math.sqrt(1 - q * q) : 0; };
+  const plate = (x, y) => { const r = ROWS.findIndex(v => y < v), w = width(y); return r * 100 + Math.floor((Math.asin(clamp(x / w, -1)) * 57.3 + 90 + r % 2 * 6) / (r > 3 ? 12 : 10)); };
+  return outline(dots(Math.round(220 * k), Math.round(84 * k), (X, Y) => {
+    const x = (X + .5) * e - 110, y = (Y + .5) * e, w = width(y), u = w ? x / w : 2, bay = 25 - (69 - y) * .5;
+    if (!clear && y > 60.6 && y < 69 && Math.abs(x) < bay) { const edge = Math.abs(x) > bay - 2.6 || y < 62; if (edge) return (Math.floor((x + y) / 2.2) & 1) ? ['amber', .34] : ['metal', .12]; const post = Math.abs((x + 90) % 9 - 4.5) < .5; return ['green', post ? .3 : clamp(.42 + (y - 62) / 8 + (hash(Math.floor(x), 3) - .5) * .12)]; }
+    if (Math.abs(u) < 1) {
+      if (y > 43.4 && y < 48.4) { const a = Math.asin(u) * 57.3 + 90, n = Math.floor(a / 4), q = a / 4 - n; if (y < 44.3 || y > 47.6) return ['metal', .08]; if (q < .22 || q > .78) return ['metal', .2 - .1 * u]; return n % 3 === 0 ? lamp(n, y < 45.4) : hash(n, 5) < .62 ? ['amber', y < 45.2 ? .7 : .42] : ['metal', .05]; }
+      if (y > 41.4 && y <= 43.4) return ['metal', (y < 42.2 ? .98 : .6) - .36 * u]; const up = y < 42, id = plate(x, y), r = Math.floor(id / 100), own = (hash(id, 7) - .5) * .17; let v = up ? .64 - .27 * u - (42 - y) * .008 + Math.max(0, 1 - Math.abs(u + .5) / .22) * .14 : .4 - .17 * u - (y - 48) * .013 + Math.max(0, 1 - Math.hypot(x / 40, (y - 66) / 11)) * .3;
+      if (plate(x + e, y) !== id || plate(x, y + e) !== id) return ['metal', v - .27]; v += own; if (fine && (plate(x - e, y) !== id || plate(x, y - e) !== id)) return ['metal', v + .13];
+      const kind = hash(id, 11); if (!up && r === 5 && kind < .3) return ['metal', Math.floor(y / .7) & 1 ? .05 : v + .05]; if (fine && up && r === 2 && kind < .25) return ['metal', Math.floor(y * 1.6) & 1 ? v - .2 : v]; if (fine && !up && y < 48.4 + 7 * hash(Math.floor(x * 1.3), 9) && hash(Math.floor(x * 1.3), 4) < .26) v -= .1;
+      if (y < 33 && hash(Math.floor((Math.asin(u) * 57.3 + 90) / 5), 2) < .5 && y > 31 && y < 32.2) return ['amber', .8]; return ['metal', v + (fine ? (hash(X >> 1, Y >> 1, 3) - .5) * .05 : 0)];
+    }
+    const g = arch(y); if (Math.abs(x) < g) {
+      const n = x / g, a = Math.asin(n) * 57.3 + 90, t = (33 - y) / 27, rib = (Math.floor(a / 30) !== Math.floor((Math.asin(clamp((x + Math.max(e, .9)) / g, -1)) * 57.3 + 90) / 30)) || Math.abs(t - .47) < .02; if (rib) return ['metal', .62 - .3 * n];
+      if (Math.abs(n + .56 + (t - .5) * .12) < .065 && t > .18 && t < .84) return ['glass', .95, clear ? 190 : 255]; if (Math.abs(n + .38 + (t - .5) * .1) < .02 && t > .3 && t < .8) return ['glass', .8, clear ? 150 : 255];
+      const v = .44 - .24 * n + .1 * t + (Math.abs(n) > .92 ? .12 : 0), c = Math.floor(x / 3.4), tall = .1 + hash(c, 21) * .24; if (!clear && t < tall) return fine && hash(Math.floor(x / .9), Math.floor(y / 1.1), 8) < .07 ? ['green', .9] : ['glass', .12]; return ['glass', v, clear ? 78 : 255];
+    }
+    if (Math.abs(x) < .7 && y > 2.4 && y <= 7) return ['metal', .6]; return Math.hypot(x, y - 1.9) < 1.3 ? ['red', .8] : null;
+  }), [5, 7, 10]);
+});
+function mother(b, x, y, w, clear, top = 4) {   // in its middle, and as wide as asked
+  const h = w * 84 / 220, k = Math.min(top, w > 470 ? 4 : w > 232 ? 2 : 1), was = b.imageSmoothingEnabled; b.imageSmoothingEnabled = 220 * k > w * 1.02; b.drawImage(ship(k, clear), Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); b.imageSmoothingEnabled = was;
+}
+// one of its fighters: 52 by 22
+const scout = (k = 1) => once(`scout${k}`, () => outline(dots(52 * k, 22 * k, (X, Y) => {
+  const x = (X + .5) / k - 26, y = (Y + .5) / k, m = Math.abs(x), claw = m > 12 && m < 25 && Math.abs(y - (11 + (m - 12) * .62)) < 1.9 - (m - 12) * .1, q = (y - 10.5) / (y < 10.5 ? 4 : 5), w = Math.abs(q) < 1 ? 21 * Math.sqrt(1 - q * q) : 0, d = (8.6 - y) / 7.4, g = d > 0 && d < 1 ? 7.5 * Math.sqrt(1 - d * d) : 0;
+  if (m < w) { const u = x / w, a = Math.floor((Math.asin(u) * 57.3 + 90) / 20); if (y > 10.4 && y < 12.2) return m < w - 3 && (a & 1) ? ['red', .78] : ['metal', .1]; if (Math.floor((Math.asin(clamp((x + 1 / k) / w, -1)) * 57.3 + 90) / 20) !== a) return ['metal', .16]; return ['metal', (y < 10.5 ? .74 : .34) - .26 * u - (y > 12 ? (y - 12) * .05 : 0)]; }
+  if (m < g) return ['glass', Math.abs(x / g + .5) < .14 ? .95 : .5 - .3 * x / g]; if (claw) return ['metal', .46 - (x > 0 ? .16 : 0)]; return m < 5 && y > 15 && y < 17.4 ? ['green', .9] : null;
+}), [5, 7, 10]));
+function his(b, x, y, w, t) {   // the Emperor's own ship, with him at the window
+  const k = w / 220, n = k * .46, was = b.imageSmoothingEnabled; b.imageSmoothingEnabled = n < 1; b.drawImage(sprite('emperador', 'd', -1, 0, 0, t % 4200 < 130 ? 1 : 0), 0, 0, CW, 62, Math.round(x - MID * n), Math.round(y - 35 * k), Math.round(CW * n), Math.round(62 * n)); b.imageSmoothingEnabled = was; mother(b, x, y, w, true);
+}
+const port = (kind, n = 0) => once(`port${kind}${n}`, () => dots(32, 32, (X, Y) => {   // a cannon (amber, then red), an engine (fire) or the lock of the dome (glass), and the hole one leaves (roto). n: how bright, from 0 to 2
+  const u = (X - 15.5) / 16, v = (Y - 15.5) / 16, d = Math.hypot(u, v), a = (Math.atan2(v, u) / Math.PI + 1) * 4, lit = .52 - (u + v) * .32;
+  if (kind === 'roto') { const e = d + (cloud(u * 2.4 + 5, v * 2.4 + 5, 91) - .5) * .8; return e > .96 ? null : e > .72 ? ['fire', hash(X, Y, 6) * (e < .84 ? .5 : .22)] : ['metal', .02 + .14 * hash(X >> 1, Y >> 1, 7)]; }
+  if (d > 1) return null; if (d > .93 || (d > .58 && d < .68)) return ['metal', .02]; if (d > .68) return Math.abs(a - Math.round(a)) < .12 && d > .75 && d < .87 ? ['metal', .08] : ['metal', lit + (d > .87 ? .16 : d < .74 ? -.2 : 0)]; return [kind, clamp(.16 + (1 - d / .58) * (.72 + n * .2) + n * .08)];
+}));
+// ours, with the nose to the right and Ultron at the window: 76 by 38
+const craft = (k = 1) => once(`craft${k}`, () => outline(dots(76 * k, 38 * k, (X, Y) => {
+  const e = 1 / k, x = (X + .5) * e, y = (Y + .5) * e, half = q => (q < 10 || q > 71 ? 0 : q < 20 ? 7.4 + (q - 10) * .16 : q < 48 ? 9 : 9 * Math.sqrt(Math.max(0, 1 - ((q - 48) / 23) ** 2))), n = half(x), t = (y - (20 - n)) / (2 * n), seam = (a, b) => Math.floor((a + (b > 20 ? 4 : 0)) / 8);
+  const inside = (P) => { let ok = true; for (let i = 0; i < P.length; i++) { const [ax, ay] = P[i], [bx, by] = P[(i + 1) % P.length]; if ((bx - ax) * (y - ay) - (by - ay) * (x - ax) < 0) ok = false; } return ok; };
+  if (inside([[21, 23], [41, 23], [28, 36], [13, 36]])) { const lead = (41 - x) - (y - 23) * 1; if (y > 33.6) return ['amber', .36]; if (lead < 1.3) return ['ours', .86]; return ['ours', Math.abs((x + y * .6) % 7) < e ? .22 : .5 - (y - 23) * .016]; }
+  if (n && y > 20 - n && y < 20 + n) {
+    const glass = x > 50 && x < 62.5 - (y - 12) * .2 && y > 20 - n + 2.2 && y < 18.4; if (glass) { if (x < 51.1 || Math.abs(x - 57) < .5) return ['ours', .2]; if (y > 15 && y < 16.3 && (Math.abs(x - 53.2) < .8 || Math.abs(x - 55.2) < .8)) return ['red', .75]; return Math.abs((x - 51) - (y - 11) * .7 - 7.6) < .6 ? ['glass', .9] : ['glass', .2 + (18 - y) * .03]; }
+    if (y > 21 && y < 23.2 && x > 14 && x < 62) return ['amber', y < 21.8 ? .45 : .3]; if (seam(x + e, y) !== seam(x, y) || Math.abs(y - 17) < e / 2 && x < 49) return ['ours', .68 - t * .55 - .2]; const v = .84 - t * .62 + (hash(seam(x, y), y > 20 ? 1 : 0, 31) - .5) * .09; if (k > 1 && x > 24 && x < 30 && y > 13 && y < 16) return ['ours', Math.floor(y / .75) & 1 ? .15 : v]; return ['ours', v];
+  }
+  if (inside([[10, 1.5], [15, 1.5], [27, 12], [11, 13]])) return y < 3.4 ? ['amber', .36] : ['ours', x - 15 > (y - 1.5) * 1.02 ? .86 : .56 - (y - 2) * .012]; if (y > 7.6 && y < 11.6 && Math.abs(x - 37) < Math.sqrt(Math.max(0, 20 - (y - 11.6) ** 2))) return ['ours', .72 - (x - 34) * .05]; if (y > 8.6 && y < 9.9 && x > 39 && x < 50) return ['ours', x > 48 ? .7 : .34];
+  if (x > 3.6 && x <= 10 && Math.abs(y - 20) < 4.2 + (10 - x) * .34) return ['ours', x < 4.8 ? .55 : (Math.floor(x / 1.3) & 1 ? .12 : .3) - (y - 20) * .012]; return null;
+}), [6, 8, 10]));
+function flame(b, x, y, k, t, still) {   // out of its engine, towards the left
+  const n = 9 + (still ? 2 : Math.round(3 * hash(t / 45 | 0, 1) + 2 * hash(t / 90 | 0, 2))); for (let i = 0; i < n; i++) { const q = i / n, w = Math.max(1, Math.round((7.4 * (1 - q) ** .7 + (still ? 0 : hash(i, t / 45 | 0) * 1.6 - .8)) * k)), c = RAMP.fire[clamp(Math.round(7 - q * 5.4), 2, 7)]; b.fillStyle = `rgba(${c},${1 - q * .55})`; b.fillRect(Math.round(x - (i + 1) * 1.9 * k), Math.round(y - w / 2), Math.ceil(1.9 * k), w); }
+}
+function blast(b, x, y, r, q, seed = 0) {   // an explosion, from its flash to its smoke. q: from 0 to 1
+  if (!(q >= 0 && q < 1)) return; const n = Math.floor(q * 15), s = seed & 3, m = r > 46 ? 144 : 72, c = once(`blast${m}.${s}.${n}`, () => dots(m, m, (X, Y) => {
+    const p = n / 14, u = ((X + .5) / m * 2 - 1) * 1.4, v = ((Y + .5) / m * 2 - 1) * 1.4, d = Math.hypot(u, v), e = cloud(u * 2.7 + 9, v * 2.7 + 9 + p * 1.1, 40 + s * 9), lump = cloud(u * 1.5 + 4, v * 1.5 + 4, 70 + s), size = .42 + .5 * (1 - (1 - p) ** 3), edge = d / size + (lump - .5) * 1.1 + (e - .5) * .5 + Math.max(0, d - 1.05) * 3; if (edge > .92 || (p > .3 && e < (p - .3) * .98)) return null; return ['fire', clamp((1 - edge) * (1.75 - 1.5 * p) + .28 - p * .34 + (e - .5) * .5), p > .7 ? 255 * (1 - (p - .7) * 2.2) : 255];
+  })); b.drawImage(c, Math.round(x - r * 1.4), Math.round(y - r * 1.4), Math.round(r * 2.8), Math.round(r * 2.8));
+}
+const bolt = (n, m = 24, ink = 'fire') => once(`bolt${ink}${m}.${n}`, () => dots(m, m, (X, Y) => { const d = Math.hypot(X + .5 - m / 2, Y + .5 - m / 2) / m * 2 + (hash(X, Y, 30 + n) - .5) * .18; return d > 1 || (d > .7 && hash(X, Y, 40 + n) < .45) ? null : [ink, clamp(1.3 - d)]; }));   // a shot of theirs. n: from 0 to 3
+let sky = null; const nebula = (w, h, tint) => { const key = `${w}.${h}.${tint}`; if (!sky || sky.key !== key) sky = { key, c: dots(w, h, (x, y) => { const s = 210, a = cloud(x / s * 1.5 + 3, y / s * 1.9 + 7, tint === 'rojo' ? 5 : 2), b = cloud(x / s * 3.1 + 20, y / s * 3.1, 8); return [tint, clamp((a - .4) * 2.6 - Math.max(0, b - .55) * 1.3)]; }) }; return sky.c; };   // only the last one is kept: it is as big as the screen
+function stars(b, w, h, vx, vy = 0, n = 150) {   // three distances. vx, vy: how far we have moved
+  for (let i = 0; i < n; i++) { const d = 1 + i % 3, x = (((hash(i, 1) * w - vx * d) % w) + w) % w | 0, y = (((hash(i, 2) * h + vy * d) % h) + h) % h | 0, c = hash(i, 3); b.fillStyle = d === 3 ? '#f4f8fa' : c < .16 ? '#d9a86a' : c < .32 ? '#7fb4c8' : d === 2 ? '#8b9aa6' : '#4c5a66'; b.fillRect(x, y, 1, 1); if (i % 31 === 2) { b.fillRect(x - 1, y, 3, 1); b.fillRect(x, y - 1, 1, 3); } }
+}
+const planet = r => once(`planet${r}`, () => { const n = Math.ceil(r * 1.06); return dots(n * 2, n * 2, (X, Y) => { const u = (X + .5 - n) / r, v = (Y + .5 - n) / r, d = u * u + v * v; if (d > 1) return d < 1.09 && u + v < -.2 ? ['world', .62, 90] : null; const z = Math.sqrt(1 - d), lit = clamp(u * -.62 + v * -.5 + z * .42), c = cloud(Math.atan2(u, z) * 1.6 + 5, v * 5.2 + cloud(u * 2, v * 2, 60) * 1.4, 61); return ['world', lit * 1.02 + (c - .5) * .42 * (.25 + lit)]; }); });
+const wreck = () => once('wreck', () => { const L = [], src = ship(2); for (let i = 0; i < 18; i++) { const n = 34 + Math.floor(hash(i, 50) * 34), x = 30 + hash(i, 51) * (380 - n), y = 24 + hash(i, 52) * (104 - n * .8), c = canvas(n, n), g = c.getContext('2d'); g.drawImage(src, -Math.round(x), -Math.round(y)); g.globalCompositeOperation = 'destination-in'; g.drawImage(dots(n, n, (X, Y) => (Math.hypot(X / n - .5, Y / n - .5) * 2 + (cloud(X / 9, Y / 9, 80 + i) - .5) * 1.3 < .8 ? ['metal', 1] : null)), 0, 0); L.push(outline(c, [30, 14, 8])); } return L; });   // what is left of it: torn pieces
+window.AlienArt = { CW, CH, MID, FLOOR, STEPS, KIND, sprite, fog, write, canvas, dots, hash, ship, mother, his, scout, port, craft, flame, blast, bolt, nebula, stars, planet, wreck };
 })();

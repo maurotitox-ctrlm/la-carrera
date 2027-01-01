@@ -299,11 +299,12 @@ function office(a) {   // their desk and their chair
   const d = a.desk; if (a.office && a.office.d === d) return a.office; const c = a.p.ceo ? World.ceoDesk : World.deskSprite;
   return a.office = { d, desk: FP.solid({ c, x: d.x * T - 1, at: (d.y + 1) * T - 2, tall: 29, form: DESK }), chair: FP.chair(a.sx, a.sy - 4, 'u', '#33415c', '#4d5f86') };
 }
+function fixed() { if (!still) { still = World.props.map(o => (o.seat ? FP.chair(o.x + 14, o.at, o.seat.dir, o.seat.c, o.seat.trim) : o.form === 'cross' ? { cross: o.c, x: o.x + o.c.width / 2, y: o.at - 10, tall: o.tall } : o.form === 'round' ? FP.table(o.x + o.c.width / 2, o.at, 31, 21, o.tall, '#8a5c38') : FP.solid(o))); } return still; }
 let horizon = .46;
 function firstPerson(t, me) {
   { const top = pads.t * dpr, low = cv.height - pads.b * dpr, want = pads.t && !pads.l ? Math.max(.42, Math.min(.7, (top + (low - top) * .4) / cv.height)) : .46; horizon += (want - horizon) * (calm.matches ? 1 : .16); }   // eyes at the height the panels leave free
   if (!bandPix || (me.y < 11 * T && t - bandT > 260)) paintBand(t);
-  if (!still) { still = World.props.map(o => (o.seat ? FP.chair(o.x + 14, o.at, o.seat.dir, o.seat.c, o.seat.trim) : o.form === 'cross' ? { cross: o.c, x: o.x + o.c.width / 2, y: o.at - 10, tall: o.tall } : o.form === 'round' ? FP.table(o.x + o.c.width / 2, o.at, 31, 21, o.tall, '#8a5c38') : FP.solid(o))); }
+  fixed();
   const low = (me.seat || me.sofa || me.chair) && !me.moving, eye = { x: me.x, y: me.y - 4 + (me.seat && low ? 15 : 0), a: ang, h: Math.min(46, (low ? 23 : 29 + (me.moving && !calm.matches ? Math.sin(me.walk * .9) * .8 : 0)) + (me.fx ? Math.max(0, me.fx.up || 0) : 0)) }, L = still.slice(), all = Object.values(actors), arca = Tsunami.info(S).arca;
   for (const a of all) {
     const o = office(a); L.push(o.desk); if (!(a === me && me.seat && low)) L.push(o.chair);   // sitting down, your own chair is behind you
@@ -368,6 +369,7 @@ function tap(p) { if (view === 'tsunami') return setView('station'); if (!S || (
   const it = target(p); if (it && it.k === 'persona') return emit('use', 'persona', it); if (it) return walkAndUse(it); const me = actors[meId]; if (!me) return; const [x, y] = toWorld(...p), tx = Math.floor(x / T), ty = Math.floor(y / T), n = World.free(tx, ty) ? [tx, ty] : World.nearest(tx, ty); if (n) { cam.free = false; go(me, n); } }
 
 window.Game = {
+  scenery() { const L = fixed().slice(), arca = Tsunami.info(S).arca; for (const a of Object.values(actors)) { const o = office(a); L.push(o.desk, o.chair); } S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); return L; },   // everything that stands still, for asalto.js
   guest(v) { guest = v; }, get playing() { return play; }, play(v) { play = v || null; stick = null; keys.clear(); if (!play) { cam.tz = meId ? homeZoom() : fitZoom(); return; } setFirst(false); setScene(false); watch(null); setView('station'); cam.free = false; near = null; emit('prompt', null); resize(); cam.tz = zoomSteps().filter(z => cv.width / z >= 250).pop() || homeZoom(); },
   put(q, sit) { const a = actors[meId]; if (!a) return; Object.assign(a, { x: q.x, y: q.y, dir: q.dir, path: [], then: null, goal: null, goingHome: false, seat: false, sofa: null, chair: sit ? q : null }); if (!sit) rise(a); cam.free = false; cam.x = a.x; cam.y = a.y - 14; fade = 1; },   // straight to that place, without walking
   rush(a, dt) { toSeat(a); follow(a, dt, .13); }, taken: id => !!actors[id] && taken(actors[id]), get away() { return away; }, set away(v) { away = v || null; },   // for alien.js and ui.js

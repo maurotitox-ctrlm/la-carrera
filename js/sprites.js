@@ -40,8 +40,8 @@ function paint(L, dir, fr, pose, crown) {
   const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const sit = pose === 'sit', bob = !sit && (fr === 1 || fr === 3) ? -1 : 0, Y = bob + (sit ? 3 : 0);
   const up = dir === 'u', side = dir === 's', S = L.skin, Sd = shade(S, -.22), Sl = shade(S, .16), H = L.hair, Hd = shade(H, -.3), Hl = shade(H, .2);
-  let C = L.color; const O = L.outfit; if (O === 5) C = '#dcdfe0'; if (O === 3) C = shade(L.color, -.45); if (O === 7) C = '#cfd3d6';
-  const Cd = shade(C, -.26), Cl = shade(C, .2), A = L.color, P = O === 4 ? shade(L.color, -.1) : O === 7 ? '#b9bec2' : L.pants, Pd = shade(P, -.28), shoe = O === 7 ? '#8d9398' : '#17181b';
+  let C = L.color; const O = L.outfit; if (O === 5) C = '#dcdfe0'; if (O === 3) C = shade(L.color, -.45); if (O === 7) C = '#cfd3d6'; if (O === 8) C = '#9aa5ad';
+  const Cd = shade(C, -.26), Cl = shade(C, .2), A = L.color, P = O === 4 ? shade(L.color, -.1) : O === 7 ? '#b9bec2' : O === 8 ? '#7d8890' : L.pants, Pd = shade(P, -.28), shoe = O === 7 ? '#8d9398' : O === 8 ? '#5b656d' : '#17181b', bot = O === 8, alien = L.face === 6;
   // legs
   if (sit) { r(7, 27, 10, 4, P); r(7, 30, 10, 1, Pd); r(7, 31, 4, 3, Pd); r(13, 31, 4, 3, Pd); r(7, 34, 4, 2, shoe); r(13, 34, 4, 2, shoe); }
   else if (side) {
@@ -83,6 +83,7 @@ function paint(L, dir, fr, pose, crown) {
       if (O === 3) r(11, T + 5, 1, 6, Cd);
     }
   }
+  if (bot) { if (side) { r(14, T + 3, 2, 3, '#ff4438'); r(8, T + 7, 8, 1, '#4b555c'); } else if (!up) { r(10, T + 2, 4, 5, '#2b3236'); r(11, T + 3, 2, 3, '#ff4438'); r(7, T + 8, 10, 1, '#4b555c'); r(7, T + 1, 2, 5, '#c3ccd2'); } else { r(11, T, 2, 10, '#4b555c'); r(8, T + 3, 2, 4, '#a32a24'); r(14, T + 3, 2, 4, '#a32a24'); } if (!side) { r(3, T + 8, 3, 3, '#7d8890'); r(18, T + 8, 3, 3, '#5b656d'); } }   // Ultron's suit
   // head
   const h = 3 + Y; r(9, h + 10, 6, 3, Sd);
   r(6, h, 12, 11, S); r(7, h - 1, 10, 1, S); r(16, h, 2, 11, Sd); r(7, h + 11, 10, 1, Sd);
@@ -96,7 +97,7 @@ function paint(L, dir, fr, pose, crown) {
   if (!up && F === 2) { side ? r(12, h + 4, 6, 4, '#0d0f12') : (r(6, h + 4, 12, 1, '#0d0f12'), r(7, h + 5, 4, 3, '#0d0f12'), r(13, h + 5, 4, 3, '#0d0f12'), r(8, h + 5, 1, 1, '#5d6b78'), r(14, h + 5, 1, 1, '#5d6b78')); }
   // hair
   const st = L.hairStyle, cap = n => { r(6, h - 2, 12, n + 2, H); r(7, h - 3, 10, 1, H); r(7, h - 2, 6, 1, Hl); r(16, h - 1, 2, n + 1, Hd); };
-  if (st !== 9) {
+  if (st !== 9 && !bot && !alien) {
     if (st === 8) { r(6, h - 1, 12, 3, H); g.globalAlpha = .5; r(6, h + 2, 1, 3, H); r(17, h + 2, 1, 3, H); g.globalAlpha = 1; if (up) r(6, h - 1, 12, 8, H); }
     else if (st === 7) { r(10, h - 6, 4, 6, H); r(10, h - 6, 1, 6, Hl); if (up) r(10, h, 4, 9, H); }
     else {
@@ -112,6 +113,8 @@ function paint(L, dir, fr, pose, crown) {
       if (st === 6) { r(9, h - 7, 6, 5, H); r(10, h - 7, 3, 1, Hl); r(9, h - 3, 6, 1, Hd); }
     }
   }
+  if (bot) { r(6, h - 1, 12, 13, '#aab4bc'); r(7, h - 2, 10, 1, '#d5dde2'); r(16, h, 2, 12, '#6b757d'); r(6, h - 1, 1, 12, '#d5dde2'); if (up) { r(11, h - 1, 2, 12, '#6b757d'); r(8, h + 8, 8, 1, '#15181b'); } else if (side) { r(12, h + 4, 6, 3, '#15181b'); r(14, h + 4, 4, 2, '#ff4438'); r(13, h + 9, 5, 1, '#15181b'); r(8, h + 4, 3, 4, '#6b757d'); } else { r(7, h + 4, 10, 3, '#15181b'); r(8, h + 4, 3, 2, '#ff4438'); r(13, h + 4, 3, 2, '#ff4438'); r(11, h - 1, 2, 5, '#d5dde2'); r(8, h + 9, 8, 1, '#15181b'); for (const x of [9, 12, 14]) r(x, h + 8, 1, 3, '#15181b'); } }
+  if (alien) { const M = '#86b868', m = shade(M, -.3), l = shade(M, .28); r(5, h - 2, 14, 9, M); r(6, h - 3, 12, 1, l); r(6, h + 7, 12, 2, M); r(8, h + 9, 8, 2, M); r(9, h + 11, 6, 1, m); r(17, h - 1, 2, 9, m); r(7, h - 2, 5, 1, l); if (up) { r(11, h - 2, 1, 12, m); for (const y of [0, 3, 6]) r(10, h + y, 3, 1, shade(M, -.5)); } else if (side) { r(12, h + 2, 6, 5, '#050806'); r(13, h + 7, 3, 1, '#050806'); r(15, h + 3, 2, 1, '#e8fff0'); } else { for (const x of [6, 13]) { r(x, h + 2, 5, 4, '#050806'); r(x === 6 ? 7 : 13, h + 6, 4, 1, '#050806'); r(x + 1, h + 3, 2, 1, '#e8fff0'); } r(11, h + 8, 1, 1, m); r(12, h + 8, 1, 1, m); r(10, h + 10, 4, 1, shade(M, -.5)); } }
   // headwear
   const K = L.hat;
   if (K === 1) { r(6, h - 3, 12, 5, A); r(7, h - 4, 10, 1, shade(A, .2)); r(16, h - 3, 2, 5, shade(A, -.3)); if (!up) side ? r(16, h + 1, 6, 2, shade(A, -.3)) : r(6, h + 2, 12, 2, shade(A, -.35)); else r(9, h + 1, 6, 1, shade(A, -.3)); }

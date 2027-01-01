@@ -30,6 +30,10 @@ function paint(kind, C, pose) {
     r(6, 7 + y, 1, 2, G); r(7, 9 + y, 1, 1, G); r(8, 10 + y, 2, 1, G); if (pose === 'zzz') r(11, 8 + y, 5, 1, EYE); else { r(11, 6 + y, 5, 4, '#f4fff6'); r(13, 7 + y, 2, 3, EYE); r(13, 7 + y, 1, 1, G); }
     if (y) { r(5, 15, 3, 1, D); r(12, 15, 3, 1, D); } else { r(5 + a, 13, 2, 3, D); r(9 - a, 13, 3, 3, D); r(13 + a, 13, 2, 3, D); }
   }
+  else if (kind === 8) {   // the heir of the Emperor, in one piece and without a throne. Only whoever beats him has one
+    const y = pose === 'sit' || pose === 'zzz' ? 2 : 0, O = '#e2b84c'; r(6, 8 + y, 2, 6, '#4b2a5e'); r(8, 9 + y, 6, 5, '#2a3f86'); r(8, 9 + y, 6, 1, O); r(6, 3 + y, 11, 5, C); r(7, 2 + y, 9, 1, L); r(8, 8 + y, 7, 1, D); r(14, 10 + y, 2, 2, C); for (const x of [7, 11, 15]) r(x, y, 1, 2, O); r(7, 1 + y, 9, 1, O);
+    if (pose === 'zzz') { r(10, 5 + y, 2, 1, EYE); r(14, 5 + y, 2, 1, EYE); } else { r(9, 4 + y, 3, 3, '#050806'); r(14, 4 + y, 3, 3, '#050806'); r(9, 4 + y, 1, 1, '#e8fff0'); r(14, 4 + y, 1, 1, '#e8fff0'); } if (y) r(8, 15, 7, 1, D); else { r(8 + a, 14, 2, 2, D); r(12 - a, 14, 2, 2, D); }
+  }
   return outline(c);
 }
 function sprite(kind, colour, pose, left) {
