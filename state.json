@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:16:08-05:00",
+  "updated": "2027-01-01T11:18:54-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,7 +179,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: en términos de privacidad cuales serían …",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -187,10 +187,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T11:15:34-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "en términos de privacidad cuales serían las ventajas de grok frente a claude?",
       "workingSince": "2027-01-01T11:15:35-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T11:18:54-05:00",
+          "kind": "tarea",
+          "task": "en términos de privacidad cuales serían las ventajas de grok frente a claude?",
+          "ok": true,
+          "text": "Esteban, en privacidad *la ventaja clara de Grok es que su retención cero (ZDR) se activa más fácil por API.* En lo demás que revisé, empata o queda atrás de Claude. Para tu chatbot, eso solo no alcanza para escoger Grok. Ojo: este agente corre sobre Claude, así que revisa las fuentes.\n\n*A favor de Grok*\n• *Activación:* donde está disponible, un admin prende el ZDR desde la consola y cubre todo el equipo (docs.x.ai). En Claude hay que pedirlo y Anthropic lo aprueba por organización (privacy.claude.com).\n• *Chat con clientes:* Claude Opus 5.6 guarda 30 días por defecto. Para usarlo con ZDR en un chatbot donde el cliente le escribe al modelo, Anthropic debe confirmar que calificas y tienes que aceptar términos adicionales (platform.claude.com). En Grok no vi ese requisito.\n\n*Empate*\n• Sin ZDR, ambas API borran en unos 30 días, con excepciones. Ninguna entrena con datos de la API sin permiso.\n• El ZDR no cubre Files ni Batch en ninguna de las dos.\n• Procesar solo en EE. UU. cuesta 10% más en ambas. No vi opción europea en ninguna de las dos API directas, y eso pesa si vendes a despachos de Europa.\n\n*En contra de Grok*\n• Su opción de EE. UU. solo sirve hoy para Grok 4.7 y 4.6, no para Grok 5 (docs.x.ai). La de Claude cubre sus modelos actuales.\n• *Historias médicas:* en Claude, las organizaciones que califican firman el acuerdo HIPAA (BAA) desde la consola. En Grok se pide con un cuestionario y esperas respuesta.\n• En 2025 aparecieron en Google cientos de miles de chats de Grok (bbc.com). Eran chats compartidos desde la app, no de la API.\n\n*Mi posición:* compara Grok 4.7 con ZDR y Claude Sonnet 5.6 con ZDR aprobado, porque Sonnet no está en la lista de modelos que exigen guardar 30 días. Para personal injury empezaría por Claude, por el BAA. Me iría por Grok si Anthropic no te aprueba el ZDR. El CRM y WhatsApp guardan datos aparte, con cualquiera de los dos.",
+          "summary": "Esteban, en privacidad *la ventaja clara de Grok es que su retención cero (ZDR) se activa más fácil por API.* En lo demás que revisé, empata",
+          "secs": 198,
+          "tools": 35
+        },
         {
           "t": "2027-01-01T11:16:08-05:00",
           "kind": "tarea",
@@ -240,16 +250,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 148,
           "tools": 28
-        },
-        {
-          "t": "2026-12-31T15:43:24-05:00",
-          "kind": "tarea",
-          "task": "que diferencia y que tan caro es Mistral o comparación de Claude y Chat GPT?",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 143,
-          "tools": 30
         }
       ],
       "ideaPdf": true,
@@ -482,11 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T10:23:54-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-30T10:24:25-05:00",
       "who": "mauro",
@@ -881,6 +876,11 @@
       "t": "2027-01-01T11:16:08-05:00",
       "who": "esteban",
       "text": "📦 entregó con Grok Bot: que tal son tus benchmarks en el área de procesamiento de in"
+    },
+    {
+      "t": "2027-01-01T11:18:54-05:00",
+      "who": "esteban",
+      "text": "📦 entregó: en términos de privacidad cuales serían las ventajas de grok"
     }
   ],
   "grok": {},
