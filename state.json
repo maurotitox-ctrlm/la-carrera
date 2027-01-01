@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T01:09:54-05:00",
+  "updated": "2027-01-01T01:11:38-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: entra a este link : https://chatgpt.co…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -65,6 +65,16 @@
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T00:55:01-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T01:11:38-05:00",
+          "kind": "tarea",
+          "task": "entra a este link : https://chatgpt.com/pricing/offers?promoCode=WTHH7YCT5WGTRD6H\n\nsuscríbete, con maurotitox@gmail.com\n",
+          "ok": true,
+          "text": "Mauro, *no me suscribí* a la oferta de ChatGPT.\n\nEsta rutina no puede iniciar sesión en ningún sitio ni pagar o comprar, aunque la marca sea dueño. Por eso no entré al enlace, no usé la cuenta y no usé ninguna tarjeta.\n\nNo quedó ninguna suscripción hecha desde aquí. Si quieres aprovechar la oferta, tendrías que entrar tú, revisar que el total de hoy diga $0 y cancelar antes de que se renueve.\n\nBots usados además de mí: 0.",
+          "summary": "Mauro, *no me suscribí* a la oferta de ChatGPT.",
+          "secs": 102,
+          "tools": 0
+        },
         {
           "t": "2027-01-01T00:56:01-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 132,
           "tools": 0
-        },
-        {
-          "t": "2026-12-31T14:56:33-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 72,
-          "tools": 3
         }
       ],
       "auditing": false,
@@ -462,11 +462,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T23:40:53-05:00",
-      "who": "esteban",
-      "text": "📦 entregó: podrías hacer un brainstorm para ideas similares combinando"
-    },
     {
       "t": "2026-12-29T23:46:41-05:00",
       "who": "mauro",
@@ -861,10 +856,13 @@
       "t": "2027-01-01T01:09:54-05:00",
       "who": "mauro",
       "text": "le pidió a Grok Bot: entra a este link : https://chatgpt.com/pricing/offers?promoCode=WTHH7"
+    },
+    {
+      "t": "2027-01-01T01:11:38-05:00",
+      "who": "mauro",
+      "text": "📦 entregó con Grok Bot: entra a este link : https://chatgpt.com/pricing/offers?promo"
     }
   ],
-  "grok": {
-    "mauro": "2027-01-01T01:09:54-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
