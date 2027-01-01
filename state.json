@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:13:00-05:00",
+  "updated": "2027-01-01T11:15:35-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,17 +179,17 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: que tal son tus benchmarks en el área …",
+      "status": "Trabajando: en términos de privacidad cuales serían …",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T11:13:00-05:00",
-      "working": false,
-      "workingOn": "que tan extendido está el uso de grok en lawfirms?",
-      "workingSince": "2026-12-31T20:19:51-05:00",
+      "lastActive": "2027-01-01T11:15:34-05:00",
+      "working": true,
+      "workingOn": "en términos de privacidad cuales serían las ventajas de grok frente a claude?",
+      "workingSince": "2027-01-01T11:15:35-05:00",
       "deliverables": [
         {
           "t": "2026-12-31T20:47:12-05:00",
@@ -253,7 +253,12 @@
         }
       ],
       "ideaPdf": true,
-      "ideaScore": 5.0
+      "ideaScore": 5.0,
+      "today": {
+        "d": "2027-01-01",
+        "n": 1,
+        "max": 10
+      }
     },
     {
       "id": "jhon",
@@ -477,11 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T10:20:46-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-30T10:20:59-05:00",
       "who": "mauro",
@@ -876,6 +876,11 @@
       "t": "2027-01-01T11:13:00-05:00",
       "who": "esteban",
       "text": "le pidió a Grok Bot: que tal son tus benchmarks en el área de procesamiento de información"
+    },
+    {
+      "t": "2027-01-01T11:15:34-05:00",
+      "who": "esteban",
+      "text": "🛠️ delegó a su Arquitecto: en términos de privacidad cuales serían las ventajas de grok frente a"
     }
   ],
   "grok": {
