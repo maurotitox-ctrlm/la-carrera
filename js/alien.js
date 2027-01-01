@@ -2,7 +2,8 @@
 // and this file shows it: the lights, the fog, him, the people who run, the sounds and, for whoever the Emperor takes, the ship.
 // Loaded only when he comes (see Live.on.alien in ui.js). game.js calls the functions at the bottom while he is here.
 (() => {
-const { T, PW, PH } = World, G = Game, Z = AlienArt, Snd = AlienSound, { STEP, LIFT, AIM } = Chase;
+const { T, PW, PH } = World, G = Game, Z = AlienArt, { STEP, LIFT, AIM } = Chase;
+const far = () => !!window.Asalto && Asalto.on, Snd = { start: AlienSound.start, stop() { if (!far()) AlienSound.stop(); }, level(v) { if (!far()) AlienSound.level(v); }, play(...a) { if (!far()) AlienSound.play(...a); } };   // from his ship the station is not heard, and his music goes on until the fight ends
 const DARK = 9000, RAISE = LIFT * STEP, CAUGHT = RAISE + 500, LOW = 6;   // ms before he appears; ms he takes to lift someone, and until he turns to go; LOW: fog and darkness are painted this many times smaller
 const calm = G.calm, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
 const tileOf = q => [Math.floor(q.x / T), Math.floor((q.y - 4) / T)], pick = (L, n) => L[(Math.imul(n + 7, 2654435761) >>> 8) % L.length];
@@ -60,7 +61,7 @@ function step(t, dt) {
   const at = on.phase === 'sweep' ? (m - DARK) / STEP : 9e3, n = Math.floor(at); E.run.to(n); E.f = E.run.over ? 1 : at - n; if (E.ear < 0) E.ear = m < DARK + 1500 ? 0 : E.run.i;
   for (const e of E.run.ev) if (e.i > E.ear) hear(e, t); E.ear = Math.max(E.ear, E.run.i);
   once('way', m < DARK + 900, () => Snd.play('arrive', place(E.run.A.x, E.run.A.y), E.run.way));
-  once('warn', m > DARK + 3300 && on.phase === 'sweep', () => (G.me && !mine ? UI.toast('Hay un intruso, y va por quienes no están conectados. Tú tampoco lo estás.', ['Conectarme', UI.join]) : UI.toast('Hay un intruso. Va por quienes no están conectados.')));
+  once('warn', m > DARK + 3300 && on.phase === 'sweep', () => (G.me && !mine ? UI.toast('Hay un intruso, y va por quienes no están conectados. Tú tampoco lo estás.', ['Conectarme', UI.join]) : UI.mayFight() ? UI.toast('Hay un intruso. Va por quienes no están conectados. Puedes subir a su nave y traer a una persona.', ['Atacar', UI.fight]) : UI.toast('Hay un intruso. Va por quienes no están conectados.')));
   if (E.run.over && on.phase === 'sweep' && Live.id && t - E.asked > 2500) { E.asked = t; Live.act('alien', 'done', { e: on.n }).catch(() => {}); }
   E.p = on.phase === 'sweep' ? roam() : on.phase === 'hunt' ? stalk(t, dt) : part(g); dress(E.p, t, dt); news(t, g, mine);
 }
@@ -76,7 +77,7 @@ function news(t, g, mine) {
   }
   const way = OUTS[(on.seed >>> 4) % OUTS.length]; once('bye', g > 2300 && g < 4e3, () => Snd.play('leave', o, way)); once('tin', g > 6e3 && g < 9e3, () => cry(TIN, 'Ya salí. Sigo en el inventario.', t));
   const u = window.Ultron && Ultron.pos; once('peer', !!u && on.phase === 'sweep' && E.p.a > .5 && Math.hypot(u.x - E.p.x, u.y - E.p.y) < 130, () => { E.sign = { txt: 'tu otra vez', t0: t }; }); once('rise', g > 5400 && g < 7e3, () => Snd.play('rise'));   // peer: the two know each other
-  once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. ${n === 1 ? 'Vuelve cuando se conecte' : 'Vuelven cuando se conecten'}.` : 'Se fue sin llevarse a nadie.'); });
+  once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF) && !(on.saved || []).includes(v.id)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. ${n === 1 ? 'Vuelve cuando se conecte' : 'Vuelven cuando se conecten'}.` : 'Se fue sin llevarse a nadie.'); });
 }
 
 // ---------------------------------------------------------------- him: {x, y, dir, moving, a: how solid, up: above the floor, sink: into the hole, tear: breaking up, want: the tool, 0 to 5}

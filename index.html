@@ -22,7 +22,7 @@
 }
 </script>
 <link rel="preload" href="assets/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estacion.css?v=12302100">
+<link rel="stylesheet" href="css/estacion.css?v=12311915">
 </head>
 <body>
 <div class="app">
@@ -39,19 +39,21 @@
     <div class="tools"><button class="btn" id="zin" aria-label="Acercar">+</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="eye" aria-pressed="false" hidden><svg viewBox="0 0 13 9" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h1v2H1zM11 2h1v2h-1zM0 4h1v1H0zM12 4h1v1h-1zM1 5h1v2H1zM11 5h1v2h-1zM2 7h2v1H2zM9 7h2v1H9zM4 8h5v1H4zM5 3h3v3H5z"/></svg></button><button class="btn" id="snd" aria-label="Sonido" style="font-size:18px">SON</button></div>
     <button class="map" id="map" aria-label="Mapa: ir a una sala"><canvas width="288" height="282"></canvas></button>
     <section class="hud" id="hud" aria-label="Escenario del Salón" hidden><div id="hudin" aria-live="polite"></div><span class="clock" id="hclock" role="timer"></span></section>
-    <div class="low" id="low"><div class="acts" id="acts" hidden></div><div class="voice" id="voice" aria-live="polite" hidden></div><div class="social" id="social" hidden></div><button class="btn prompt" id="prompt" hidden></button></div>
+    <section class="job" id="job" aria-label="Tu partida" hidden><details open><summary id="jobt"></summary><div id="jobin"></div></details></section><div class="alarm" id="alarm" role="status" hidden></div>
+    <div class="low" id="low"><div class="duty" id="duty" hidden></div><div class="acts" id="acts" hidden></div><div class="voice" id="voice" aria-live="polite" hidden></div><div class="social" id="social" hidden></div><button class="btn red" id="fight" hidden>Atacar al alien</button><button class="btn prompt" id="prompt" hidden></button></div>
+    <section class="meet" id="meet" aria-label="El impostor" hidden><div id="mh" aria-live="polite"></div><div id="mg"></div><div id="ml" aria-live="polite"></div><form id="mf"></form></section>
   </main>
   <aside class="frame side sidebox" id="sidebox" aria-label="Actividad del grupo"><div class="tabs" role="tablist"><button role="tab" data-tab="feed">Actividad</button><button role="tab" data-tab="rank">Ranking</button><button role="tab" data-tab="ideas">Ideas</button></div><div class="scroll" id="side" role="tabpanel"></div></aside>
   <section class="frame rock" id="rock" aria-label="Rocola y tele" hidden><div class="dj" id="djbox" aria-hidden="true"><div id="dj"></div></div><div class="disc" id="disc" aria-hidden="true"></div><div class="tv"><div class="scr"><div id="tv"></div></div></div><div class="tune" id="tune" aria-live="polite"></div></section>
   <nav class="frame dock" aria-label="Accesos">
     <button class="btn only-s" data-show="crewbox">Grupo</button><button class="btn only-s" data-show="sidebox">Actividad</button>
-    <button class="btn" data-open="puesto">Mi agente</button><button class="btn" data-open="espejo">Apariencia</button><button class="btn hide-s" data-open="mapa">Salas</button><button class="btn hide-s" data-open="stage">Escenario</button><button class="btn hide-s" data-open="tsunami" id="tsu">Tsunami</button><button class="btn hide-s" data-open="guia">Cómo se juega</button><button class="btn hide-s" data-open="privacidad">Privacidad</button><button class="btn only-s" data-open="mas">Más</button>
+    <button class="btn" data-open="puesto">Mi agente</button><button class="btn" data-open="espejo">Apariencia</button><button class="btn hide-s" data-open="mapa">Salas</button><button class="btn hide-s" data-open="stage">Escenario</button><button class="btn hide-s" data-open="impostor">El impostor</button><button class="btn hide-s" data-open="tsunami" id="tsu">Tsunami</button><button class="btn hide-s" data-open="guia">Cómo se juega</button><button class="btn hide-s" data-open="privacidad">Privacidad</button><button class="btn only-s" data-open="mas">Más</button>
     <span class="sp hide-s"></span><p class="hide-m hide-s" id="hint"></p>
   </nav>
 </div>
 <dialog id="dlg" aria-labelledby="dt"><header><h2 id="dt"></h2><button class="btn x" id="dx" aria-label="Cerrar">×</button></header><div class="body" id="db"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>La estación necesita JavaScript para mostrarse.</noscript>
-<script defer src="js/sprites.js?v=12302100"></script><script defer src="js/audio.js?v=12302100"></script><script defer src="js/bots.js?v=12302100"></script><script defer src="js/map.js?v=12302100"></script><script defer src="js/pets.js?v=12302100"></script><script defer src="js/fp.js?v=12302100"></script><script defer src="js/tsunami.js?v=12302100"></script><script defer src="js/game.js?v=12302100"></script><script defer src="js/live.js?v=12302100"></script><script defer src="js/robot.js?v=12302100"></script><script defer src="js/ultron.js?v=12302100"></script><script defer src="js/salon.js?v=12302100"></script><script defer src="js/juegos.js?v=12302100"></script><script defer src="js/ajedrez.js?v=12302100"></script><script defer src="js/deck.js?v=12302100"></script><script defer src="js/rocola.js?v=12302100"></script><script defer src="js/tele.js?v=12302100"></script><script defer src="js/ui.js?v=12302100"></script>
+<script defer src="js/sprites.js?v=12311915"></script><script defer src="js/audio.js?v=12311915"></script><script defer src="js/bots.js?v=12311915"></script><script defer src="js/map.js?v=12311915"></script><script defer src="js/pets.js?v=12311915"></script><script defer src="js/fp.js?v=12311915"></script><script defer src="js/tsunami.js?v=12311915"></script><script defer src="js/game.js?v=12311915"></script><script defer src="js/live.js?v=12311915"></script><script defer src="js/robot.js?v=12311915"></script><script defer src="js/ultron.js?v=12311915"></script><script defer src="js/salon.js?v=12311915"></script><script defer src="js/juegos.js?v=12311915"></script><script defer src="js/ajedrez.js?v=12311915"></script><script defer src="js/impostor.js?v=12311915"></script><script defer src="js/deck.js?v=12311915"></script><script defer src="js/rocola.js?v=12311915"></script><script defer src="js/tele.js?v=12311915"></script><script defer src="js/ui.js?v=12311915"></script>
 </body>
 </html>

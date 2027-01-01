@@ -4,7 +4,7 @@
 // owner's computer (ultron/ultron.py); without it he still walks, but he does not talk.
 (() => {
 const { T } = World, G = Game, { art, dice, FOOT } = Robot;   // his body: robot.js
-const SLOT = 8e4, WALK = .046, BACK = .1, PAUSE = 1400, POST = [13, 37];   // one errand every 80 s: longer than the longest walk
+const SLOT = 8e4, WALK = .046, BACK = .1, SENT = .08, RUN = .125, PAUSE = 1400, POST = [13, 37];   // one errand every 80 s: longer than the longest walk
 const PLACES = [
   { act: 'beer', at: [14, 34], dir: 'd', says: ['No necesito beber. Me gusta el gesto.', 'Una más y vuelvo a vigilar.'] },
   { act: 'beer', at: [24, 14], dir: 'd', says: ['Desde aquí se ve quién entra y quién sale.'] },
@@ -18,7 +18,7 @@ const PLACES = [
   { act: '', at: [8, 8], dir: 'u', who: 'juez', says: ['¿Y a usted quién lo audita?'], back: 'Siguiente caso.' },
   { act: '', at: [40, 38], dir: 'u', who: 'mao', says: ['Muéstrame los archivos que no están en la lista.'], back: 'Todos están en la lista.' },
   { act: '', at: [28, 27], dir: 'u', says: ['Sé quién va a ganar. No voy a decirlo.'] },
-  { act: '', at: [3, 19], dir: 'u', says: ['Esta pieza es nueva. Aún chirría.'] },
+  { act: '', at: [3, 19], dir: 'u', says: ['El espejo no miente. Se queda corto.'] },
 ];
 const CAUGHT = ['Nada que puedas entender.', 'Observaba. Sigue con lo tuyo.', 'Caminas como si nadie te oyera.'], EYES = { '': '#ff4438', oye: '#7fe0cf', piensa: '#ffd34a', habla: '#fff4d8' };
 // when the intruder comes he does not change his plans: [from, to, lines], in ms since the lights went out or since the visit changed phase
@@ -49,27 +49,49 @@ function along(g, t) {
   let i = 1; while (L[i][2] < d) i++; const [ax, ay, a] = L[i - 1], [bx, by, b] = L[i], k = (d - a) / (b - a), dir = heading(bx - ax, by - ay); return { x: ax + (bx - ax) * k, y: ay + (by - ay) * k, dir: back ? OTHER[dir] : dir, moving: !back, done: -1, d };
 }
 const post = () => World.nearest(...POST);
-function roam(t, r) {   // r: when he was last free to leave the Salon
+// sent somewhere by those who talk to him (ultron/cuerpo.py): g.o is the last order. When its time is over he goes back to his post
+const back = (t, g) => { const o = loose(g.c, g.w || 0, g); return { ...along(leg(g.c, [o.x, o.y], post(), BACK), t), home: true }; };
+function from(g) { if (g.o.f || g.o.t < g.c) return g.o.f || mid(post()); const q = back(g.o.t, g); return [q.x, q.y]; }
+function told(t, g) {
+  const o = g.o; if (!o || t < o.t) return null; const go = leg(o.t, from(g), o.at, o.run ? RUN : SENT); if (t < o.u) return { ...along(go, t), o };
+  const end = along(go, o.u); return { ...along(leg(o.u, [end.x, end.y], post(), RUN), t), home: true };
+}
+const left = (r, g) => { const q = told(r, g); return q ? [q.x, q.y] : mid(post()); };   // where he was when the Salon emptied
+function roam(t, r, g) {   // r: when he was last free to leave the Salon
   const k = Math.floor(t / SLOT), s = k * SLOT, e = errand(k);
-  if (r > s) return { ...along(leg(r, mid(post()), e.at, WALK, k), t), e };
-  const o = r > s - SLOT ? roam(s - 1, r) : null; return { ...along(leg(s, o ? [o.x, o.y] : mid(errand(k - 1).at), e.at, WALK, k), t), e };
+  if (r > s) return { ...along(leg(r, left(r, g), e.at, WALK, k), t), e };
+  const o = r > s - SLOT ? roam(s - 1, r, g) : null; return { ...along(leg(s, o ? [o.x, o.y] : mid(errand(k - 1).at), e.at, WALK, k), t), e };
+}
+function loose(t, r, g) {   // nobody in the Salon since r: what he was told to do goes first, then he wanders
+  const o = g.o; if (o && o.u > r && t >= o.t) { if (t < o.u) return told(t, g); r = o.u; } return roam(t, r, g);
 }
 function where(t, g) {
-  g = g || { c: 0, r: 0, w: 0 }; if (!g.c) return roam(t, 0); if (t < g.c) return roam(t, g.w || 0); if (g.r && t >= g.r) return roam(t, g.r);
-  const o = roam(g.c, g.w || 0); return { ...along(leg(g.c, [o.x, o.y], post(), BACK), t), home: true };
+  g = g || { c: 0, r: 0, w: 0 }; if (!g.c) return roam(t, 0, g); if (t < g.c) return loose(t, g.w || 0, g); if (g.r && t >= g.r) return loose(t, g.r, g);
+  const q = g.o && g.o.t >= g.c && told(t, g); return q || back(t, g);
 }
 
 // ---------------------------------------------------------------- what game.js draws
+const SIGN = { saluda: 'hola', aplaude: 'aplauso' }, HELD = ['beer', 'smoke', 'code', 'note'], seats = new Map();
+function seated(c) {   // the same drawing without the shins
+  let s = seats.get(c); if (s) return s; if (seats.size > 60) seats.clear(); s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const g = s.getContext('2d');
+  g.drawImage(c, 0, 0, c.width, 32, 0, 8, c.width, 32); g.drawImage(c, 0, 40, c.width, 6, 0, 40, c.width, 6); seats.set(c, s); return s;
+}
+function gesture(o, ms) {   // what he does once he is there. ms: since he arrived
+  const still = G.calm.matches, k = Math.floor(ms / 300), a = closest({ x: pos.x, y: pos.y }, 420), look = o.d || (a ? heading(a.x - pos.x, a.y - pos.y) : 'd'), out = { dir: look, act: HELD.includes(o.act) ? o.act : '', sign: SIGN[o.act] || '', low: o.act === 'sienta', lift: 0, fr: 0 };
+  if (still) return out; if (o.act === 'baila') Object.assign(out, { dir: 'dldrdudr'[k % 8], fr: k % 2 ? 1 : 3, lift: Math.abs(Math.sin(ms / 300 * Math.PI)) * 4 });
+  if (o.act === 'salta') out.lift = Math.abs(Math.sin(ms / 230)) * 13; if (o.act === 'gira') out.dir = 'dlur'[Math.floor(ms / 130) % 4]; return out;
+}
 function wrap(s, n = 28) { const L = ['']; for (const q of String(s).split(/\s+/)) { const i = L.length - 1; if ((L[i] + ' ' + q).trim().length <= n) L[i] = (L[i] + ' ' + q).trim(); else L.push(q); } return L.filter(Boolean).slice(0, 7); }
 let pos = null, last = 0, walk = 0, answer = null, voice = null, talk = 0, peer = { n: -1, t: 0 };
 const people = () => Object.values(G.actors).filter(a => (a.online || a.p.id === G.me) && !G.taken(a.p.id));
 const closest = (q, far) => people().map(a => [Math.hypot(a.x - q.x, a.y - q.y), a]).filter(o => o[0] < far).sort((a, b) => a[0] - b[0]).map(o => o[1])[0];
 function body(t) {
-  if (!G.state || !G.state.players) return []; const live = window.Live, g = live && live.npc, now = live ? live.now() : Date.now(), n = Robot.day(now), q = where(now, g), dt = Math.min(100, t - last); last = t; answer = null;
+  if (!G.state || !G.state.players) return []; const live = window.Live, g = live && live.npc, now = live ? live.now() : Date.now(), n = Robot.age(now), q = where(now, g), dt = Math.min(100, t - last); last = t; answer = null;
   if (!pos || Math.hypot(q.x - pos.x, q.y - pos.y) > 90) pos = { x: q.x, y: q.y }; else { const k = 1 - Math.exp(-dt / 70); pos.x += (q.x - pos.x) * k; pos.y += (q.y - pos.y) * k; }   // the news that someone came in arrives a moment late
-  walk = q.moving ? walk + dt * (q.home ? .055 : .038) : 0; let dir = q.dir || 'd', act = '', said = null, loud = false;
+  walk = q.moving ? walk + dt * (q.home ? .055 : .038) : 0; let dir = q.dir || 'd', act = '', said = null, loud = false, does = null;
+  if (q.o && q.done >= 0) { if (q.o.act === 'fuera') { pos = null; return []; } does = gesture(q.o, q.done); dir = does.dir; act = does.act; }
   if (q.home) { if (!q.moving) { const a = closest(q, 420); dir = a ? heading(a.x - q.x, a.y - q.y) : 'l'; } }
-  else if (q.done >= 0) {
+  else if (q.done >= 0 && q.e) {
     const e = q.e, a = e.hide && closest(q, 72); dir = e.dir; act = e.act;
     if (a) { act = ''; dir = heading(a.x - q.x, a.y - q.y); said = CAUGHT[e.k % CAUGHT.length]; }   // caught: he puts it away
     else { if (q.done > 2500 && q.done < 7500) said = e.line; if (e.who && q.done > 8200 && q.done < 12500) answer = { id: e.who, lines: wrap(e.back) }; }
@@ -78,8 +100,8 @@ function body(t) {
   if (near && evil.phase === 'sweep' && peer.n !== evil.n) peer = { n: evil.n, t: t + 3600 }; if (near && !q.moving && !act) dir = heading(him.x - pos.x, him.y - pos.y);
   if (evil) { said = t < peer.t ? 'Sigue de largo.' : unmoved(now); loud = !!said; answer = null; }
   if (voice && t < voice.t) { said = voice.x; loud = true; }
-  const s = g && g.on ? g.s || '' : '', eye = EYES[t < talk ? 'habla' : s] || EYES[''], beat = G.calm.matches ? 0 : Math.floor(t / 420) % 4, fr = q.moving ? Math.floor(walk / 7) % 4 : 0;
-  return [{ id: 'ultron', name: 'ULTRON', ink: '#9fe0d4', c: art(dir, fr, act, eye, beat, n), face: d => art(d, fr, act, eye, beat, n), dir, x: pos.x, y: pos.y, dx: 17, top: FOOT, high: 50, base: pos.y, tag: 49, deep: pos.y, lift: 0, act, said: said && wrap(said), loud }];
+  const s = g && g.on ? g.s || '' : '', eye = EYES[t < talk ? 'habla' : s] || EYES[''], beat = G.calm.matches ? 0 : Math.floor(t / 420) % 4, fr = q.moving ? Math.floor(walk / 7) % 4 : does ? does.fr : 0, up = does ? does.lift : 0, draw = d => { const c = art(d, fr, act, eye, beat, n); return does && does.low ? seated(c) : c; };
+  return [{ id: 'ultron', name: 'ULTRON', ink: '#9fe0d4', c: draw(dir), face: draw, dir, x: pos.x, y: pos.y, dx: 17, top: FOOT + up, high: does && does.low ? 42 : 50, base: pos.y, tag: 49, deep: pos.y, lift: up, sign: does ? does.sign : '', act, said: said && wrap(said), loud }];
 }
 G.ITEMS.push({ k: 'ultron', name: 'Hablar con Ultron', r: 38, get off() { return !pos; }, get x() { return pos ? (pos.x - 12) / T : -99; }, get y() { return pos ? (pos.y - 12) / T : -99; }, get at() { if (!pos) return POST; const [x, y] = tile(pos.x, pos.y); return [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1]].find(q => World.free(...q)) || [x, y]; } });
 

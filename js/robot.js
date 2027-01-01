@@ -1,15 +1,14 @@
-// Ultron's body: a robot of our own, drawn in code. One piece is replaced every day, worked out from the date, so everyone sees
-// the same one and nothing is stored. A round is 14 days and every piece changes once; the next round does it again in another metal.
+// Ultron's body: a robot of our own, drawn in code. One piece is replaced every hour, worked out from the clock, so everyone sees
+// the same one and nothing is stored. A round is 14 hours and every piece changes once; the next round does it again in another metal.
+// Nobody is told which piece it was: that is his secret.
 (() => {
-const W = 34, H = 46, FOOT = 43, DAY = 864e5, BIRTH = Date.UTC(2026, 11, 29, 5);   // midnight in Colombia
-const PARTS = [['crest', 'la cresta', 4], ['jaw', 'la mandíbula', 3], ['brow', 'la placa de la frente', 3], ['ears', 'los sensores de la cabeza', 3], ['shoulder', 'los hombros', 3],
-  ['chest', 'el núcleo del pecho', 4], ['ribs', 'las placas del torso', 3], ['fore', 'los antebrazos', 3], ['hand', 'las manos', 3], ['thigh', 'los muslos', 3],
-  ['knee', 'las rodillas', 3], ['boots', 'las botas', 3], ['back', 'la espalda', 3], ['lights', 'las luces', 3]];
+const W = 34, H = 46, FOOT = 43, TURN = 36e5, BIRTH = Date.UTC(2026, 11, 29, 5);
+const PARTS = [['crest', 4], ['jaw', 3], ['brow', 3], ['ears', 3], ['shoulder', 3], ['chest', 4], ['ribs', 3], ['fore', 3], ['hand', 3], ['thigh', 3], ['knee', 3], ['boots', 3], ['back', 3], ['lights', 3]];
 const N = PARTS.length, INK = '#15181b', RED = '#ff4438', DIM = '#a32a24', HOT = '#ffd2c8';
 const dice = (k, n) => { let h = Math.imul(k ^ 0x5bd1e995, 0x85ebca6b) + Math.imul(n + 1, 0x27d4eb2f) | 0; h = Math.imul(h ^ h >>> 15, 0xc2b2ae35); h = Math.imul(h ^ h >>> 13, 0x85ebca6b); return ((h ^ h >>> 16) >>> 0) / 2 ** 32; };
-const day = t => Math.max(0, Math.floor((t - BIRTH) / DAY));
+const age = t => Math.max(0, Math.floor((t - BIRTH) / TURN));
 
-// ---------------------------------------------------------------- what he is made of on a given day
+// ---------------------------------------------------------------- what he is made of at a given age
 function metal(l) {   // grey at first; every round has its own tint and is a little brighter than the raw one
   const h = l ? dice(l, 31) * 360 : 210, s = l ? 3 + dice(l, 32) * 5 : 4, b = l ? 48 + Math.min(l, 4) * 2 + dice(l, 33) * 6 : 45, q = k => `hsl(${h.toFixed(0)} ${s.toFixed(0)}% ${Math.min(94, b * k).toFixed(0)}%)`;
   return { K: q(.34), D: q(.62), B: q(1), L: q(1.32), H: q(1.75) };
@@ -17,8 +16,8 @@ function metal(l) {   // grey at first; every round has its own tint and is a li
 const shadow = P => ({ K: P.K, D: P.K, B: P.D, L: P.D, H: P.B }), builds = new Map();
 function build(n) {
   let S = builds.get(n); if (S) return S; const round = Math.floor(n / N), i = n % N, order = PARTS.map((_, j) => [dice(round * N + j, 23), j]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
-  S = { n, version: `${round + 1}.${i + 1}`, last: PARTS[order[i]][1], key: PARTS[order[i]][0] };
-  PARTS.forEach(([k, , many], j) => { const l = round + (order.indexOf(j) <= i ? 1 : 0); let v = Math.floor(dice(j, 29) * many); for (let q = 2; q <= l; q++) v = (v + 1 + Math.floor(dice(q * N + j, 37) * (many - 1))) % many; S[k] = { l, v: l ? v : -1, m: metal(l) }; });   // never the same shape twice in a row
+  S = { n, key: PARTS[order[i]][0] };
+  PARTS.forEach(([k, many], j) => { const l = round + (order.indexOf(j) <= i ? 1 : 0); let v = Math.floor(dice(j, 29) * many); for (let q = 2; q <= l; q++) v = (v + 1 + Math.floor(dice(q * N + j, 37) * (many - 1))) % many; S[k] = { l, v: l ? v : -1, m: metal(l) }; });   // never the same shape twice in a row
   if (builds.size > 60) builds.clear(); builds.set(n, S); return S;
 }
 
@@ -117,5 +116,5 @@ function art(dir, fr, act, eye, beat, n = 0) {
   c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); if (dir === 'l') { g.translate(W, 0); g.scale(-1, 1); }
   draw(g, build(n), dir, fr, act, eye, beat); Sprites.outline(c); drawn.set(id, c); return c;
 }
-window.Robot = { art, build, day, dice, FOOT, PARTS, BIRTH, DAY };
+window.Robot = { art, build, age, dice, FOOT, PARTS, BIRTH, TURN };
 })();

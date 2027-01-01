@@ -14,6 +14,7 @@ let near = null, roomId = '', hover = null, last = performance.now(), dpr = 1, s
 let guest = null, away = null;              // guest: alien.js, while he is here; away: whoever he took, until they come back
 const taken = a => !!a.gone || (!!away && !a.online && a.p.id !== meId && !away.here.includes(a.p.id) && !away.back.includes(a.p.id) && !(Date.parse(a.p.joined) > away.at));   // whoever joined later was never taken
 let tele = null, stood = null;              // watching the television of the Salon: {x, y, z}, where its picture goes on the canvas and how big; stood: where this person was then
+let play = null, stick = null;               // play: impostor.js, while this person plays it: who is drawn, what can be used and how far they see; stick: where a finger pushes them
 const on = {};                              // callbacks set by ui.js: use(kind, data), room(room), prompt(item), pick(id)
 const emit = (k, ...a) => on[k] && on[k](...a);
 
@@ -76,8 +77,8 @@ const fits = (x, y) => open(x - 7, y - 7) && open(x + 7, y - 7) && open(x - 7, y
 function rise(a) { a.path = []; a.then = a.goal = null; a.goingHome = false; if (a.seat || a.sofa || a.chair || !fits(a.x, a.y)) { a.seat = false; a.sofa = a.chair = null; const n = World.nearest(...tileOf(a)); if (n) [a.x, a.y] = foot(...n); } }
 function stride(a, dx, dy, dt, speed) { const k = speed * dt / Math.hypot(dx, dy), nx = a.x + dx * k, ny = a.y + dy * k; let moved = false; if (fits(nx, a.y)) { moved = nx !== a.x; a.x = nx; } if (fits(a.x, ny)) { moved = moved || ny !== a.y; a.y = ny; } a.moving = moved; return true; }
 function steer(a, dt) {
-  const dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); if (!dx && !dy) return false;
-  cam.free = false; rise(a); a.dir = dx ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); return stride(a, dx, dy, dt, .105);
+  let dx = (keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), dy = (keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0); if (!dx && !dy && stick) [dx, dy] = stick; if ((!dx && !dy) || (play && play.still)) return false;
+  cam.free = false; rise(a); a.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'); return stride(a, dx, dy, dt, .105);
 }
 // first person: W and S walk, A and D step sideways, the side arrows turn
 const heading = { r: 0, d: Math.PI / 2, l: Math.PI, u: -Math.PI / 2 }, turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), dirOf = a => { const c = Math.cos(a), s = Math.sin(a); return Math.abs(c) > Math.abs(s) ? (c > 0 ? 'r' : 'l') : (s > 0 ? 'd' : 'u'); };
@@ -86,7 +87,7 @@ function steerFirst(a, dt) {
   if (!f && !s) { if (turn && !a.path.length && !a.seat && !a.sofa && !a.chair) a.dir = dirOf(ang); return false; }
   rise(a); a.dir = dirOf(ang); return stride(a, Math.cos(ang) * f - Math.sin(ang) * s, Math.sin(ang) * f + Math.cos(ang) * s, dt, .1);
 }
-function setFirst(v) { v = !!v && !!actors[meId]; if (v === first) return; first = v; keys.clear(); codes.clear(); fade = 1; cam.free = false; if (v) { const a = actors[meId]; ang = a.chair && a.chair.look != null ? a.chair.look : heading[a.dir]; if (view !== 'station') setView('station'); } Sound.fx('open'); emit('first', v); }
+function setFirst(v) { v = !!v && !!actors[meId] && !play; if (v === first) return; first = v; keys.clear(); codes.clear(); fade = 1; cam.free = false; if (v) { const a = actors[meId]; ang = a.chair && a.chair.look != null ? a.chair.look : heading[a.dir]; if (view !== 'station') setView('station'); } Sound.fx('open'); emit('first', v); }
 
 // ---------------------------------------------------------------- things to use. (x, y) in tiles, r = reach in pixels
 const ITEMS = [
@@ -94,14 +95,21 @@ const ITEMS = [
   { k: 'tsunami', x: 41, y: 7.6, name: 'Mirar por el telescopio', at: [41, 7] }, { k: 'espejo', x: 3.2, y: 18.6, name: 'Cambiar de apariencia', at: [3, 18], r: 40 },
   { k: 'ideas', x: 18.5, y: 26, name: 'Abrir el tablero de ideas', at: [18, 26] }, { k: 'ranking', x: 28.5, y: 26, name: 'Abrir el ranking', at: [28, 26] },
   { k: 'arca', x: 42.5, y: 26.6, name: 'Ver quién sube al arca', at: [42, 26], r: 44 }, { k: 'bell', x: 7, y: 32.2, name: 'Tocar la campana', at: [7, 32], r: 26 },
-  { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : show.tv ? 'Ver la tele' : 'Poner un video'; }, get off() { return show.tv == null; }, get at() { return [[3, 33], [4, 33], [2, 33]].find(([x, y]) => !Object.values(actors).some(a => a.p.id !== meId && Math.abs(a.x - x * T - 12) < 12 && Math.abs(a.y - y * T - 18) < 14)) || [3, 33]; } },
+  { k: 'tele', x: 3, y: 32.2, r: 36, get name() { return tele ? 'Dejar la tele' : show.tv ? 'Ver la tele' : 'Poner un video'; }, get off() { return show.tv == null; }, get at() { return front(); } },
   { k: 'arcade', x: 8.2, y: 33.5, name: 'Jugar Rompeolas', at: [8, 33] }, { k: 'rocola', x: 12.2, y: 33.5, get name() { return window.Live && Live.music ? 'Poner una canción' : 'Elegir la música'; }, at: [12, 33] }, { k: 'cafe', x: 14.3, y: 33.5, name: 'Servirte un café', at: [14, 33] },
   { k: 'four', x: 9, y: 35.3, name: 'Jugar cuatro en línea', at: [9, 35], r: 28 }, { k: 'four', x: 12, y: 35.3, name: 'Jugar cuatro en línea', at: [12, 35], r: 28 }, { k: 'chess', x: 4.5, y: 36.3, name: 'Jugar ajedrez', at: [4, 37], r: 38 }, { k: 'stage', x: 8, y: 36.6, name: 'Usar el escenario', at: [8, 36], r: 30 },
   { k: 'guia', x: 20.8, y: 35.4, name: 'Leer cómo se juega', at: [20, 35] }, { k: 'archivo', x: 40, y: 37.4, name: 'Pedirle a Mao las entregas', at: [40, 37], r: 40 },
-  ...Bots.LIST.map(b => ({ k: 'bot', id: b.id, x: b.x / T - .5, y: b.desk[1], name: `Hablar con ${b.name}`, at: [Math.floor(b.x / T), b.desk[1] + 1], r: 40 })),
+  ...Bots.LIST.map(b => ({ k: 'bot', id: b.id, x: b.x / T - .5, y: b.desk[1], name: b.on ? `Hablar con ${b.name}` : 'Ver qué hace este bot', at: [Math.floor(b.x / T), b.desk[1] + 1], r: 40 })),
   { k: 'sofa', x: 3.6, y: 35.2, name: 'Sentarte', at: [3, 35], r: 22, sit: 98 }, { k: 'sofa', x: 5.4, y: 35.2, name: 'Sentarte', at: [5, 35], r: 22, sit: 142 },
 ];
+// a place in front of the television. Whoever stands on one keeps it, although others walk by; the rest take the first where nobody is or is going to be
+function front() {
+  const L = [[3, 33], [4, 33], [2, 33]], me = actors[meId], on = (q, [x, y]) => Math.abs(q.x - x * T - 12) < 12 && Math.abs(q.y - y * T - 18) < 14, rest = Object.values(actors).filter(a => a !== me), mine = me && !me.path.length && L.find(s => on(me, s));
+  if (mine && !rest.some(a => !a.moving && on(a, mine))) return mine;
+  return L.find(s => !rest.some(a => on(a, s) || (a.live && on(a.live[a.live.length - 1], s)))) || L[0];
+}
 function nearest(a) {
+  if (play) return play.near(a);
   if (a.chair && show.dim) return null;   // sitting in a debate
   let best = null, bd = 1e9; const test = (x, y, r, it) => { const d = Math.hypot(a.x - x, a.y - 6 - y); if (d < r && d < bd) { bd = d; best = it; } };
   for (const it of ITEMS) if (!it.off) test(it.x * T + 12, it.y * T + 6, it.r || 34, it);
@@ -159,13 +167,14 @@ function moveCam(dt) {
   if (scene) { const k = calm.matches ? 1 : 1 - Math.exp(-dt / 200), [x, y, z] = sceneCam(); cam.x += (x - cam.x) * k; cam.y += (y - cam.y) * k; cam.z += (z - cam.z) * k; if (Math.abs(cam.z - z) < .004) cam.z = z; return; }
   const a = actors[meId]; if (a && !cam.free) { const k = calm.matches ? 1 : 1 - Math.exp(-dt / 170); cam.x += (a.x - cam.x) * k; cam.y += (a.y - 14 - cam.y) * k; }
   cam.z += (cam.tz - cam.z) * (calm.matches ? 1 : 1 - Math.exp(-dt / 130)); if (Math.abs(cam.z - cam.tz) < .004) cam.z = cam.tz;
+  if (play && !cam.free) return;   // the person is always in the middle: what is beyond the edge is dark anyway
   const hw = cv.width / cam.z / 2, hh = cv.height / cam.z / 2, pad = 20; cam.x = hw * 2 >= PW ? PW / 2 : Math.max(hw - pad, Math.min(PW - hw + pad, cam.x)); cam.y = hh * 2 >= PH ? PH / 2 : Math.max(hh - pad, Math.min(PH - hh + Math.max(pad, pads.b * dpr / cam.z), cam.y));
 }
 const toWorld = (px, py) => [(px - cv.width / 2) / cam.z + cam.x, (py - cv.height / 2) / cam.z + cam.y];
 
 // ---------------------------------------------------------------- drawing
 let TX = [];
-const label = (x, y, txt, col, o = {}) => TX.push({ x, y, txt, col, ...o });
+const label = (x, y, txt, col, o = {}) => { if (play && o.plain && !play.lit(x, y)) return; TX.push({ x, y, txt, col, ...o }); };
 const px = (x, y, w, h, c) => { cx.fillStyle = c; cx.fillRect(x, y, w, h); };
 function screens(t) {
   const I = Tsunami.info(S), w = (x, y, s, c, z = 10) => label(x, y, s, c, { size: z, plain: true, min: 1.6 });
@@ -183,11 +192,11 @@ function desk(a, t) { const d = a.desk, ceo = a.p.ceo, spr = ceo ? World.ceoDesk
 function figure(c, x, y, f) { if (!f) return cx.drawImage(c, x, y); const k = f.k == null ? 1 : f.k, h = Math.round(c.height * .55); cx.save(); cx.translate(x + c.width / 2 + (f.dx || 0), y + h - (f.up || 0)); cx.rotate(f.rot || 0); cx.scale(k, k); cx.drawImage(c, -c.width / 2, -h); cx.restore(); }
 // El Juez and Mao Merin: in their place, unless the chase has them somewhere else
 const STAFF = [{ id: 'juez', name: 'EL JUEZ', ink: '#d9b98a', x: 168, y: 122, dx: 15, top: 36, high: 42, base: 5 * T, tag: 43 }, { id: 'mao', name: 'MAO MERIN', ink: '#a5f3f0', x: 960, y: 860, dx: 14, top: 30, high: 37, base: 36 * T, tag: 52, deep: 36 * T - 14, lift: 8 },
-  ...Bots.LIST.map(b => ({ id: b.id, name: b.name.toUpperCase(), ink: b.ink, x: b.x, y: b.y, dx: 14, top: 35, high: 41, base: b.y, tag: 41, bot: b }))];
+  ...Bots.LIST.map(b => ({ id: b.id, name: b.on ? b.name.toUpperCase() : '' /* only the one that takes orders carries its name */, ink: b.ink, x: b.x, y: b.y, dx: 14, top: 35, high: 41, base: b.y, tag: 41, bot: b }))];
 function working4() { const L = Bots.busy(S).map(id => S.players.find(p => p.id === id)).filter(Boolean); return L.length ? [`Trabaja para ${L.length > 1 ? L.length + ' personas' : (L[0].alias || L[0].name).slice(0, 14)}`] : null; }   // what Taller says over its desk
 const staff = t => STAFF.map(q => { const o = guest && guest.staff(q.id, t), said = q.bot && q.bot.on ? working4() : null, c = q.bot ? Bots.art(q.id, calm.matches ? 0 : t, Bots.work(S, q.id).length > 0) : q.id === 'juez' ? S2.juez(t) : S2.mao(calm.matches ? 0 : t); return !o ? { ...q, c, said, deep: q.deep || q.y } : o.gone ? null : { ...q, c, x: o.x, y: o.y, top: 36, high: 43, base: o.y, tag: 43, deep: o.y, lift: 0, fx: o.fx }; }).filter(Boolean).concat(window.Ultron ? Ultron.body(t) : []), small = q => !!(q.fx && q.fx.k < .8);
 function person(a, t, dim) {
-  const p = a.p, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!(a.fx && a.fx.low), fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0, spr = S2.sprite(lookOf(p), a.dir, fr, sit ? 'sit' : 'stand', p.ceo), x = Math.round(a.x) - 12, y = Math.round(a.y) - S2.FOOT;
+  const p = a.p, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!(a.fx && a.fx.low), fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0, spr = a.art ? a.art(a.dir, fr, sit) : S2.sprite(lookOf(p), a.dir, fr, sit ? 'sit' : 'stand', p.ceo), x = Math.round(a.x) - 12, y = Math.round(a.y) - S2.FOOT;
   if (!sit) { cx.fillStyle = 'rgba(0,0,0,.38)'; cx.beginPath(); cx.ellipse(a.x, a.y - 1, 9, 3, 0, 0, 7); cx.fill(); }
   if (p.id === meId) { cx.strokeStyle = '#ffd34a'; cx.lineWidth = 1; cx.beginPath(); cx.ellipse(a.x, a.y - 1, 11, 4.5, 0, 0, 7); cx.stroke(); }
   cx.globalAlpha = dim ? .62 : 1; figure(spr, x, y, a.fx); if (a.seat && !a.moving) cx.drawImage(World.chairSprite, Math.round(a.x) - 11, Math.round(a.y) - 15); if (a.cup && t < a.cup) { px(x + 20, y + 24, 4, 4, '#e6e2d8'); px(x + 21, y + 24, 2, 1, '#3a1f10'); } if (a.flag) cx.drawImage(flagArt, x + 17, y - 5); cx.globalAlpha = 1;
@@ -206,7 +215,7 @@ function holo(x, y, c, title, rows) { const w = 96, h = 46, X = x - w / 2, Y = y
 // microphone beside the head: grey and crossed = listening, gold = open, green with waves = talking
 function micMark(a, t) { const x = Math.round(a.x) + 13, y = Math.round(a.y) - 38, talk = a.talk > t, c = talk ? '#9be3a8' : a.voice === 2 ? '#ffd34a' : '#8f979e'; px(x - 2, y - 2, 11, 14, 'rgba(8,7,6,.86)'); px(x + 2, y, 3, 6, c); px(x, y + 4, 1, 3, c); px(x + 6, y + 4, 1, 3, c); px(x + 1, y + 7, 5, 1, c); px(x + 3, y + 8, 1, 2, c); if (a.voice === 1) for (let i = 0; i < 8; i++) px(x + i, y + 8 - i, 1, 1, '#ff7a6b'); if (talk) { const k = calm.matches ? 1 : Math.floor(t / 160) % 2; px(x + 10, y + 1, 1, 5, c); if (k) px(x + 12, y - 1, 1, 9, c); } }
 
-const nameOf = a => (a.p.alias || a.p.name).toUpperCase() + (a.role ? ' · ' + a.role : a.p.ceo ? ' · CEO' : ''), tone = a => (a.p.id === meId ? '#ffffff' : a.online ? '#a9efb6' : a.p.ceo ? '#ffd34a' : asleep(a.p) ? '#a08a68' : '#ffd9a3');
+const nameOf = a => (a.p.alias || a.p.name).toUpperCase() + (a.role ? ' · ' + a.role : a.p.ceo ? ' · CEO' : ''), tone = a => (play && a.tint ? a.tint : a.p.id === meId ? '#ffffff' : a.online ? '#a9efb6' : a.p.ceo ? '#ffd34a' : asleep(a.p) ? '#a08a68' : '#ffd9a3');
 const liftOf = (a, t) => (calm.matches ? 6 : Math.min(6, (t - a.sign.t0) / 40));
 const lane = () => [tele.y + TELE.h * tele.z + 8 * dpr, cv.height - pads.b * dpr];   // watching the television, a written message goes between the picture and the buttons
 function inView(a) {   // is this person on the screen, and what they wrote too? If not, salon.js shows it as a notice
@@ -214,7 +223,7 @@ function inView(a) {   // is this person on the screen, and what they wrote too?
   if (!tele || !a.said) return true; const [top, low] = lane(); return low - top >= (a.said.lines.length * 1.02 + .14) * 19 * dpr;
 }
 function bubble(a, x, y, t, down) {   // what they just wrote, or what their agent is doing
-  if (a.said && t < a.said.t) { if (!tele || inView(a)) label(x, y, '', '#190f02', { bubble: true, loud: true, down, lines: a.said.lines }); return; } if (scene || tele || (a.chair && show.dim)) return;
+  if (a.said && t < a.said.t) { if (!tele || inView(a)) label(x, y, '', '#190f02', { bubble: true, loud: true, down, lines: a.said.lines }); return; } if (scene || tele || play || (a.chair && show.dim)) return;
   const p = a.p, s = working(p) ? clean(p.workingOn) || 'Trabajando' : audited(p) ? 'El Juez revisa su idea' : recent(p.lastActive, 216e5) ? clean(p.status) : ''; if (s) label(x, y, '', '#190f02', { bubble: true, lines: [s.length > 30 ? s.slice(0, 29) + '…' : s] });
 }
 function records() { return show.top.length ? [['RÉCORD', '#ffaa33'], ...show.top.slice(0, 2).map(r => [`${(actors[r.id] ? actors[r.id].p.alias || actors[r.id].p.name : '?').slice(0, 7)} ${r.n}`, '#ffe7c2'])].map((q, i) => [258, 30 * T + 16 + i * 8, ...q]) : []; }   // the screen beside the arcade
@@ -231,11 +240,12 @@ function drawStation(t) {
   const z = cam.z, ox = Math.round(cv.width / 2 - cam.x * z), oy = Math.round(cv.height / 2 - cam.y * z); TX = [];
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#040506'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z, 0, 0, z, ox, oy);
   cx.drawImage(World.base, 0, 0); screens(t); for (const [x, y, s, c] of records()) label(x, y, s, c, { size: 8, plain: true, min: 1.8 });
-  const L = [], add = (b, f) => L.push([b, f]), all = Object.values(actors), arca = Tsunami.info(S).arca;
+  const L = [], add = (b, f) => L.push([b, f]), every = Object.values(actors), all = play ? every.filter(play.shows) : every, arca = Tsunami.info(S).arca;
   for (const p of World.props) add(p.base, () => cx.drawImage(p.c, p.x, p.y));
-  for (const a of all) { const off = taken(a); add((a.desk.y + 1) * T - 2, () => desk(a, t)); if (off || !(a.seat && !a.moving)) add(a.sy - 6, () => cx.drawImage(World.chairSprite, Math.round(a.sx) - 11, Math.round(a.sy) - 15)); if (off) continue; add(a.y + (a.sofa ? 30 : 0), () => person(a, t, asleep(a.p))); if (a.pet) add(a.pet.y - 1, () => Pets.draw(cx, a, t, calm.matches)); }
+  for (const a of every) { const off = taken(a) || (play && !all.includes(a)); add((a.desk.y + 1) * T - 2, () => desk(a, t)); if (off || !(a.seat && !a.moving)) add(a.sy - 6, () => cx.drawImage(World.chairSprite, Math.round(a.sx) - 11, Math.round(a.sy) - 15)); if (off) continue; add(a.y + (a.sofa ? 30 : 0), () => person(a, t, play ? a.dim : asleep(a.p))); if (a.pet && !play) add(a.pet.y - 1, () => Pets.draw(cx, a, t, calm.matches)); }
+  if (play) { play.paint(add, cx, t, person); all.push(...[...play.extras.values()].filter(play.shows)); }
   S.players.slice(0, CAPS.length).forEach((p, i) => add((CAPS[i][1] + 1) * T, () => cx.drawImage(capsuleArt(p, pts(p) / arca), CAPS[i][0] * T + 1, (CAPS[i][1] + 1) * T - 42)));
-  const crew = staff(t); for (const q of crew) add(q.base, () => figure(q.c, Math.round(q.x) - q.dx, Math.round(q.y) - q.top, q.fx)); if (guest) guest.paint(add, cx, t);
+  const crew = play ? [] : staff(t); for (const q of crew) add(q.base, () => figure(q.c, Math.round(q.x) - q.dx, Math.round(q.y) - q.top, q.fx)); if (guest) guest.paint(add, cx, t);
   if (show.board) add(FOUR.y - 1, () => cx.drawImage(show.board, FOUR.x - 9, FOUR.y - 28));
   if (show.chess) add(37 * T - 1, () => cx.drawImage(show.chess, CHESS.x - 9, 36 * T));
   if (show.juke) add(33 * T + .5, () => juke(t));
@@ -244,14 +254,14 @@ function drawStation(t) {
   if (dimK > .02) { const r = cx.createRadialGradient(204, 985, 70, 204, 975, 250), c = (v, k) => Math.round(255 - (255 - v) * k * dimK); r.addColorStop(0, '#fff'); r.addColorStop(.5, `rgb(${c(214, 1)},${c(204, 1)},${c(196, 1)})`); r.addColorStop(1, `rgb(${c(84, 1)},${c(80, 1)},${c(92, 1)})`); cx.fillStyle = r; cx.fillRect(T, 30 * T, 15 * T, 16 * T); }   // the room goes dark around the stage
   cx.globalCompositeOperation = 'lighter';
   if (show.tv) { const r = cx.createRadialGradient(84, 786, 4, 84, 786, 66); r.addColorStop(0, 'rgba(95,183,207,.24)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(18, 768, 132, 84); }   // the light of the television on the floor
-  for (const a of all) if (working(a.p)) { const x = a.sx, y = a.desk.y * T - 8, r = cx.createRadialGradient(x, y, 2, x, y, 62); r.addColorStop(0, 'rgba(255,170,51,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(x - 62, y - 62, 124, 124); }
+  for (const a of every) if (working(a.p)) { const x = a.sx, y = a.desk.y * T - 8, r = cx.createRadialGradient(x, y, 2, x, y, 62); r.addColorStop(0, 'rgba(255,170,51,.34)'); r.addColorStop(1, 'rgba(0,0,0,0)'); cx.fillStyle = r; cx.fillRect(x - 62, y - 62, 124, 124); }
   cx.globalCompositeOperation = 'source-over'; cx.imageSmoothingEnabled = false;
-  if (guest) guest.veil(cx, cv, z, ox, oy, t);
-  for (const q of boards()) holo(...q); if (show.tv) cx.drawImage(telly(t), TELE.x, TELE.y);
+  if (guest) guest.veil(cx, cv, z, ox, oy, t); if (play) play.veil(cx, cv, z, ox, oy);
+  if (!play) for (const q of boards()) holo(...q); if (show.tv) cx.drawImage(telly(t), TELE.x, TELE.y);
   if (meId && near && near.at && !tele) { const y = near.y * T - 34 + (calm.matches ? 0 : Math.sin(t / 260) * 2), x = near.x * T + 12; px(x - 3, y, 6, 6, '#190f02'); px(x - 2, y + 1, 4, 4, '#ffd34a'); }
   for (const a of all) { if (a.voice) micMark(a, t); if (a.sign && t < a.sign.t1) cx.drawImage(sign(a.sign.k), Math.round(a.x) - 6, Math.round(a.y - 47 - liftOf(a, t))); }
   if (show.clock) label(204, 986, show.clock, show.hot ? '#ff7a6b' : '#ffd34a', { size: 11, plain: true }); if (show.count) label(204, 962, String(show.count), '#ffd34a', { size: 44, plain: true });
-  for (const q of crew) if (!small(q)) { label(q.x, q.y - q.high, q.name, q.ink); const L = q.said || (window.Ultron && Ultron.reply(q.id)); if (L && (q.loud || !(scene || tele))) label(q.x, q.y - q.high - 13, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
+  for (const q of crew) if (!small(q)) { if (q.sign) cx.drawImage(sign(q.sign), Math.round(q.x) + 13, Math.round(q.y - q.high + 4)); if (q.name) label(q.x, q.y - q.high, q.name, q.ink); const L = q.said || (window.Ultron && Ultron.reply(q.id)); if (L && (q.loud || !(scene || tele))) label(q.x, q.y - q.high - 13, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
   for (const a of all) { if (taken(a) || small(a)) continue; const p = a.p, me = p.id === meId, zz = asleep(p); label(a.x, a.y + 7, nameOf(a), tone(a), { me, on: a.online });
     if (zz && !a.moving) { const k = calm.matches ? 2 : Math.floor(t / 800) % 3; label(a.x + 12 + k * 2, a.y - 36 - k * 4, 'z'.repeat(k + 1), '#a08a68', { plain: true, size: 11 }); }
     const down = (a.chair && show.dim && a.y > STAGE.y + 40 && a.y < STAGE.y + 70) || (tele && a.y < 34 * T); bubble(a, a.x, down ? a.y + 19 : a.y - 43 - (p.ceo ? 6 : 0), t, down); }   // from those two seats it would land on the table, and in front of the television on the picture
@@ -282,26 +292,31 @@ function paintBand(t) {   // the wall screens of the upper rooms are alive: the 
 }
 const panes = {}, pane = c => { if (panes[c]) return panes[c]; const k = document.createElement('canvas'); k.width = 96; k.height = 28; const g = k.getContext('2d'); g.fillStyle = c; g.globalAlpha = .2; g.fillRect(0, 0, 96, 28); g.globalAlpha = .8; g.fillRect(0, 0, 96, 1); g.fillRect(0, 27, 96, 1); return panes[c] = k; };
 const seenAs = (face, from) => { const r = turnTo(from, face), q = Math.abs(r); return q < .8 ? 'u' : q > 2.34 ? 'd' : r > 0 ? 'r' : 'l'; };   // which side of someone facing that way you see
-const backed = dir => v => (seenAs(heading[dir], v) === 'u' ? 3 : -3);   // a chair seen from behind hides whoever sits on it
+const seated = dir => v => (seenAs(heading[dir], v) === 'u' ? 0 : 14);   // whoever sits covers the seat, unless the back of the chair is in between
+const DESK = [{ v: [0, 28], y: [17, 9] }, { v: [27, 50], y: [22, 0] }];
+function office(a) {   // their desk and their chair
+  const d = a.desk; if (a.office && a.office.d === d) return a.office; const c = a.p.ceo ? World.ceoDesk : World.deskSprite;
+  return a.office = { d, desk: FP.solid({ c, x: d.x * T - 1, at: (d.y + 1) * T - 2, tall: 29, form: DESK }), chair: FP.chair(a.sx, a.sy - 4, 'u', '#33415c', '#4d5f86') };
+}
 let horizon = .46;
 function firstPerson(t, me) {
   { const top = pads.t * dpr, low = cv.height - pads.b * dpr, want = pads.t && !pads.l ? Math.max(.42, Math.min(.7, (top + (low - top) * .4) / cv.height)) : .46; horizon += (want - horizon) * (calm.matches ? 1 : .16); }   // eyes at the height the panels leave free
   if (!bandPix || (me.y < 11 * T && t - bandT > 260)) paintBand(t);
-  if (!still) { still = World.props.map(o => (o.seat ? { c: v => o.seat.art[seenAs(heading[o.seat.dir], v)], x: o.x + 14, y: o.at, tall: o.tall, near: backed(o.seat.dir) } : { c: o.c, x: o.x + o.c.width / 2, y: o.at, tall: o.tall, box: o.box, name: o.name })); }
-  const low = (me.seat || me.sofa || me.chair) && !me.moving, eye = { x: me.x, y: me.y - 4 + (me.seat && low ? 15 : 0), a: ang, h: Math.min(46, (low ? 23 : 29 + (me.moving && !calm.matches ? Math.sin(me.walk * .9) * .8 : 0)) + (me.fx ? Math.max(0, me.fx.up || 0) : 0)) }, L = me.chair && CHESS.seats.some(q => q.x === me.chair.x && q.y === me.chair.y) ? still.filter(o => o.name !== 'sofa') /* it always turns to face you: from the chess table it would hide the rival */ : still.slice(), all = Object.values(actors), arca = Tsunami.info(S).arca;
+  if (!still) { still = World.props.map(o => (o.seat ? FP.chair(o.x + 14, o.at, o.seat.dir, o.seat.c, o.seat.trim) : o.form === 'cross' ? { cross: o.c, x: o.x + o.c.width / 2, y: o.at - 10, tall: o.tall } : o.form === 'round' ? FP.table(o.x + o.c.width / 2, o.at, 31, 21, o.tall, '#8a5c38') : FP.solid(o))); }
+  const low = (me.seat || me.sofa || me.chair) && !me.moving, eye = { x: me.x, y: me.y - 4 + (me.seat && low ? 15 : 0), a: ang, h: Math.min(46, (low ? 23 : 29 + (me.moving && !calm.matches ? Math.sin(me.walk * .9) * .8 : 0)) + (me.fx ? Math.max(0, me.fx.up || 0) : 0)) }, L = still.slice(), all = Object.values(actors), arca = Tsunami.info(S).arca;
   for (const a of all) {
-    const d = a.desk, spr = a.p.ceo ? World.ceoDesk : World.deskSprite; L.push({ c: spr, x: d.x * T - 1 + spr.width / 2, y: (d.y + 1) * T - 2, tall: 29, box: 34 }, { c: World.chairSprite, x: a.sx, y: a.sy - 4, tall: 26, near: backed('u') });
+    const o = office(a); L.push(o.desk); if (!(a === me && me.seat && low)) L.push(o.chair);   // sitting down, your own chair is behind you
     if (taken(a)) continue;
     if (a.pet) { const q = a.pet; L.push({ c: v => Pets.sprite(q.kind, q.colour, Pets.poseOf(q, t, calm.matches), turnTo(v, q.left ? Math.PI : 0) < 0), x: q.x, y: q.y, lift: Pets.heightOf(q, t, calm.matches), foot: Pets.H - Pets.GROUND }); }
     if (a === me) continue; const f = a.fx || {}, sit = ((a.seat || a.sofa || a.chair) && !a.moving) || !!f.low || !!f.lie, fr = a.moving ? Math.floor(a.walk / 7) % 4 : 0;
-    L.push({ c: v => S2.sprite(lookOf(a.p), seenAs(heading[a.dir], v), fr, sit ? 'sit' : 'stand', a.p.ceo), x: a.x + (f.dx || 0), y: a.y, foot: 2, lift: Math.max(0, f.up || 0), tall: f.k ? S2.SH * f.k : 0, wide: f.k ? S2.SW * f.k : 0, id: a.p.id }); if (a.flag) L.push({ c: flagArt, x: a.x, y: a.y, lift: 26, near: 2 }); if (a.sign && t < a.sign.t1) L.push({ c: sign(a.sign.k), x: a.x, y: a.y, lift: 36 + liftOf(a, t), near: 2 });
+    L.push({ c: v => S2.sprite(lookOf(a.p), seenAs(heading[a.dir], v), fr, sit ? 'sit' : 'stand', a.p.ceo), x: a.x + (f.dx || 0), y: a.y, near: sit && !f.lie ? seated(a.dir) : 0, foot: 2, lift: Math.max(0, f.up || 0), tall: f.k ? S2.SH * f.k : 0, wide: f.k ? S2.SW * f.k : 0, id: a.p.id }); if (a.flag) L.push({ c: flagArt, x: a.x, y: a.y, lift: 26, near: 2 }); if (a.sign && t < a.sign.t1) L.push({ c: sign(a.sign.k), x: a.x, y: a.y, lift: 36 + liftOf(a, t), near: 2 });
   }
-  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.chess) L.push({ c: show.chess, x: CHESS.x, y: 37 * T, lift: 5, tall: 5.5, wide: 18, near: 3 }); if (show.tv) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
-  const crew = staff(t); for (const q of crew) { const f = q.fx || {}, k = f.k || 0; L.push({ c: q.face ? v => q.face(seenAs(heading[q.dir], v)) : q.c, x: q.x + (f.dx || 0), y: q.deep, lift: (q.lift || 0) + Math.max(0, f.up || 0), tall: q.c.height * k, wide: q.c.width * k }); }
+  S.players.slice(0, CAPS.length).forEach((p, i) => L.push({ c: capsuleArt(p, pts(p) / arca), x: CAPS[i][0] * T + 12, y: (CAPS[i][1] + 1) * T - 4 })); if (show.board) L.push({ c: show.board, x: FOUR.x, y: FOUR.y, lift: 14 }); if (show.chess) L.push({ c: show.chess, x: CHESS.x, y: 37 * T, lift: 5, tall: 5.5, wide: 18, near: 3 }); if (show.tv) L.push({ c: telly(t), x: TELE.x + TELE.w / 2, y: 32 * T + 1, lift: 32 * T - TELE.y - TELE.h, glow: true, card: true, live: true }); for (const [x, y, c] of boards()) L.push({ c: pane(c), x, y, lift: 18, glow: true });
+  const crew = staff(t); for (const q of crew) { const f = q.fx || {}, k = f.k || 0; L.push({ c: q.face ? v => q.face(seenAs(heading[q.dir], v)) : q.c, x: q.x + (f.dx || 0), y: q.deep, lift: (q.lift || 0) + Math.max(0, f.up || 0), tall: q.c.height * k, wide: q.c.width * k }); if (q.sign) L.push({ c: sign(q.sign), x: q.x, y: q.deep, lift: 50, near: 2 }); }
   if (guest) guest.stand(L, (dir, v) => seenAs(heading[dir], v));
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); if (guest) guest.haze(main, cv, ang, t); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
   for (const a of all) if (a !== me && !taken(a) && !small(a)) { const q = tag(a.x, a.y, (a.seat || a.sofa || a.chair) && !a.moving ? 37 : 41, nameOf(a), tone(a), 340, null); if (q) { TX[TX.length - 1].on = a.online; if (q.d < 230) bubble(a, q.x / z, q.y / z - 15, t); } }
-  for (const q of crew) if (!small(q)) { const p = tag(q.x, q.deep, q.tag, q.name, q.ink, 300), L = q.said || (window.Ultron && Ultron.reply(q.id)); if (p && L && p.d < 230) label(p.x / z, p.y / z - 15, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
+  for (const q of crew) if (q.name && !small(q)) { const p = tag(q.x, q.deep, q.tag, q.name, q.ink, 300), L = q.said || (window.Ultron && Ultron.reply(q.id)); if (p && L && p.d < 230) label(p.x / z, p.y / z - 15, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
   if (me.y < 11 * T) for (const q of bandText) tag(q.x, 3 * T + 1, 3 * T - q.y, q.txt, q.col, 330, { size: q.size, plain: true }); for (const [x, y, s, c] of records()) tag(x, 32 * T + 1, 32 * T - y, s, c, 220, { size: 8, plain: true });
   for (const [x, y, c, title, rows] of boards()) { tag(x, y, 42, title, c, 330, { size: 7, plain: true }); rows.forEach((r, i) => tag(x, y, 35 - i * 6.4, r, '#ffe7c2', 330, { size: 6.4, plain: true })); }
   if (show.clock) tag(204, 1002, 45, show.clock, show.hot ? '#ff7a6b' : '#ffd34a', 500, { size: 8, plain: true }); if (show.count) tag(204, 1002, 60, String(show.count), '#ffd34a', 600, { size: 30, plain: true });
@@ -312,17 +327,19 @@ function firstPerson(t, me) {
 const mini = document.createElement('canvas'); mini.width = PW / 4; mini.height = PH / 4;
 function paintMini() { const g = mini.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(World.base, 0, 0, mini.width, mini.height); for (const p of World.props) g.drawImage(p.c, p.x / 4, p.y / 4, p.c.width / 4, p.c.height / 4); g.globalCompositeOperation = 'multiply'; g.drawImage(World.light, 0, 0, mini.width, mini.height); g.globalCompositeOperation = 'source-over'; }
 
-function setView(v) { if (view === v) return; view = v; fade = 1; keys.clear(); if (v === 'tsunami') Sound.fx('wave'); else Sound.fx('close'); emit('view', v); }
+function setView(v) { if (view === v || (play && v !== 'station')) return; view = v; fade = 1; keys.clear(); if (v === 'tsunami') Sound.fx('wave'); else Sound.fx('close'); emit('view', v); }
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(60, t - last); last = t; if (!S) return; resize();
   if (S.players.length > capsBlocked) { for (const [x, y] of CAPS.slice(capsBlocked, S.players.length)) World.blockTile(x, y); capsBlocked = S.players.length; }
   const me = actors[meId]; if (tele && (first || scene || view !== 'station' || (me && stood && Math.hypot(me.x - stood[0], me.y - stood[1]) > 4))) watch(null);   // whoever walks away stops watching
-  if (guest) guest.step(t, dt);
+  if (guest) guest.step(t, dt); if (play) play.step(t, dt);
   for (const a of Object.values(actors)) { const x = a.x, y = a.y; a.held = !!guest && guest.holds(a, t, dt); if (a.held) { /* the chase has them */ } else if (a === me) { if (view !== 'station' || !(first ? steerFirst(a, dt) : steer(a, dt))) { follow(a, dt, .105); if (first && a.moving && !looked) ang += turnTo(ang, Math.atan2(a.y - y, a.x - x)) * (1 - Math.exp(-dt / 170)); } } else if (a.live) remote(a, t, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live || a.held ? .055 : .035); Pets.step(a, dress(a.p), dt, t, asleep(a.p)); }
   dimK += ((show.dim ? 1 : 0) - dimK) * (calm.matches ? 1 : 1 - Math.exp(-dt / 350));
   if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); }
     const n = me.moving && me.path.length ? null : nearest(me), key = n ? n.k + (n.id || '') + n.name : ''; if (key !== (near ? near.k + (near.id || '') + near.name : '')) { near = n; emit('prompt', n); } }
+  if (window.Asalto && Asalto.on) return emit('frame', t);   // aboard his ship: the station goes on, but nobody is looking at it
   moveCam(dt); if (view === 'tsunami') Tsunami.draw(cv, cx, S, mini, t, dt, dpr); else if (first && me) firstPerson(t, me); else drawStation(t);
+  if (stick && drag) { const r = 34 * dpr, [x, y] = drag.p; cx.setTransform(1, 0, 0, 1, 0, 0); cx.lineWidth = 2 * dpr; cx.strokeStyle = 'rgba(255,217,163,.6)'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); cx.fillStyle = 'rgba(255,217,163,.6)'; cx.beginPath(); cx.arc(x + stick[0] * r, y + stick[1] * r, r * .42, 0, 7); cx.fill(); }
   const black = Math.max(fade, guest ? guest.black : 0); if (black > 0) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = `rgba(3,2,1,${black.toFixed(3)})`; cx.fillRect(0, 0, cv.width, cv.height); fade = Math.max(0, fade - dt / 420); }
   emit('frame', t);
 }
@@ -337,31 +354,34 @@ const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.l
 cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); touches.set(e.pointerId, at(e)); drag = { p: at(e), cx: cam.x, cy: cam.y, a: ang, moved: false }; pinch = 0; });
 cv.addEventListener('pointermove', e => { const p = at(e); if (!touches.has(e.pointerId)) { hoverAt(p); return; } touches.set(e.pointerId, p); if (view !== 'station') return;
   if (first) { if (drag) { if (!drag.moved && Math.abs(p[0] - drag.p[0]) > 8 * dpr) Object.assign(drag, { moved: true, p, a: ang }); if (drag.moved) { looked = true; ang = drag.a - (p[0] - drag.p[0]) / cv.width * (cv.width > cv.height ? 1.9 : 1.6); } } return; }
+  if (play && drag && touches.size === 1) { const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1], d = Math.hypot(dx, dy); if (d > 10 * dpr) drag.moved = true; if (drag.moved && meId) { const k = Math.max(d, 34 * dpr); stick = d > 6 * dpr ? [dx / k, dy / k] : null; const a = actors[meId]; if (stick && a) { a.path = []; a.then = null; } } return; }
   if (touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { if (d / pinch > 1.3) { zoom(1); pinch = d; } else if (d / pinch < .75) { zoom(-1); pinch = d; } } else pinch = d; if (drag) drag.moved = true; return; }
   if (drag) { const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1]; if (Math.hypot(dx, dy) > 8 * dpr) drag.moved = true; if (drag.moved) { if (scene || tele) { setScene(false); watch(null); drag.cx = cam.x; drag.cy = cam.y; drag.p = p; return; } cam.free = true; cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; } } });
-const lift = e => { touches.delete(e.pointerId); if (!drag) return; const d = drag; if (!touches.size) drag = null; if (!d.moved && e.type === 'pointerup') tap(at(e)); };
+const lift = e => { touches.delete(e.pointerId); stick = null; if (!drag) return; const d = drag; if (!touches.size) drag = null; if (!d.moved && e.type === 'pointerup') tap(at(e)); };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
 cv.addEventListener('wheel', e => { e.preventDefault(); if (view === 'tsunami' || first) return; const now = performance.now(); if (now - (cv._w || 0) < 160) return; cv._w = now; zoom(e.deltaY > 0 ? -1 : 1); }, { passive: false });
-function target(p) { const [x, y] = toWorld(...p); for (const a of Object.values(actors)) if (a.p.id !== meId && !taken(a) && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (!it.off && d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Usar tu puesto' }; return best; }
+function target(p) { const [x, y] = toWorld(...p); if (play) return play.target(x, y); for (const a of Object.values(actors)) if (a.p.id !== meId && !taken(a) && Math.abs(a.x - x) < 13 && y < a.y + 10 && y > a.y - 40) return { k: 'persona', id: a.p.id }; let best = null, bd = 40; for (const it of ITEMS) { const d = Math.hypot(it.x * T + 12 - x, it.y * T - 14 - y); if (!it.off && d < bd) { bd = d; best = it; } } const me = actors[meId]; if (me && Math.hypot(me.sx - x, me.sy - 20 - y) < 34) return { k: 'puesto', at: [me.desk.sx, me.desk.sy], name: 'Usar tu puesto' }; return best; }
 function hoverAt(p) { if (first && view === 'station') { cv.style.cursor = 'grab'; return; } if (view !== 'station' || !S) { cv.style.cursor = 'pointer'; return; } hover = target(p); cv.style.cursor = hover ? 'pointer' : 'default'; }
-function tap(p) { if (view === 'tsunami') return setView('station'); if (!S) return;
+function tap(p) { if (view === 'tsunami') return setView('station'); if (!S || (play && play.still)) return;
   if (first) { const q = FP.pick(...p), a = actors[meId]; if (q.id) return emit('use', 'persona', { id: q.id }); const n = a && World.nearest(Math.floor(q.x / T), Math.floor(q.y / T)); if (n) go(a, n); return; }
   const it = target(p); if (it && it.k === 'persona') return emit('use', 'persona', it); if (it) return walkAndUse(it); const me = actors[meId]; if (!me) return; const [x, y] = toWorld(...p), tx = Math.floor(x / T), ty = Math.floor(y / T), n = World.free(tx, ty) ? [tx, ty] : World.nearest(tx, ty); if (n) { cam.free = false; go(me, n); } }
 
 window.Game = {
-  guest(v) { guest = v; }, rush(a, dt) { toSeat(a); follow(a, dt, .13); }, taken: id => !!actors[id] && taken(actors[id]), get away() { return away; }, set away(v) { away = v || null; },   // for alien.js and ui.js
+  guest(v) { guest = v; }, get playing() { return play; }, play(v) { play = v || null; stick = null; keys.clear(); if (!play) { cam.tz = meId ? homeZoom() : fitZoom(); return; } setFirst(false); setScene(false); watch(null); setView('station'); cam.free = false; near = null; emit('prompt', null); resize(); cam.tz = zoomSteps().filter(z => cv.width / z >= 250).pop() || homeZoom(); },
+  put(q, sit) { const a = actors[meId]; if (!a) return; Object.assign(a, { x: q.x, y: q.y, dir: q.dir, path: [], then: null, goal: null, goingHome: false, seat: false, sofa: null, chair: sit ? q : null }); if (!sit) rise(a); cam.free = false; cam.x = a.x; cam.y = a.y - 14; fade = 1; },   // straight to that place, without walking
+  rush(a, dt) { toSeat(a); follow(a, dt, .13); }, taken: id => !!actors[id] && taken(actors[id]), get away() { return away; }, set away(v) { away = v || null; },   // for alien.js and ui.js
   calm, on, sync, setView, setFirst, setScene, watch, sitAt, react, say, sign, pads, show, zoom, use: () => use(near), pts, lvl, working, audited, asleep, clean, lookOf, actors, mini, cam, ITEMS,
   get state() { return S; }, get view() { return view; }, get me() { return meId; }, get room() { return meId ? roomId : ''; }, sendHome(id) { const a = actors[id]; if (a && id !== meId) { a.live = null; a.sofa = a.chair = null; a.role = ''; a.flag = false; toSeat(a); } }, get first() { return first; }, get scene() { return scene; }, get tele() { return !!tele; }, get ang() { return ang; }, get near() { return near; }, get overview() { return cam.tz <= fitZoom() * 1.05; },
   enter(id) { if (first) setFirst(false); setScene(false); watch(null); meId = id && actors[id] ? id : null; near = null; roomId = ''; const a = actors[meId]; if (a) { a.path = []; a.then = null; a.goingHome = false; a.party = 0; cam.free = false; cam.x = a.x; cam.y = a.y; resize(); cam.tz = homeZoom(); } else { cam.free = true; resize(); cam.tz = fitZoom(); } emit('prompt', null); },   // resize first: at the very beginning the canvas has no size yet, and whoever closed the welcome saw the station tiny
   tryLook(id, code) { preview = id && code ? { id, code } : null; },
   walkTo(roomIdent) { let r = World.ROOMS.find(q => q.id === roomIdent); const a = actors[meId]; if (!r) return; if (r.id === 'salon' && a) r = { ...r, y: 35, h: 4 };   // by the door, not on the stage
-    setScene(false); watch(null); if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
-  useItem(k) { const L = ITEMS.filter(i => i.k === k), a = actors[meId], d = i => Math.hypot(i.x * T - a.x, i.y * T - a.y); if (!L.length) return; if (view !== 'station') setView('station'); walkAndUse(a ? L.sort((p, q) => d(p) - d(q))[0] : L[0]); },
+    if (play && play.still) return; setScene(false); watch(null); if (view !== 'station') setView('station'); const taken = (x, y) => Object.values(actors).some(b => { if (b === a) return false; const [bx, by] = tileOf(b); return Math.abs(bx - x) < 2 && Math.abs(by - y) < 2; }); let c = World.nearest(Math.floor(r.x + r.w / 2), Math.floor(r.y + r.h / 2)); for (let i = 0; i < 24; i++) { const x = Math.floor(r.x + 1 + Math.random() * (r.w - 2)), y = Math.floor(r.y + 1 + Math.random() * (r.h - 2)); if (World.free(x, y) && !taken(x, y)) { c = [x, y]; break; } } if (a) { cam.free = false; go(a, c); } else { cam.free = true; cam.x = (r.x + r.w / 2) * T; cam.y = (r.y + r.h / 2) * T; cam.tz = Math.max(cam.tz, homeZoom()); } },
+  useItem(k) { if (play) return; const L = ITEMS.filter(i => i.k === k), a = actors[meId], d = i => Math.hypot(i.x * T - a.x, i.y * T - a.y); if (!L.length) return; if (view !== 'station') setView('station'); walkAndUse(a ? L.sort((p, q) => d(p) - d(q))[0] : L[0]); },
   standUp() { const a = actors[meId]; if (a && (a.chair || a.goal)) rise(a); },
   clearStage() { const a = actors[meId]; if (a && !a.path.length && ((a.x - STAGE.x) / 120) ** 2 + ((a.y - STAGE.y) / 72) ** 2 < 1) go(a, World.nearest(Math.max(2, Math.min(14, Math.floor(a.x / T))), 36)); },   // whoever has no part in it steps aside
   visible(id) { const a = actors[id]; if (!a || view !== 'station') return false; return first ? !!FP.at(a.x, a.y, 30) : inView(a); },
-  walkTo2(id) { const a = actors[meId], b = actors[id]; if (!a || !b) return; if (view !== 'station') setView('station'); setScene(false); cam.free = false; const [x, y] = tileOf(b), d = q => Math.hypot(q[0] * T + 12 - a.x, q[1] * T + 18 - a.y), n = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1]].filter(q => World.free(...q)).sort((p, q) => d(p) - d(q))[0] || World.nearest(x, y); if (n) go(a, n, () => { a.dir = Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? 'r' : 'l') : b.y > a.y ? 'd' : 'u'; }); },
-  focus(id) { const a = actors[id]; if (a) { if (first) setFirst(false); setScene(false); watch(null); cam.free = true; cam.x = a.x; cam.y = a.y; cam.tz = homeZoom(); } }, press(k, v) { v ? keys.add(k) : keys.delete(k); },
+  walkTo2(id) { const a = actors[meId], b = actors[id]; if (!a || !b || play) return; if (view !== 'station') setView('station'); setScene(false); cam.free = false; const [x, y] = tileOf(b), d = q => Math.hypot(q[0] * T + 12 - a.x, q[1] * T + 18 - a.y), n = [[x - 1, y], [x + 1, y], [x, y + 1], [x, y - 1]].filter(q => World.free(...q)).sort((p, q) => d(p) - d(q))[0] || World.nearest(x, y); if (n) go(a, n, () => { a.dir = Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? 'r' : 'l') : b.y > a.y ? 'd' : 'u'; }); },
+  focus(id) { const a = actors[id]; if (a && !play) { if (first) setFirst(false); setScene(false); watch(null); cam.free = true; cam.x = a.x; cam.y = a.y; cam.tz = homeZoom(); } }, press(k, v) { v ? keys.add(k) : keys.delete(k); },
   start() { paintMini(); requestAnimationFrame(frame); },
 };
 })();

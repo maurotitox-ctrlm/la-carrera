@@ -1,12 +1,53 @@
-// First person: the same station seen from the character's eyes. The walls come from the floor plan; the floor and the
-// back walls are cut from the drawn map itself, already lit; people, pets and furniture are the same sprites standing up.
+// First person: a place seen from the character's eyes. The walls come from the floor plan; the floor and the back walls are cut
+// from the drawn map itself, already lit. The furniture is made of solid blocks that stay where they are, dressed with their own
+// drawing; people and pets are the same sprites standing up. make(world) looks at any place with the same parts as World.
 (() => {
+const FULL = 0xff000000, NEAR = 4, PIX = new WeakMap(), SKIN = new WeakMap();
+const fade = (p, f) => FULL | (((p & 0xff00ff) * f >>> 8) & 0xff00ff) | (((p >>> 8 & 255) * f >>> 8) << 8);   // f: 0 to 256
+const tint = (p, r, g, b) => FULL | (((p >>> 16 & 255) * b >>> 8) << 16) | (((p >>> 8 & 255) * g >>> 8) << 8) | ((p & 255) * r >>> 8);
+const over = (q, p, a) => FULL | (((p & 0xff00ff) * a + (q & 0xff00ff) * (256 - a) >>> 8) & 0xff00ff) | (((p >>> 8 & 255) * a + (q >>> 8 & 255) * (256 - a) >>> 8) << 8);
+// the pixels of a drawing, read once. live: it is painted again all the time
+function pix(c, live) { let p = PIX.get(c); if (p && !live) return p; p = { w: c.width, h: c.height, d: new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer) }; PIX.set(c, p); return p; }
+
+// ---------------------------------------------------------------- models: blocks {x0, x1, y0, y1, z0, z1} with what each side shows
+// what a piece of a drawing looks like from its sides, from behind and from above. top: the rows that already show it from above
+function skin(c, [v0, v1], [u0, u1], deep, top) {
+  let m = SKIN.get(c); if (!m) SKIN.set(c, m = new Map()); const key = [v0, v1, u0, u1, deep, top].join(); if (m.has(key)) return m.get(key);
+  const p = pix(c), w = u1 - u0, h = v1 - v0, face = (a, b) => ({ w: a, h: b, d: new Uint32Array(a * b) }), left = face(deep, h), right = face(deep, h), back = face(w, h), lid = face(w, deep), solid = q => q >>> 24 > 127;
+  for (let j = 0; j < h; j++) {
+    const row = (v0 + j) * p.w; let a = -1, b = -1; for (let i = u0; i < u1; i++) if (solid(p.d[row + i])) { if (a < 0) a = i; b = i; } if (a < 0) continue;
+    const at = (i, e) => (i >= a && i <= b && solid(p.d[row + i]) ? p.d[row + i] : p.d[row + e]), L = at(a + 3, a), R = at(b - 3, b);
+    for (let x = 0; x < deep; x++) { const f = !x || x === deep - 1 ? 128 : 214 + (x * 7 + j * 13) % 5 * 5; left.d[j * deep + x] = fade(L, f); right.d[j * deep + x] = fade(R, f); }
+    for (let i = a; i <= b; i++) back.d[j * w + i - u0] = fade(L, i === a || i === b || (i - a) % 24 === 23 ? 120 : 200 + (i * 5 + j * 11) % 4 * 6);
+  }
+  const tops = Array.from({ length: w }, (_, i) => { let j = v0; while (j < v1 && !solid(p.d[j * p.w + u0 + i])) j++; return j; }), first = Math.min(...tops);   // what stands on a table is higher than the table: the lid is only where the drawing reaches the top
+  for (let i = 0; i < w; i++) {
+    const j = tops[i]; if (j === v1 || (!top && j - first > 3)) continue; const q = p.d[Math.min(v1 - 1, j + 2) * p.w + u0 + i], col = solid(q) ? q : p.d[j * p.w + u0 + i];
+    for (let y = 0; y < deep; y++) lid.d[y * w + i] = top ? p.d[(top[0] + Math.floor((y + .5) * (top[1] - top[0]) / deep)) * p.w + u0 + i] : fade(col, !y || y === deep - 1 ? 150 : 236 + (i * 3 + y * 7) % 3 * 6);
+  }
+  const s = { left, right, back, lid, low: top || first === v1 ? 0 : (first - v0) / h }; m.set(key, s); return s;
+}
+const box = L => { const x0 = Math.min(...L.map(q => q.x0)), x1 = Math.max(...L.map(q => q.x1)), y0 = Math.min(...L.map(q => q.y0)), y1 = Math.max(...L.map(q => q.y1)); return { solid: L, x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.hypot(x1 - x0, y1 - y0) / 2 }; };
+// o = {c: its drawing, x: left edge, at: where its front touches the floor, tall, deep, form}. form: the pieces it is made of, each with
+// v: its rows in the drawing, u: its columns, y: from how far back to how far forward, z: its height if the rows do not say it, top
+function solid(o) {
+  const c = o.c, k = o.tall / c.height; return box((o.form || [{}]).map(q => { const v = q.v || [0, c.height], u = q.u || [0, c.width], [b, f] = q.y || [o.deep || 18, 0], z = q.z || [(c.height - v[1]) * k, (c.height - v[0]) * k]; return { x0: o.x + u[0], x1: o.x + u[1], y0: o.at - b, y1: o.at - f, z0: z[0], z1: z[1], front: pix(c), u, v, ...skin(c, v, u, Math.max(3, Math.round(b - f)), q.top) }; }));
+}
+const plains = {}, rgb = s => { const n = parseInt(s.slice(1), 16); return (FULL | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; };
+function plain(col) { if (plains[col]) return plains[col]; const p = rgb(col), t = { w: 12, h: 12, d: new Uint32Array(144) }; for (let i = 0; i < 144; i++) { const x = i % 12, y = i / 12 | 0; t.d[i] = fade(p, y === 11 || x === 11 ? 140 : !x || !y ? 256 : 212); } return plains[col] = t; }
+const slab = (x0, x1, y0, y1, z0, z1, col, o) => { const t = plain(col); return { x0, x1, y0, y1, z0, z1, front: t, left: t, right: t, back: t, lid: t, ...o }; };
+function chair(x, y, dir, c, trim) {   // it looks towards dir, with the back behind
+  const [a, b] = { r: [1, 0], l: [-1, 0], d: [0, 1], u: [0, -1] }[dir], back = (from, to, z0, z1, col) => { const p = [x + a * from, x + a * to], q = [y + b * from, y + b * to]; return slab(a ? Math.min(...p) : x - 9, a ? Math.max(...p) : x + 9, b ? Math.min(...q) : y - 9, b ? Math.max(...q) : y + 9, z0, z1, col); };
+  return box([slab(x - 2, x + 2, y - 2, y + 2, 0, 8, '#22252a'), slab(x - 9, x + 9, y - 8, y + 8, 8, 11.5, c), back(-9, -6, 11.5, 24, c), back(-9.5, -5.5, 24, 26, trim)]);
+}
+const table = (x, y, rx, ry, tall, col) => box([slab(x - 7, x + 7, y - 5, y + 5, 0, tall - 3.5, '#3a2517'), slab(x - rx, x + rx, y - ry, y + ry, tall - 3.5, tall, col, { round: true })]);
+
+function make(World) {
 const { T, W, H, PW, PH, isFloor, face } = World, WALL = 48, BAND = 3 * T;
 const buf = document.createElement('canvas'), bx = buf.getContext('2d');
 let w = 0, h = 0, K = 1, F = 1, hor = 0, ca = 1, sa = 0, eye = null;   // buffer size, screen pixels per buffer pixel, focal length, horizon, view direction
-let img = null, out = null, zb = null, hi = null, lo = null, hits = [];   // pixels; per column: depth of the wall and its first and last row
-let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null;
-const shades = new WeakMap();   // sprite -> its darker, tinted copies
+let img = null, out = null, zb = null, zz = null, hi = null, lo = null, hits = [];   // pixels; per column: depth of the wall and its first and last row; zz: per pixel, depth of what stands in front of it
+let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, lr = 256, lg = 256, lb = 256;   // lr, lg, lb: the light on what is being drawn
 
 function ready() {
   if (ground) return; const c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d', { willReadFrequently: true });
@@ -17,8 +58,7 @@ function ready() {
 const side = id => new Uint32Array(World.wallArt(id).getContext('2d').getImageData(0, 0, 144, WALL).data.buffer);
 const lit = (x, y) => (Math.max(0, Math.min(LH - 1, y >> 2)) * LW + Math.max(0, Math.min(LW - 1, x >> 2))) * 4;   // index of that place in the light map
 const fog = d => 1 / (1 + (d / 620) ** 2);
-const fade = (p, f) => 0xff000000 | (((p & 0xff00ff) * f >>> 8) & 0xff00ff) | (((p >>> 8 & 255) * f >>> 8) << 8);   // f: 0 to 256
-const tint = (p, r, g, b) => 0xff000000 | (((p >>> 16 & 255) * b >>> 8) << 16) | (((p >>> 8 & 255) * g >>> 8) << 8) | ((p & 255) * r >>> 8);
+const shine = (x, y, glow) => { if (glow) { lr = lg = lb = 256; return; } const i = lit(x, y); lr = lamp[i] + 30; lg = lamp[i + 1] + 30; lb = lamp[i + 2] + 30; };
 
 function walls(band) {
   const ex = eye.x / T, ey = eye.y / T, up = WALL - eye.h;
@@ -43,46 +83,84 @@ function planes() {
     const under = y >= hor, d = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5); if (d > 1600) continue;
     let x = eye.x + d * (ca - sa * k0), z = eye.y + d * (sa + ca * k0); const dx = -sa * d / F, dz = ca * d / F, f = fog(d), f8 = f * 256 | 0; let o = y * w;
     if (under) for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= lo[c]) out[o] = fade(ground[(z | 0) * PW + (x | 0)], f8); }
-    else for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= hi[c]) continue; const a = x & 63, b = z & 63, n = (a < 2 || b < 2 ? 13 : a < 4 || b < 4 ? 46 : 31) * f, i = lit(x, z); out[o] = 0xff000000 | Math.min(255, lamp[i + 2] * n / 190) << 16 | Math.min(255, lamp[i + 1] * n / 190) << 8 | Math.min(255, lamp[i] * n / 190); }
+    else for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= hi[c]) continue; const a = x & 63, b = z & 63, n = (a < 2 || b < 2 ? 13 : a < 4 || b < 4 ? 46 : 31) * f, i = lit(x, z); out[o] = FULL | Math.min(255, lamp[i + 2] * n / 190) << 16 | Math.min(255, lamp[i + 1] * n / 190) << 8 | Math.min(255, lamp[i] * n / 190); }
   }
 }
-function shaded(c, x, y, d) {
-  const i = lit(x, y - 8), f = fog(d) / 32, r = lamp[i] * f | 0, g = lamp[i + 1] * f | 0, b = lamp[i + 2] * f | 0, key = r << 6 | g << 3 | b; let m = shades.get(c); if (!m) shades.set(c, m = new Map()); let o = m.get(key); if (o) return o;
-  o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const q = o.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'multiply'; q.fillStyle = `rgb(${r * 32 + 28},${g * 32 + 28},${b * 32 + 28})`; q.fillRect(0, 0, o.width, o.height); q.globalCompositeOperation = 'destination-in'; q.drawImage(c, 0, 0);
-  m.set(key, o); return o;
+
+// ---------------------------------------------------------------- blocks
+// a standing plane from a to b, from height z0 to z1, dressed with columns u0 to u1 and rows v0 to v1 of t. k: how much light that side gets
+function panel(ax, ay, bx, by, z0, z1, t, u0, u1, v0, v1, k) {
+  let d0 = (ax - eye.x) * ca + (ay - eye.y) * sa, s0 = (ay - eye.y) * ca - (ax - eye.x) * sa, d1 = (bx - eye.x) * ca + (by - eye.y) * sa, s1 = (by - eye.y) * ca - (bx - eye.x) * sa, t0 = 0, t1 = 1; if (d0 < NEAR && d1 < NEAR) return;
+  if (d0 < NEAR) { t0 = (NEAR - d0) / (d1 - d0); s0 += (s1 - s0) * t0; d0 = NEAR; } else if (d1 < NEAR) { t1 = (NEAR - d0) / (d1 - d0); s1 = s0 + (s1 - s0) * t1; d1 = NEAR; }
+  let x0 = w / 2 + s0 / d0 * F, x1 = w / 2 + s1 / d1 * F; if (x0 > x1) { [x0, x1] = [x1, x0]; [d0, d1] = [d1, d0]; [t0, t1] = [t1, t0]; }
+  const a = Math.max(0, Math.ceil(x0 - .5)), b = Math.min(w, Math.ceil(x1 - .5)), i0 = 1 / d0, i1 = 1 / d1, low = Math.min(u0, u1), top = Math.max(u0, u1) - 1;
+  for (let c = a; c < b; c++) {
+    const m = (c + .5 - x0) / (x1 - x0), iz = i0 + (i1 - i0) * m, d = 1 / iz; if (d > zb[c]) continue; const s = F * iz, ya = hor + (eye.h - z1) * s, yb = hor + (eye.h - z0) * s, y0 = Math.max(0, Math.ceil(ya - .5)), y1 = Math.min(h, Math.ceil(yb - .5)); if (y0 >= y1) continue;
+    const u = Math.max(low, Math.min(top, Math.floor(u0 + (u1 - u0) * (t0 * i0 + (t1 * i1 - t0 * i0) * m) * d))), st = (v1 - v0) / (yb - ya), f = fog(d) * k, r = Math.min(256, lr * f), g = Math.min(256, lg * f), q = Math.min(256, lb * f); let v = v0 + (y0 + .5 - ya) * st, o = y0 * w + c;
+    for (let y = y0; y < y1; y++, v += st, o += w) { if (zz[o] <= d) continue; const p = t.d[Math.min(v1 - 1, v | 0) * t.w + u], al = p >>> 24; if (al > 200) { zz[o] = d; out[o] = tint(p, r, g, q); } else if (al > 16) out[o] = over(out[o], tint(p, r, g, q), al); }
+  }
 }
-// list: {c: canvas or f(view angle), x, y: where it stands, tall: height in world pixels, box: how deep it is (a sofa is
-// narrower from the side), wide: its width when it is not the one of the drawing, lift: height above the floor, glow: gives its own light, foot: empty rows under the feet, near: bias for things that touch, id}. Or {paint: f(context), x, y}: something drawn at that depth, with the coordinates that at() gives
+function lid(q) {   // seen from above
+  const up = eye.h - q.z1 + (q.low || 0) * (q.z1 - q.z0); if (up < .3) return; let near = 1e9, far = -1e9, a = w, b = 0, cut = false;
+  for (const x of [q.x0, q.x1]) for (const y of [q.y0, q.y1]) { const d = (x - eye.x) * ca + (y - eye.y) * sa; near = Math.min(near, d); far = Math.max(far, d); if (d < NEAR) { cut = true; continue; } const c = w / 2 + ((y - eye.y) * ca - (x - eye.x) * sa) / d * F; a = Math.min(a, c); b = Math.max(b, c); }
+  if (far < NEAR) return; if (cut) { a = 0; b = w; } a = Math.max(0, Math.floor(a)); b = Math.min(w, Math.ceil(b)); const y0 = Math.max(0, Math.floor(hor + up * F / far)), y1 = Math.min(h, Math.ceil(hor + up * F / Math.max(NEAR, near))), t = q.lid, W1 = q.x1 - q.x0, H1 = q.y1 - q.y0;
+  for (let y = y0; y < y1; y++) {
+    const d = up * F / (y + .5 - hor); if (!(d > 0)) continue; const k = (a + .5 - w / 2) / F, dx = -sa * d / F, dy = ca * d / F, f = fog(d) * .96, r = Math.min(256, lr * f), g = Math.min(256, lg * f), l = Math.min(256, lb * f); let x = eye.x + d * (ca - sa * k) - q.x0, z = eye.y + d * (sa + ca * k) - q.y0, o = y * w + a;
+    for (let c = a; c < b; c++, o++, x += dx, z += dy) { if (x < 0 || z < 0 || x >= W1 || z >= H1 || d > zb[c] || zz[o] <= d) continue; if (q.round && (2 * x / W1 - 1) ** 2 + (2 * z / H1 - 1) ** 2 > 1) continue; const p = t.d[(z / H1 * t.h | 0) * t.w + (x / W1 * t.w | 0)]; if (p >>> 24 < 128) continue; zz[o] = d; out[o] = tint(p, r, g, l); }
+  }
+}
+function block(q) {
+  const { x0, x1, y0, y1, z0, z1 } = q, f = q.front, u = q.u || [0, f.w], v = q.v || [0, f.h];
+  if (q.round) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2; for (let i = 0; i < 14; i++) { const a = i / 7 * Math.PI, b = (i + 1) / 7 * Math.PI, m = (a + b) / 2, px = cx + rx * Math.cos(m), py = cy + ry * Math.sin(m); if ((eye.x - px) * Math.cos(m) * ry + (eye.y - py) * Math.sin(m) * rx > 0) panel(cx + rx * Math.cos(a), cy + ry * Math.sin(a), cx + rx * Math.cos(b), cy + ry * Math.sin(b), z0, z1, f, 1, 11, 0, f.h, .82 + .16 * Math.sin(m)); } return lid(q); }
+  if (eye.y > y1) panel(x0, y1, x1, y1, z0, z1, f, ...u, ...v, 1); if (eye.y < y0) panel(x1, y0, x0, y0, z0, z1, q.back, 0, q.back.w, 0, q.back.h, .74);
+  if (eye.x < x0) panel(x0, y0, x0, y1, z0, z1, q.left, 0, q.left.w, 0, q.left.h, .84); if (eye.x > x1) panel(x1, y1, x1, y0, z0, z1, q.right, 0, q.right.w, 0, q.right.h, .8); lid(q);
+}
+function blocks(list) {
+  const wide = w / 2 / F; for (const s of list) {
+    if (!s.solid && !s.cross && !s.card) continue; const r = s.r || (s.wide || (s.cross || s.c).width) / 2, dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < -r || d > 1300 || Math.abs(dy * ca - dx * sa) > (d + r) * wide + r * 1.5) continue; shine(s.x, s.y, s.glow);
+    if (s.solid) { for (const q of s.solid) block(q); continue; } const c = s.cross || s.c, p = pix(c, s.live), z = s.lift || 0, k = z + (s.tall || c.height);
+    if (s.card) panel(s.x - r, s.y, s.x + r, s.y, z, k, p, 0, p.w, 0, p.h, 1); else { const a = r * .72; panel(s.x - a, s.y - a, s.x + a, s.y + a, z, k, p, 0, p.w, 0, p.h, .95); panel(s.x - a, s.y + a, s.x + a, s.y - a, z, k, p, 0, p.w, 0, p.h, .9); }
+  }
+}
+
+// ---------------------------------------------------------------- whoever turns with you
+// list: {c: canvas or f(view angle), x, y: where it stands, tall: height in world pixels, wide: its width when it is not the one of
+// the drawing, lift: height above the floor, glow: gives its own light, foot: empty rows under the feet, near: bias for things that
+// touch, live: painted again every time, id}. Fixed things: {solid} from solid(), chair() or table(); {cross: canvas}, two planes that
+// cross, for plants; {card: true, c}, flat against a wall. Or {paint: f(context), x, y}: drawn over the rest, with the coordinates that at() gives
 function stand(list) {
-  const L = []; hits = []; bx.imageSmoothingEnabled = false;
+  const L = []; hits = [];
   for (const s of list) {
-    const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < 9 || d > 1300) continue; if (s.paint) { L.push({ s, d }); continue; } const c = typeof s.c === 'function' ? s.c(Math.atan2(dy, dx)) : s.c; if (!c) continue;
-    const k = F / d, n = Math.hypot(dx, dy), sw = (s.box ? c.width * Math.abs(dy) / n + Math.min(c.width, s.box) * Math.abs(dx) / n : s.wide || c.width) * k, sh = (s.tall || c.height) * k, X = w / 2 + (dy * ca - dx * sa) * k - sw / 2;
-    if (X < w && X + sw > 0) L.push({ s, c, d: d - (typeof s.near === 'function' ? s.near(Math.atan2(dy, dx)) : s.near || 0), X, Y: hor + (eye.h - (s.lift || 0) + (s.foot || 0)) * k - sh, sw, sh });
+    if (s.solid || s.cross || s.card || s.paint) continue; const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < 9 || d > 1300) continue; const c = typeof s.c === 'function' ? s.c(Math.atan2(dy, dx)) : s.c; if (!c) continue;
+    const k = F / d, sw = (s.wide || c.width) * k, sh = (s.tall || c.height) * k, X = w / 2 + (dy * ca - dx * sa) * k - sw / 2;
+    if (X < w && X + sw > 0) L.push({ s, c, z: d, d: d - (typeof s.near === 'function' ? s.near(Math.atan2(dy, dx)) : s.near || 0), X, Y: hor + (eye.h - (s.lift || 0) + (s.foot || 0)) * k - sh, sw, sh });
   }
   L.sort((a, b) => b.d - a.d);
   for (const q of L) {
-    if (q.s.paint) { bx.save(); bx.scale(1 / K, 1 / K); q.s.paint(bx); bx.restore(); continue; }
-    const x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), art = q.s.glow ? q.c : shaded(q.c, q.s.x, q.s.y, q.d), cw = q.c.width; let from = -1, a = w, b = -1;
-    for (let x = x0; x <= x1; x++) {
-      const seen = x < x1 && zb[x] > q.d - 3; if (seen && from < 0) from = x; if (seen || from < 0) continue;
-      const u = Math.max(0, (from - q.X) / q.sw * cw), v = Math.min(cw - u, (x - from) / q.sw * cw); if (v > 0) bx.drawImage(art, u, 0, v, q.c.height, from, Math.round(q.Y), x - from, Math.max(1, Math.round(q.sh))); a = Math.min(a, from); b = x; from = -1;
+    const p = pix(q.c, q.s.live), x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), y0 = Math.max(0, Math.round(q.Y)), y1 = Math.min(h, Math.round(q.Y + q.sh)), ku = p.w / q.sw, kv = p.h / q.sh, d = q.d; let a = w, b = -1; shine(q.s.x, q.s.y - 8, q.s.glow);
+    const f = q.s.glow ? 1 : fog(q.z), r = Math.min(256, lr * f), g = Math.min(256, lg * f), l = Math.min(256, lb * f);
+    for (let x = x0; x < x1; x++) {
+      if (zb[x] <= d - 3) continue; const u = Math.min(p.w - 1, (x + .5 - q.X) * ku | 0); a = Math.min(a, x); b = x + 1; let o = y0 * w + x, v = Math.max(0, (y0 + .5 - q.Y) * kv);
+      for (let y = y0; y < y1; y++, o += w, v += kv) { if (zz[o] < d) continue; const c = p.d[Math.min(p.h - 1, v | 0) * p.w + u], al = c >>> 24; if (al > 200) { zz[o] = d; out[o] = tint(c, r, g, l); } else if (al > 8) out[o] = over(out[o], tint(c, r, g, l), al); }
     }
     if (b >= 0 && (q.s.id || q.s.item)) hits.unshift({ id: q.s.id, item: q.s.item, x0: a * K, x1: b * K, y0: q.Y * K, y1: (q.Y + q.sh) * K });   // nearest first
   }
 }
 function draw(cv, cx, e, list, band) {
   ready(); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
-  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
-  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); bx.putImageData(img, 0, 0); stand(list);
+  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
+  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); blocks(list); stand(list); bx.putImageData(img, 0, 0);
+  for (const s of list) if (s.paint && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { bx.save(); bx.scale(1 / K, 1 / K); s.paint(bx); bx.restore(); }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, w * K, h * K);
 }
-// where a point of the station lands on the screen; null when it is behind, outside or hidden by a wall
+// where a point of the place lands on the screen; null when it is behind, outside or hidden by a wall
 function at(x, y, up = 0) { const dx = x - eye.x, dy = y - eye.y, d = dx * ca + dy * sa; if (d < 9) return null; const k = F / d, sx = w / 2 + (dy * ca - dx * sa) * k, c = Math.floor(sx); return c < 0 || c >= w || zb[c] < d - 5 ? null : { x: sx * K, y: (hor + (eye.h - up) * k) * K, k: k * K, d }; }
 // what is under a tap: someone or something, or else that place on the floor
 function pick(px, py) {
   const q = hits.find(o => px >= o.x0 - 3 * K && px <= o.x1 + 3 * K && py >= o.y0 && py <= o.y1); if (q) return q;
   const c = Math.max(0, Math.min(w - 1, px / K | 0)), y = py / K - hor, k = (c + .5 - w / 2) / F, d = Math.max(4, y > 1 ? Math.min(eye.h * F / y, zb[c] - 12) : zb[c] - 12); return { x: eye.x + d * (ca - sa * k), y: eye.y + d * (sa + ca * k) };
 }
-window.FP = { draw, at, pick };
+return { draw, at, pick };
+}
+window.FP = { ...make(window.World), make, solid, chair, table, slab, box };
 })();
