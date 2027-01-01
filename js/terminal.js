@@ -39,7 +39,11 @@ function rich(x) {
 }
 const hour = t => { const d = new Date(t), h = d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : `${d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}, ${h}`; };
 const papers = l => (l.f || []).filter(f => /^[\w-]+\/[\w.-]+$/.test(f)).map(f => `<a class="btn" href="${Live.paper(f)}" download>${esc(f.split('/')[1])}</a>`).join('');
-const line = l => `<article class="${{ yo: 'me', ag: 'ag', no: 'no' }[l.who]}" data-n="${l.n}"><p class="by">${l.who === 'yo' ? (mine() ? 'Tú' : esc(nm(who))) : l.who === 'ag' ? (mine() ? 'Tu agente' : `Agente de ${esc(nm(who))}`) : 'No se hizo'}<time>${hour(l.t)}</time>${l.who === 'ag' ? `<button class="lnk" data-a="copy" data-n="${l.n}">Copiar</button>` : ''}</p>${rich(l.x)}${l.f ? `<div class="row">${papers(l)}</div>` : ''}</article>`;
+// what the agent did, in order. The words come from it: they are always shown as text
+const DID = { lee: 'Lee el adjunto', turno: 'Espera su turno', busca: 'Busca', abre: 'Abre', archivo: 'Lee un archivo', usa: 'Usa una herramienta', revisa: 'Revisa su respuesta', grok: 'Grok Bot hace este pedido' };
+const did = ([k, x], now) => `<li${now ? ' class="now"' : ''}>${DID[k] || 'Trabaja'}${x ? `: <span>${esc(x)}</span>` : k === 'abre' ? ' una página' : ''}</li>`;
+const past = l => (l.p && l.p.length ? `<details class="tdid"><summary>${l.p.length === 1 ? 'Ver el paso que dio' : `Ver los ${l.p.length} pasos que dio`}</summary><ol>${l.p.map(q => did(q)).join('')}</ol></details>` : '');
+const line = l => `<article class="${{ yo: 'me', ag: 'ag', no: 'no' }[l.who]}" data-n="${l.n}"><p class="by">${l.who === 'yo' ? (mine() ? 'Tú' : esc(nm(who))) : l.who === 'ag' ? (mine() ? 'Tu agente' : `Agente de ${esc(nm(who))}`) : 'No se hizo'}<time>${hour(l.t)}</time>${l.who === 'ag' ? `<button class="lnk" data-a="copy" data-n="${l.n}">Copiar</button>` : ''}</p>${rich(l.x)}${l.f ? `<div class="row">${papers(l)}</div>` : ''}${past(l)}</article>`;
 
 // ---------------------------------------------------------------- the parts of the screen. What someone is typing stays untouched
 function frame() {
@@ -50,7 +54,7 @@ function frame() {
     if ($('tc')) $('tc').onclick = () => (else_ ? Live.resume() : UI.join()); $('tg').onclick = () => UI.agent(); return false;
   }
   deco = null; UI.show('terminal', titled(styleOf(who)), `<aside class="tside" id="ts"><label class="f">De quién<select id="tp">${people.map(p => `<option value="${esc(p.id)}" ${p.id === who ? 'selected' : ''}>${esc(p.id === G.me ? `${nm(p.id)} (tú)` : nm(p.id))}</option>`).join('')}</select></label>${own ? '<button class="btn main" data-s="">Nueva sesión</button>' : ''}<div class="tlist" id="tl"></div>${own ? '<div class="row"><button class="btn" id="tz">Personalizar</button><button class="btn" id="tm">Puntos, idea y estado</button></div>' + UI.hermes() : ''}</aside>
-  <section class="tmain"><div class="thead" id="th"></div><div class="tlines" id="tlog" tabindex="0" role="log" aria-label="Conversación"></div><p class="tstate" id="tw" role="status"></p><form class="tform" id="tf"></form></section>`, true);
+  <section class="tmain"><div class="thead" id="th"></div><div class="tlines" id="tlog" tabindex="0" role="log" aria-label="Conversación"></div><ol class="tsteps" id="tpasos" aria-label="Lo que hace el agente ahora" hidden></ol><p class="tstate" id="tw" role="status"></p><form class="tform" id="tf"></form></section>`, true);
   drawn = ''; wear(); if ($('tz')) $('tz').onclick = restyle; $('tp').onchange = e => open(e.target.value); $('ts').onclick = e => { const b = e.target.closest('[data-s]'); if (b) pick(b.dataset.s); }; if ($('tm')) $('tm').onclick = () => UI.agent('progreso');
   $('th').onclick = $('tlog').onclick = e => { const b = e.target.closest('[data-a]'); if (b) DO[b.dataset.a](b); }; $('th').onsubmit = e => { e.preventDefault(); rename(); }; $('tf').onsubmit = e => { e.preventDefault(); send(); }; return true;
 }
@@ -70,6 +74,10 @@ function lines(end) {
   const html = S ? `${S.more ? '<button class="btn" data-a="more">Ver mensajes anteriores</button>' : ''}${S.lines.map(line).join('')}` : id || !list ? '' : mine() ? `<div class="tnew"><p class="big">¿Qué necesitas?</p><p>Escríbelo abajo. Tu agente busca en la web, redacta, compara y arma documentos, y responde aquí.</p><div class="opts">${UI.starts.map(([n], i) => `<button data-a="start" data-i="${i}">${n}</button>`).join('')}</div></div>` : '<p class="mut">Elige una sesión para leerla.</p>';
   if (html !== drawn) { drawn = html; v.innerHTML = html; } const a = v.querySelectorAll('article'), z = a[a.length - 1]; if (low && z) v.scrollTop = z.offsetTop - 14;   // a long answer is read from its beginning
 }
+function steps() {   // the last four, with the one that is going on at the end. Between two tools, the agent thinks or writes
+  const e = $('tpasos'), L = !deco && S && S.wait && S.steps || [], html = L.length ? L.slice(S.on ? -4 : -3).map((q, i, A) => did(q, S.on && i === A.length - 1)).join('') + (S.on ? '' : '<li class="now">Piensa y escribe</li>') : '';
+  if (e.dataset.h !== html) { const v = $('tlog'), low = v.scrollHeight - v.scrollTop - v.clientHeight < 8; e.dataset.h = html; e.innerHTML = html; e.hidden = !html; if (low) v.scrollTop = v.scrollHeight; }
+}
 function state() {
   if (deco) { $('tw').textContent = ''; return; }
   const w = S && S.wait, whose = mine() ? 'Tu agente' : `El agente de ${nm(who)}`, e = $('tw'); e.classList.toggle('off', !up);
@@ -85,7 +93,7 @@ function form() {
   const q = me ? UI.quota(me) : ''; $('tq').textContent = `${q ? `${q} Cada sesión nueva usa una. ` : ''}Tus compañeros conectados pueden leer esta sesión.`;
 }
 const touch = () => matchMedia('(pointer:coarse)').matches, grow = () => { const x = $('tx'); if (!x) return; x.style.height = 'auto'; x.style.height = Math.min(180, x.scrollHeight + 4) + 'px'; }, focus = () => { const x = $('tx'); if (x && !touch() && !side) x.focus(); };
-function paint(end) { if (!shown()) return; sessions(); head(); lines(end); state(); form(); }
+function paint(end) { if (!shown()) return; sessions(); head(); lines(end); steps(); state(); form(); }
 
 // ---------------------------------------------------------------- trying on how it looks. Nobody else sees it until it is saved
 const picks = (k, name, L, now) => `<fieldset><legend>${name}</legend><div class="opts">${Object.entries(L).map(([v, q]) => `<button type="button" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${v === now}">${k === 'c' ? `<i class="ink" style="--c:${q[1]}"></i>${q[0]}` : q}</button>`).join('')}</div></fieldset>`;
