@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T02:33:37-05:00",
+  "updated": "2027-01-01T02:34:39-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -265,7 +265,7 @@
       "skin": "#b97c52",
       "idea": "",
       "ideaStatus": "sin idea",
-      "status": "Trabajando: resumen de la promoción de chat gpt…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -273,10 +273,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T02:33:35-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "resumen de la promoción de chat gpt",
       "workingSince": "2027-01-01T02:33:37-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T02:34:39-05:00",
+          "kind": "tarea",
+          "task": "resumen de la promoción de chat gpt",
+          "ok": true,
+          "text": "Sobre la promo de ChatGPT Business que compartió Nruto_Marin: *el primer mes sale en US$0 si tu cuenta califica, pide tarjeta y después se renueva a US$25 al mes por puesto Standard.* OpenAI confirma que hay una prueba de un mes, pero no todas las cuentas la reciben. No pude confirmar que los enlaces del grupo sigan dando $0 hoy.\n\n*Las dos versiones*\n• *5 puestos gratis:* es la que describe OpenAI, para un espacio Business nuevo (help.openai.com). Si dejas los 5, la renovación mensual sería de US$125.\nhttps://chatgpt.com/?promo_campaign=team-1-month-free\n• *1 puesto con código:* la publica aipromonow.com, no la vi en OpenAI. Allá 12 votos dicen que funciona y 3 que venció. A Nruto_Marin no le sirvió.\nhttps://chatgpt.com/pricing/offers?promoCode=WTHH7YCT5WGTRD6H\n\n*Cómo tomarla*\n1. Entra con tu cuenta y elige solo puestos Standard. Premium cuesta US$125 al mes y no entra en la prueba.\n2. Paga solo si el total de hoy dice $0. Si sale el precio normal, tu cuenta no califica y soporte no puede cambiarlo.\n3. Anota la fecha de renovación y cancela antes. Si ya pagas Plus, esa suscripción sigue activa y se cobra aparte.\n\n*Ojo con lo que se dijo en el chat*\n• Incluye Codex, pero con límites: no es ilimitado. El modo Fast sin consumo extra iba hasta ayer, 31 de diciembre.\n• No te recomiendo crear multicuentas: OpenAI puede cancelar pruebas y cuentas si sospecha mal uso (help.openai.com).",
+          "summary": "Sobre la promo de ChatGPT Business que compartió Nruto_Marin: *el primer mes sale en US$0 si tu cuenta califica, pide tarjeta y después se r",
+          "secs": 62,
+          "tools": 10
+        },
         {
           "t": "2026-12-22T20:54:48-05:00",
           "kind": "tarea",
@@ -467,11 +477,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T02:14:39-05:00",
-      "who": "mauro",
-      "text": "le pidió a Grok Bot: how verifiable is this https://www.instagram.com/reel/Dhj5vCGxqwp/?jpl"
-    },
     {
       "t": "2026-12-30T02:18:28-05:00",
       "who": "mauro",
@@ -866,6 +871,11 @@
       "t": "2027-01-01T02:33:35-05:00",
       "who": "jhon",
       "text": "🛠️ delegó a su Arquitecto: resumen de la promoción de chat gpt"
+    },
+    {
+      "t": "2027-01-01T02:34:39-05:00",
+      "who": "jhon",
+      "text": "📦 entregó: resumen de la promoción de chat gpt"
     }
   ],
   "grok": {},
