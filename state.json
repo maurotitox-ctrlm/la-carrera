@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:45:22-05:00",
+  "updated": "2027-01-01T00:48:14-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,17 +53,17 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Trabajando: Sigue la conversación…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T00:44:20-05:00",
-      "working": false,
-      "workingOn": "como va el proceso de Hermes , cual es su estatus ? ya terminó sus tareas ?",
-      "workingSince": "2027-01-01T00:44:23-05:00",
+      "lastActive": "2027-01-01T00:48:13-05:00",
+      "working": true,
+      "workingOn": "Sigue la conversación",
+      "workingSince": "2027-01-01T00:48:14-05:00",
       "deliverables": [
         {
           "t": "2027-01-01T00:45:22-05:00",
@@ -463,11 +463,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-29T22:13:19-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: dime tres nombres para una barbería en Pasto"
-    },
-    {
       "t": "2026-12-29T22:14:07-05:00",
       "who": "mauro",
       "text": "publicó una entrega para el equipo"
@@ -861,6 +856,11 @@
       "t": "2027-01-01T00:45:22-05:00",
       "who": "mauro",
       "text": "📦 entregó: como va el proceso de Hermes , cual es su estatus ? ya termi"
+    },
+    {
+      "t": "2027-01-01T00:48:13-05:00",
+      "who": "mauro",
+      "text": "conversa con su agente"
     }
   ],
   "grok": {},
