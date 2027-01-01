@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:15:35-05:00",
+  "updated": "2027-01-01T11:16:08-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -192,6 +192,16 @@
       "workingSince": "2027-01-01T11:15:35-05:00",
       "deliverables": [
         {
+          "t": "2027-01-01T11:16:08-05:00",
+          "kind": "tarea",
+          "task": "que tal son tus benchmarks en el área de procesamiento de información y análisis de casos legales migratorios + chatbot",
+          "ok": true,
+          "text": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE. UU., se actualizó el 21 de diciembre y Grok 5 salió el 31. El Grok más nuevo ahí es 4.7: puesto 13 de 29, con 68,05%. Arriba está Claude Fable 5.1, con 75,44% (vals.ai).\n\n*Migración*\n• Grok 4.7 quedó 7,4 puntos abajo de Fable 5.1 y costó unos 0,24 dólares por pregunta, contra 2,11 (vals.ai).\n• Le fue mejor con estudiantes internacionales (87,2%) que con estatus frágil, como DACA o TPS (53,3%).\n• La prueba cubre visas de estudio y trabajo, no asilo ni cortes de inmigración. El mejor modelo dio una respuesta completa solo en 26,3% de las preguntas (vals.ai).\n\n*Procesamiento de información*\n• En OfficeQA Pro V2, razonar sobre documentos de oficina, Grok 5 marca 78,9%, igual que Gemini 4 Neon y arriba de GPT-6.3 Astra (74,4%) y Claude Opus 5.6 (68,9%). Es la tabla de lanzamiento (spacexsi.com).\n• Artificial Analysis lo pone primero en AA-Briefcase, trabajo de conocimiento, con 1822 Elo, y le mide 6% de alucinaciones en AA-Omniscience (artificialanalysis.ai).\n\n*Chatbot y trabajo legal*\n• En Harvey LAB 2.0, tareas legales largas, Grok 5 tiene 2186 y Claude Opus 5.6 tiene 2219, según la misma tabla de lanzamiento (spacexsi.com).\n• No encontré un benchmark de Grok 5 como chatbot de estatus de casos. En SupportBench, soporte al cliente, Grok 4.6 sacó 86,5 de 100, segundo de siete, con 3,9% de fallos graves; Grok 5 no está (chatthing.ai).\n\nPara tu chatbot de estatus, el dato del caso sale del CRM. Para analizar el caso migratorio, el número público que hay es el de Grok 4.7, a mitad de tabla.\n\nBots usados además de mí: 0.",
+          "summary": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE.",
+          "secs": 152,
+          "tools": 0
+        },
+        {
           "t": "2026-12-31T20:47:12-05:00",
           "kind": "tarea",
           "task": "frente a Claude porque no eres superior en el uso legal? Tienes ZDR?. Que tan bueno eres en seguridad??",
@@ -240,16 +250,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 143,
           "tools": 30
-        },
-        {
-          "t": "2026-12-31T14:27:44-05:00",
-          "kind": "tarea",
-          "task": "busca que opciones podemos usar para tener un sistema de IA seguro con ZDR para firmas especializadas en migración y per",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 270,
-          "tools": 49
         }
       ],
       "ideaPdf": true,
@@ -482,11 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T10:20:59-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-30T10:23:54-05:00",
       "who": "mauro",
@@ -881,10 +876,13 @@
       "t": "2027-01-01T11:15:34-05:00",
       "who": "esteban",
       "text": "🛠️ delegó a su Arquitecto: en términos de privacidad cuales serían las ventajas de grok frente a"
+    },
+    {
+      "t": "2027-01-01T11:16:08-05:00",
+      "who": "esteban",
+      "text": "📦 entregó con Grok Bot: que tal son tus benchmarks en el área de procesamiento de in"
     }
   ],
-  "grok": {
-    "esteban": "2027-01-01T11:13:00-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
