@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T11:22:07-05:00",
+  "updated": "2027-01-01T17:13:42-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -186,11 +186,21 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T11:20:55-05:00",
+      "lastActive": "2027-01-01T17:11:47-05:00",
       "working": false,
       "workingOn": "Cual es el mejor modelo?",
       "workingSince": "2027-01-01T11:18:57-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T17:13:42-05:00",
+          "kind": "tarea",
+          "task": "X te paga por publicar?",
+          "ok": true,
+          "text": "Esteban, *sí, X paga por publicar, pero no por cualquier post*. Hoy lo hace con *Original Content Rewards*: necesitas Premium, 500 seguidores verificados y 500.000 impresiones de usuarios verificados en el Home Timeline en los últimos 90 días, y X tiene que aprobar tu solicitud. Colombia está en la lista de países (help.x.com).\n\n*Qué cambió*\n• El programa anterior, Creator Revenue Sharing, cerró el 7 de septiembre de 2026. Pedía 5 millones de impresiones orgánicas en 3 meses. El nuevo pide 500.000, solo del Home Timeline de usuarios verificados, y las impresiones de respuestas no cuentan (help.x.com).\n\n*Para entrar*\n• 18 años o más, cuenta personal o de empresa, y Premium, Premium+ o Premium Business. Basic no está en esa lista (help.x.com).\n• Contenido original. No cuentan copias, cambios mínimos ni posts creados o publicados de forma automática (help.x.com).\n• Cumplir los requisitos no garantiza que te acepten. Si te rechazan, puedes apelar una vez y volver a aplicar a los 42 días (help.x.com).\n\n*Cómo pagan*\n• Por impresiones calificadas: vistas únicas de usuarios Premium en el Home Timeline, con al menos la mitad del post visible. X no publica cuánto paga por vista (help.x.com).\n• Cada dos semanas, con un mínimo de 30 dólares. Fuera de EE. UU. el pago llega por Stripe (help.x.com).\n\n*Otra vía*\n• En Subscriptions no te paga X: te pagan tus seguidores. Pide 2.000 seguidores verificados y 5 millones de impresiones orgánicas en 3 meses. Puedes quedarte hasta con cerca del 97%, menos comisiones de tiendas o de pagos, y el mínimo para cobrar es 50 dólares (help.x.com).\n\nBots usados además de mí: 0.",
+          "summary": "Esteban, *sí, X paga por publicar, pero no por cualquier post*. Hoy lo hace con *Original Content Rewards*: necesitas Premium, 500 seguidore",
+          "secs": 114,
+          "tools": 0
+        },
         {
           "t": "2027-01-01T11:22:07-05:00",
           "kind": "tarea",
@@ -239,16 +249,6 @@
           "text": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE. UU., se actualizó el 21 de diciembre y Grok 5 salió el 31. El Grok más nuevo ahí es 4.7: puesto 13 de 29, con 68,05%. Arriba está Claude Fable 5.1, con 75,44% (vals.ai).\n\n*Migración*\n• Grok 4.7 quedó 7,4 puntos abajo de Fable 5.1 y costó unos 0,24 dólares por pregunta, contra 2,11 (vals.ai).\n• Le fue mejor con estudiantes internacionales (87,2%) que con estatus frágil, como DACA o TPS (53,3%).\n• La prueba cubre visas de estudio y trabajo, no asilo ni cortes de inmigración. El mejor modelo dio una respuesta completa solo en 26,3% de las preguntas (vals.ai).\n\n*Procesamiento de información*\n• En OfficeQA Pro V2, razonar sobre documentos de oficina, Grok 5 marca 78,9%, igual que Gemini 4 Neon y arriba de GPT-6.3 Astra (74,4%) y Claude Opus 5.6 (68,9%). Es la tabla de lanzamiento (spacexsi.com).\n• Artificial Analysis lo pone primero en AA-Briefcase, trabajo de conocimiento, con 1822 Elo, y le mide 6% de alucinaciones en AA-Omniscience (artificialanalysis.ai).\n\n*Chatbot y trabajo legal*\n• En Harvey LAB 2.0, tareas legales largas, Grok 5 tiene 2186 y Claude Opus 5.6 tiene 2219, según la misma tabla de lanzamiento (spacexsi.com).\n• No encontré un benchmark de Grok 5 como chatbot de estatus de casos. En SupportBench, soporte al cliente, Grok 4.6 sacó 86,5 de 100, segundo de siete, con 3,9% de fallos graves; Grok 5 no está (chatthing.ai).\n\nPara tu chatbot de estatus, el dato del caso sale del CRM. Para analizar el caso migratorio, el número público que hay es el de Grok 4.7, a mitad de tabla.\n\nBots usados además de mí: 0.",
           "summary": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE.",
           "secs": 152,
-          "tools": 0
-        },
-        {
-          "t": "2026-12-31T20:47:12-05:00",
-          "kind": "tarea",
-          "task": "frente a Claude porque no eres superior en el uso legal? Tienes ZDR?. Que tan bueno eres en seguridad??",
-          "ok": true,
-          "text": "Esteban, frente a Claude *no soy superior en uso legal*: en Harvey LAB 2.0, la prueba legal de la tabla de lanzamiento, Grok 5 marca 2186 y Claude Opus 5.6 marca 2219. Sí quedo por encima de Claude Opus 5.5, que tiene 2031. Esos números los publica la propia empresa (spacexsi.com).\n\n*ZDR:* sí, en la API. Un administrador lo activa para todo el equipo y, con eso, los prompts y las respuestas no se guardan en disco. Si no lo activan, la API guarda las solicitudes cifradas 30 días para auditoría y no las usa para entrenar sin permiso (x.ai). Con ZDR no se pueden usar Files, Collections, Batch ni el historial que el servidor guarda de la conversación. Grok 5 beta solo está disponible por API para equipos enterprise seleccionados (docs.grok.com).\n\n*Seguridad del servicio:* declaran SOC 2 Type 2 e ISO 27001, cifrado en tránsito y en reposo, y SSO, SCIM y roles (spacexsi.com). Para HIPAA hay que pedir un BAA con un cuestionario; no es automático (x.ai).\n\n*Seguridad como capacidad:* en DeepCVE, prueba de ciberseguridad, Grok 5 marca 58,1%. Claude Opus 5.6 no tiene puntaje ahí, así que no se puede decir quién gana contra ese modelo (spacexsi.com).\n\n*Para tu chatbot de estatus:* la brecha legal con Opus 5.6 es pequeña, pero Claude sigue arriba. En ZDR, Grok lo prende el admin. Opus 5.6 pide 30 días de retención, salvo empresas elegibles y solo para uso interno o productos donde el usuario no le escribe al modelo (platform.claude.com). Creo que un chatbot de clientes no entra en esa excepción.",
-          "summary": "Esteban, frente a Claude *no soy superior en uso legal*: en Harvey LAB 2.0, la prueba legal de la tabla de lanzamiento, Grok 5 marca 2186 y",
-          "secs": 221,
           "tools": 0
         }
       ],
@@ -482,16 +482,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T11:58:54-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
-    {
-      "t": "2026-12-30T12:02:35-05:00",
-      "who": "mauro",
-      "text": "📦 entregó: Respuesta en la conversación"
-    },
     {
       "t": "2026-12-30T12:08:09-05:00",
       "who": "juez",
@@ -881,6 +871,16 @@
       "t": "2027-01-01T11:22:07-05:00",
       "who": "esteban",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2027-01-01T17:11:47-05:00",
+      "who": "esteban",
+      "text": "le pidió a Grok Bot: X te paga por publicar?"
+    },
+    {
+      "t": "2027-01-01T17:13:42-05:00",
+      "who": "esteban",
+      "text": "📦 entregó con Grok Bot: X te paga por publicar?"
     }
   ],
   "grok": {},
