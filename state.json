@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:56:01-05:00",
+  "updated": "2027-01-01T01:09:54-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,14 +53,14 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: entra a este link : https://chatgpt.co…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T00:55:00-05:00",
+      "lastActive": "2027-01-01T01:09:54-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T00:55:01-05:00",
@@ -463,11 +463,6 @@
   ],
   "feed": [
     {
-      "t": "2026-12-29T23:38:17-05:00",
-      "who": "esteban",
-      "text": "🛠️ delegó a su Arquitecto: podrías hacer un brainstorm para ideas similares combinando el formato"
-    },
-    {
       "t": "2026-12-29T23:40:53-05:00",
       "who": "esteban",
       "text": "📦 entregó: podrías hacer un brainstorm para ideas similares combinando"
@@ -861,8 +856,15 @@
       "t": "2027-01-01T00:56:01-05:00",
       "who": "mauro",
       "text": "📦 entregó: Respuesta en la conversación"
+    },
+    {
+      "t": "2027-01-01T01:09:54-05:00",
+      "who": "mauro",
+      "text": "le pidió a Grok Bot: entra a este link : https://chatgpt.com/pricing/offers?promoCode=WTHH7"
     }
   ],
-  "grok": {},
+  "grok": {
+    "mauro": "2027-01-01T01:09:54-05:00"
+  },
   "grok4": []
 }
