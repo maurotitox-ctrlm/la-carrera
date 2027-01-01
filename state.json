@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:48:14-05:00",
+  "updated": "2027-01-01T00:48:51-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -53,7 +53,7 @@
       "skin": "#e0ac7e",
       "idea": "Una persona de confianza en Cali: acompañante bilingüe para extranjeros que vienen solos a",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: Sigue la conversación…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -61,10 +61,20 @@
         "cop": 0
       },
       "lastActive": "2027-01-01T00:48:13-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T00:48:14-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T00:48:51-05:00",
+          "kind": "tarea",
+          "task": "Respuesta en la conversación",
+          "ok": true,
+          "text": "*Reintento hecho: Hermes sigue encendido y sin tareas; el problema de la sesión grande sigue igual. Lo del token de Anthropic no pude confirmarlo en este reintento.*\n\n*Lo que confirmé ahora*\n• El api_server figura conectado. El estado de WhatsApp y Telegram no lo pude ver completo en esta revisión. Telegram sigue con cortes de red cortos en el log (el último a las 00:45); antes se reconectaba solo.\n\n*Lo que sigue fallando*\n• No verifiqué en este reintento si el token OAuth de Anthropic sigue revocado (no aparece ningún error 401 en lo que leí) ni si hay un respaldo (fallback) configurado. Falta comprobarlo.\n\n*Siguiente paso:* dime si quieres que revise la configuración y los errores 401 a fondo o que deje un fallback configurado; no toqué la configuración.",
+          "summary": "Reintento hecho: Hermes sigue encendido y sin tareas; el problema de la sesión grande sigue igual. Lo del token de Anthropic no pude confir",
+          "secs": 37,
+          "tools": 6
+        },
         {
           "t": "2027-01-01T00:45:22-05:00",
           "kind": "tarea",
@@ -114,16 +124,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 129,
           "tools": 20
-        },
-        {
-          "t": "2026-12-31T12:20:02-05:00",
-          "kind": "tarea",
-          "task": "rehacer el logo de Astra Advisors como imagen PNG, fiel a la foto de la moneda que mandó Esteban.",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 31,
-          "tools": 0
         }
       ],
       "auditing": false,
@@ -462,11 +462,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T22:14:07-05:00",
-      "who": "mauro",
-      "text": "publicó una entrega para el equipo"
-    },
     {
       "t": "2026-12-29T23:29:15-05:00",
       "who": "mauro",
@@ -861,6 +856,11 @@
       "t": "2027-01-01T00:48:13-05:00",
       "who": "mauro",
       "text": "conversa con su agente"
+    },
+    {
+      "t": "2027-01-01T00:48:51-05:00",
+      "who": "mauro",
+      "text": "📦 entregó: Respuesta en la conversación"
     }
   ],
   "grok": {},
