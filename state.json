@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T20:23:05-05:00",
+  "updated": "2026-12-31T20:26:54-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -179,7 +179,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Trabajando: que tan extendido está el uso de grok en…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -187,10 +187,20 @@
         "cop": 0
       },
       "lastActive": "2026-12-31T20:19:49-05:00",
-      "working": true,
+      "working": false,
       "workingOn": "que tan extendido está el uso de grok en lawfirms?",
       "workingSince": "2026-12-31T20:19:51-05:00",
       "deliverables": [
+        {
+          "t": "2026-12-31T20:26:54-05:00",
+          "kind": "tarea",
+          "task": "que tan extendido está el uso de grok en lawfirms?",
+          "ok": true,
+          "text": "Esteban, sobre el uso de Grok en law firms: *por lo que vi, es marginal.* No encontré ninguna encuesta que le dé un porcentaje, ni una firma grande que diga públicamente que lo usa. No aparece entre las herramientas que destacan las reseñas de las dos encuestas que revisé. Los informes completos no los pude leer, así que no puedo decirte que sea cero.\n\n*Lo que sí usan o están explorando* (ILTA 2026, más de 500 firmas, lawnext.com)\n• Microsoft 365 Copilot 76%, CoCounsel 44%, Claude 44%, Harvey 43%, ChatGPT Enterprise 22%.\n• En firmas de menos de 50 abogados: Copilot 59%, Claude 42%, CoCounsel 40%.\n• *Abogados en Texas:* el 62% usa IA y, de ellos, el 63% usa ChatGPT (blog.texasbar.com).\n\n*Por qué creo que va atrás*\n• *Llegó tarde:* Grok Business salió el 30 de diciembre de 2025, a $30 por usuario al mes (x.ai).\n• *No lo vi en Harvey:* sus notas de modelos mencionan OpenAI, Anthropic, Google y, desde agosto, Mistral. Grok no aparece (help.harvey.ai).\n\n*A su favor:* Grok 5 salió hoy en beta y en la prueba legal de Harvey marca 2186 puntos, contra 2219 de Claude Opus 5.6 y 1996 de GPT-6.3 Astra. Grok 4.7 tenía 1590. Es la tabla que publica la propia empresa (x.ai), así que tómala con cautela.\n\n*Para tu chatbot:* yo no pondría Grok como argumento de venta. Copilot o Claude les van a sonar más conocidos a las firmas.",
+          "summary": "Esteban, sobre el uso de Grok en law firms: *por lo que vi, es marginal.* No encontré ninguna encuesta que le dé un porcentaje, ni una firma",
+          "secs": 423,
+          "tools": 61
+        },
         {
           "t": "2026-12-31T20:06:24-05:00",
           "kind": "tarea",
@@ -240,16 +250,6 @@
           "summary": "Entrega enviada al grupo.",
           "secs": 212,
           "tools": 12
-        },
-        {
-          "t": "2026-12-31T10:22:52-05:00",
-          "kind": "tarea",
-          "task": "Respuesta en la conversación",
-          "ok": true,
-          "text": "Entrega enviada al grupo.",
-          "summary": "Entrega enviada al grupo.",
-          "secs": 32,
-          "tools": 0
         }
       ],
       "ideaPdf": true,
@@ -467,11 +467,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-29T20:22:14-05:00",
-      "who": "mauro",
-      "text": "conversa con su agente"
-    },
     {
       "t": "2026-12-29T20:26:06-05:00",
       "who": "mauro",
@@ -866,6 +861,11 @@
       "t": "2026-12-31T20:23:05-05:00",
       "who": "mauro",
       "text": "📦 entregó con Grok Bot: que tan que tan extendido estás el uso de lawfirms?"
+    },
+    {
+      "t": "2026-12-31T20:26:54-05:00",
+      "who": "esteban",
+      "text": "📦 entregó: que tan extendido está el uso de grok en lawfirms?"
     }
   ],
   "grok": {},
