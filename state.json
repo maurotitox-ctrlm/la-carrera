@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T19:33:33-05:00",
+  "updated": "2027-01-01T19:38:37-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -183,14 +183,14 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "✅ Entrega lista",
+      "status": "Grok Bot: Necesito pensar en que modelo de los s…",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T19:33:33-05:00",
+      "lastActive": "2027-01-01T19:38:37-05:00",
       "working": false,
       "workingOn": "Cual es el mejor modelo?",
       "workingSince": "2027-01-01T11:18:57-05:00",
@@ -487,11 +487,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T15:11:30-05:00",
-      "who": "mauro",
-      "text": "🛠️ delegó a su Arquitecto: haz que tenga música suave y que la voz suene más natural, menos robót"
-    },
     {
       "t": "2026-12-30T15:13:32-05:00",
       "who": "mauro",
@@ -886,8 +881,15 @@
       "t": "2027-01-01T19:33:33-05:00",
       "who": "esteban",
       "text": "cambió su apariencia"
+    },
+    {
+      "t": "2027-01-01T19:38:37-05:00",
+      "who": "esteban",
+      "text": "le pidió a Grok Bot: Necesito pensar en que modelo de los siguientes podría ser usado para"
     }
   ],
-  "grok": {},
+  "grok": {
+    "esteban": "2027-01-01T19:38:37-05:00"
+  },
   "grok4": []
 }
