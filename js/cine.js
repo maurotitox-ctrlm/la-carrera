@@ -8,7 +8,7 @@ let box = null, halt = null;
 
 function play(scenes) {   // [[name, o]]. Answers when the last one is over
   return new Promise(done => {
-    box = document.createElement('div'); box.className = 'nave cine'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Escena'); box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="words" role="status"><p></p></div><button class="btn">Saltar</button>'; document.body.append(box);
+    box = document.createElement('div'); box.className = 'nave cine'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Escena'); box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="words" role="status"><small></small><p></p></div><button class="btn">Saltar</button>'; document.body.append(box);
     const me = box, cv = me.querySelector('canvas'), g = cv.getContext('2d'), buf = Z.canvas(8, 8), b = buf.getContext('2d'), line = me.querySelector('p'), skip = me.querySelector('button'); let i = -1, s = null, raf = 0, last = performance.now(), said = null;
     const end = () => { cancelAnimationFrame(raf); removeEventListener('keydown', key, true); me.remove(); if (box === me) box = null; done(); }, next = t => { if (++i >= scenes.length) return end(); s = { o: scenes[i][1], sc: SCENES[scenes[i][0]], t0: t, did: new Set(), bits: [], m: {}, jolt: 0 }; }, key = e => { if (e.key === 'Escape') { e.preventDefault(); end(); } };
     halt = end; addEventListener('keydown', key, true); skip.onclick = end; skip.focus(); next(last);
@@ -17,7 +17,7 @@ function play(scenes) {   // [[name, o]]. Answers when the last one is over
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (buf.width !== bw || buf.height !== bh) { buf.width = bw; buf.height = bh; s.m = {}; } Snd.level(s.sc.music ?? 1); b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; b.globalCompositeOperation = 'source-over'; b.imageSmoothingEnabled = false; b.fillStyle = '#020304'; b.fillRect(0, 0, bw, bh);
       s.once = (at, f) => { if (k > at && !s.did.has(at)) { s.did.add(at); f(); } }; s.dt = dt; s.jolt = Math.max(0, s.jolt - dt * 2.6); if (s.jolt && !calm.matches) b.translate(Math.round(Math.sin(t * .09) * s.jolt * 7), Math.round(Math.cos(t * .12) * s.jolt * 6)); s.sc.draw(b, bw, bh, k, s, t); b.setTransform(1, 0, 0, 1, 0, 0); b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
       const dark = Math.max(1 - clamp(k / 500), clamp((k - s.sc.len + 700) / 650)); if (dark > 0) { b.fillStyle = `rgba(0,0,0,${dark})`; b.fillRect(0, 0, bw, bh); } const bar = Math.round(bh * (bw > bh ? .09 : .06)); b.fillStyle = '#000'; b.fillRect(0, 0, bw, bar); b.fillRect(0, bh - bar, bw, bar); g.imageSmoothingEnabled = false; g.drawImage(buf, 0, 0, bw * q, bh * q);
-      const now = s.sc.words(s.o).filter(x => k > x[0] && k < x[1]).at(-1), txt = now ? now[2] : ''; if (txt !== said) { said = txt; line.textContent = txt; line.className = now && now[3] || ''; }
+      const now = s.sc.words(s.o).filter(x => k > x[0] && k < x[1]).at(-1), txt = now ? now[2] : ''; if (txt !== said) { said = txt; line.textContent = txt; line.className = now && now[3] || ''; const by = me.querySelector('.words small'); by.textContent = now && now[4] || ''; by.className = line.className; }   // now[4]: who says it
     };
     raf = requestAnimationFrame(frame);
   });
@@ -73,7 +73,7 @@ const jet = (b, x, y, z, t, rot, back) => {   // our ship. back: towards the lef
 const bang = (v = 1) => sfx((a, c, q, n) => { c(q, n, .3 + .25 * v, .3 * v, 900, 'lowpass', 90); a(q, 104, n, .36, .34 * v, 'sine', { to: 34 }); }), fires = (b, s, k, L) => L.forEach(([at, x, y, r], i) => { Z.blast(b, x, y, r, (k - at) / 950, i); s.once(at, () => { s.jolt = Math.max(s.jolt, r / 60); bang(r / 50); }); });   // explosions: when, where and how big
 const SCENES = {
   libera: {   // whoever was freed gets up
-    len: 7800, words: o => [[900, 3000, `${o.mate.name} abre los ojos.`], [3500, 5500, '«Pensé que no venía nadie».'], [5800, 7500, '«Vámonos de aquí».']],
+    len: 7800, words: o => [[900, 3000, `${o.mate.name} abre los ojos.`], [3500, 5500, 'Pensé que no venía nadie.', '', o.mate.name], [5800, 7500, 'Camina. No mires atrás.', '', o.me.name]],
     draw(b, w, h, k, s, t) {
       const o = s.o, z = 2, x = w / 2, y = h * .6; ground(b, w, h, s, o.x, o.y - h * .1 / z, z, '#7c8f8a'); column(b, x + 12, y, 30, '150,255,190', .5 * (1 - ease(k / 2600))); s.once(300, () => Snd.play('rise', { vol: .8 }));
       const sit = k > 2700 && k < 4300, up = k >= 4300, low = o.sprite(o.mate.id, 'l', 'stand'); b.fillStyle = 'rgba(0,0,0,.4)'; b.beginPath(); b.ellipse(x + 14, y + 2, up ? 18 : 34, 6, 0, 0, 7); b.fill(); if (up || sit) put(b, o.sprite(o.mate.id, 'l', sit ? 'sit' : 'stand'), x + 16, y + (sit ? 8 : 0), z); else put(b, low, x + 50, y - 10, z, { rot: -Math.PI / 2 });
@@ -96,7 +96,7 @@ const SCENES = {
     },
   },
   nave: {   // inside: those he has, standing under a mask, and the Emperor looking at them from his window
-    len: 11800, music: 1, words: o => [[1300, 4700, o.lost.length ? 'Los ponen en fila. Les cubren la cara.' : 'La fila está vacía.'], [5400, 8200, o.saved ? 'Falta uno.' : 'Están todos.', 'his'], [8600, 11300, o.lost.length ? 'Mañana no recordarán su nombre.' : 'Volverán por ellos.', 'his']],
+    len: 11800, music: 1, words: o => [[1300, 4700, o.lost.length ? 'Los ponen en fila. Les cubren la cara.' : 'La fila está vacía.'], [5400, 8200, o.saved ? 'Falta uno.' : 'Están todos.', 'his', 'El Emperador'], [8600, 11300, o.lost.length ? 'Mañana no recordarán su nombre.' : 'Vuelvan por ellos.', 'his', 'El Emperador']],
     draw(b, w, h, k, s, t) {
       const o = s.o, wide = w > h, soft = calm.matches ? 0 : 1, near = 1 + ease(k / 11800) * .14, cx = w / 2, cy = h * (wide ? .3 : .28); b.save(); b.translate(cx, cy); b.scale(near, near); b.translate(-cx, -cy); const g = b.createRadialGradient(cx, cy, 4, cx, h * .5, Math.max(w, h) * .7); g.addColorStop(0, '#2c2420'); g.addColorStop(.35, '#10181a'); g.addColorStop(1, '#020303'); b.fillStyle = g; b.fillRect(-20, -20, w + 40, h + 40);
       b.strokeStyle = 'rgba(110,140,130,.16)'; b.lineWidth = 3; for (let i = -7; i <= 7; i++) { b.beginPath(); b.moveTo(cx + i * 7, 0); b.quadraticCurveTo(cx + i * w * .09, h * .3, cx + i * w * .12, h); b.stroke(); }
@@ -116,7 +116,7 @@ const SCENES = {
     },
   },
   ultron: {   // the last one wanted whoever gave up as well
-    len: 18600, music: .55, words: () => [[500, 3000, 'El último se da la vuelta. También te quiere a ti.'], [5700, 9300, 'JA. JA. JA. JA.', 'red'], [10900, 12300, 'JA.', 'red'], [14900, 17900, '«Me debes una».']],
+    len: 18600, music: .55, words: () => [[500, 3000, 'El último se da la vuelta. También te quiere a ti.'], [5700, 9300, 'JA. JA. JA. JA.', 'red', 'Ultron'], [10900, 12300, 'JA.', 'red', 'Ultron'], [14900, 17900, 'Me debes una.', '', 'Ultron']],
     draw(b, w, h, k, s, t) {
       const o = s.o, z = 2, soft = calm.matches, F = h * .78, A = { x: w * .54, y: F }, U = { x: w * .54 + 66, y: F + 4 }, me = { x: w * .24, y: F }, HIT = 5200, RIP = 7600, STOMP = 11000, LIGHT = 13100, eye = RED, n = Robot.age(Live.now()); ground(b, w, h, s, 24 * T, 34.4 * T, z, '#5b5f66'); const drops = rain(b, w, h, s);
       for (const [a, f] of [[300, () => Snd.play('talk', { vol: 1, pan: .2 }, 'gris')], [1900, () => Snd.play('aim', { vol: 1 })], [2700, () => Snd.play('beam', { vol: 1 }, 2.4)]]) s.once(a, f);
@@ -142,26 +142,26 @@ const SCENES = {
     },
   },
   despegue: {   // out of the airlock
-    len: 6800, words: () => [[700, 3000, 'Ultron ya tiene los motores encendidos.'], [3400, 6300, '«Abróchense. Esto no lo van a contar en el Salón».', 'his']],
+    len: 6800, words: () => [[700, 3000, 'Ultron ya tiene los motores encendidos.'], [3400, 6300, 'Abróchense. Esto no lo van a contar en el Salón.', '', 'Ultron']],
     draw(b, w, h, k, s, t) {
       const wide = w > h, c = station(), u = ease((k - 500) / 5900), X = Math.round(w * (wide ? .3 : .42) - c.width / 2), Y = Math.round(h * (wide ? mix(.79, .98, u) : mix(.78, .86, u)) - c.height); sky(b, w, h, k * .012); world(b, w * (wide ? .88 : .8), h * ((wide ? .2 : .16) + .06 * u), Math.min(w, h) * (wide ? .44 : .5)); b.drawImage(c, X, Y);
       jet(b, mix(X + 46 + 24 * 4, w * 1.14, u), mix(Y + 10 + 40 * 4, h * .24, u), mix(.45, wide ? 2.5 : 1.7, u), t, -.3); s.once(500, () => Snd.play('leave', { vol: .8 }, 'ship')); edge(b, w, h, .62);
     },
   },
   atraque: {   // into the mother ship
-    len: 6400, words: () => [[700, 3000, 'Sin cañones, el hangar queda abierto.'], [3300, 6000, '«Abajo. Yo cubro».', 'his']],
+    len: 6400, words: () => [[700, 3000, 'Sin cañones, el hangar queda abierto.'], [3300, 6000, 'Abajo. Yo cubro.', '', 'Ultron']],
     draw(b, w, h, k, s, t) {
       const wide = w > h, u = ease(k / 5600), v = ease(k / 4700), z = mix(wide ? 1.5 : .95, wide ? 4.6 : 3, u), X = w / 2, Y = mix(h * .36, h * .5 - 23.5 * z, u), door = Y + 23.5 * z; sky(b, w, h, k * .003); Z.mother(b, X, Y, 220 * z); b.save(); b.globalCompositeOperation = 'lighter'; glow(b, X, door, 34 * z, '141,255,180', .5); b.restore();
       if (v < 1) { b.save(); b.globalAlpha = clamp((1 - v) * 9); jet(b, mix(w * .04, X, v), mix(h * .96, door, v), mix(wide ? 1.9 : 1.3, .34, v), t, -.42); b.restore(); } s.once(4700, () => { s.jolt = 1; Snd.play('bump', { vol: 1 }); }); const f = clamp((k - 4500) / 500) * clamp((5900 - k) / 600); if (f > 0) { b.fillStyle = `rgba(190,255,214,${f * .35})`; b.fillRect(-9, -9, w + 18, h + 18); } edge(b, w, h, .7);
     },
   },
   audiencia: {   // he was waiting for them
-    len: 6800, words: () => [[700, 3100, 'La última puerta se abre sola.'], [3400, 6500, '«Así que ustedes son los que se rinden».', 'his']],
+    len: 6800, words: () => [[700, 3100, 'La última puerta se abre sola.'], [3400, 6500, 'Así que ustedes son los que se rinden.', 'his', 'El Emperador']],
     draw(b, w, h, k, s, t) { const cx = w / 2, z = Math.min(2, h * .66 / 97) * (1 + k / 6800 * .25), Y = h * .78 + Math.max(0, 97 * z - h * .66), g = b.createRadialGradient(cx, h * .4, 6, cx, h * .45, Math.max(w, h) * .6);   // his hat never leaves the picture
       g.addColorStop(0, '#5a2a1c'); g.addColorStop(.5, '#1c1020'); g.addColorStop(1, '#040306'); b.fillStyle = g; b.fillRect(-9, -9, w + 18, h + 18); b.fillStyle = '#5a1f2b'; b.beginPath(); b.moveTo(cx - 34, h * .74); b.lineTo(cx + 34, h * .74); b.lineTo(cx + 120, h); b.lineTo(cx - 120, h); b.fill(); for (const x of [-1, 1]) for (let i = 0; i < 3; i++) { b.fillStyle = '#241a2c'; b.fillRect(cx + x * (96 + i * 58) - 9, 0, 18, h * (.78 + i * .05)); b.fillStyle = '#e2b84c'; b.fillRect(cx + x * (96 + i * 58) - 11, h * (.78 + i * .05) - 6, 22, 5); } for (const [c, x, y, W, H] of [['#8a6420', -25, -86, 50, 84], ['#1a0e22', -23, -84, 46, 82], ['#33193c', -19, -80, 38, 78], ['#40204a', -15, -76, 30, 40], ['#8a6420', -26, -93, 5, 91], ['#8a6420', 21, -93, 5, 91], ['#e2b84c', -27, -96, 7, 5], ['#e2b84c', 20, -96, 7, 5]]) { b.fillStyle = c; b.fillRect(Math.round(cx + x * z), Math.round(Y + y * z), Math.round(W * z), Math.round(H * z)); } grey(b, 'emperador', cx, Y, z, 'd', -1, k > 4600 ? 4 : 0, { shut: t % 3900 < 120 ? 1 : 0 }); s.once(3400, () => Snd.play('decree', { vol: 1 }, 6)); fog(b, w, h, t, '120,70,60', .4, h * .5); edge(b, w, h, .92); },
   },
   escape: {   // he runs
-    len: 6800, words: () => [[700, 3000, 'Cruza una compuerta y despega en su propia nave.'], [3300, 6400, '«Nadie se baja todavía».', 'his']],
+    len: 6800, words: () => [[700, 3000, 'Cruza una compuerta y despega en su propia nave.'], [3300, 6400, 'Nadie se baja todavía.', '', 'Ultron']],
     draw(b, w, h, k, s, t) {
       const wide = w > h, z = wide ? 2.5 : 1.5, X = w * (wide ? .26 : .4), Y = h * .5 + (calm.matches ? 0 : Math.sin(k / 40) * Math.min(2, k / 2500)), u = ease((k - 900) / 5200), v = ease((k - 2600) / 4000); sky(b, w, h, k * .02, 'rojo'); Z.mother(b, X, Y, 220 * z);
       fires(b, s, k, [[300, -70, 6, 26], [900, 30, 10, 34], [1500, -20, -16, 30], [2100, 74, 4, 30], [2800, -50, 12, 40], [3400, 10, 4, 46], [4000, 60, 14, 36], [4700, -84, 2, 38], [5300, -4, -8, 52], [5900, 40, 8, 60]].map(([a, x, y, r]) => [a, X + x * z, Y + y * z, r * (wide ? 1 : .7)]));
@@ -169,7 +169,7 @@ const SCENES = {
     },
   },
   victoria: {   // the end of him
-    len: 13600, music: .6, words: () => [[2100, 4700, '«No... Yo soy... eterno...»', 'his'], [7600, 10100, '«Ahora sí estamos a mano».'], [10500, 13200, 'Nadie pregunta a qué se refiere.']],
+    len: 13600, music: .6, words: () => [[2100, 4700, 'No... Yo soy... eterno...', 'his', 'El Emperador'], [7600, 10100, 'Ahora sí estamos a mano.', '', 'Ultron'], [10500, 13200, 'Nadie pregunta a qué se refiere.']],
     draw(b, w, h, k, s, t) {
       const o = s.o, BOOM = 5000, HOME = 6900, soft = calm.matches, veil = f => { if (f > 0) { b.fillStyle = `rgba(0,0,0,${Math.min(1, f)})`; b.fillRect(-20, -20, w + 40, h + 40); } };
       if (k < HOME) {
@@ -185,7 +185,7 @@ const SCENES = {
     },
   },
   deriva: {   // not this time
-    len: 6800, words: () => [[700, 3000, 'Ultron los saca de ahí con lo que queda de la nave.'], [3300, 6400, '«Otra vez será. Para ustedes».', 'his']],
+    len: 6800, words: () => [[700, 3000, 'Ultron los saca de ahí con lo que queda de la nave.'], [3300, 6400, 'Otra vez será. Para ustedes.', '', 'Ultron']],
     draw(b, w, h, k, s, t) {
       const soft = calm.matches, x = mix(w * .62, w * .26, k / 6800), y = h * .58 + (soft ? 0 : Math.sin(k / 700) * 5); sky(b, w, h, k * -.006); Z.mother(b, w * .76, h * .24, 220 * (w > h ? .9 : .6)); for (let i = 0; i < 7; i++) { const q = (k / 2100 + i / 7) % 1; Z.blast(b, x + 24 + q * 96, y - 8 - q * 30 + Math.sin(i * 2) * 7, 7 + q * 20, .5 + q * .48, i); } jet(b, x, y, 1.3, t, soft ? -.1 : Math.sin(k / 900) * -.16, true); edge(b, w, h, .8);
     },

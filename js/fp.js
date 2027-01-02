@@ -52,12 +52,13 @@ let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, rich = nu
 
 // the station is seen with more care than the places of the games (e.rich): more light, a ceiling with its lamps, their reflection on the floor,
 // shadows under whatever stands, and a floor that does not glitter far away. Each way of looking is worked out once
-const GAIN = .34, LAMPS = { observatorio: '#a8e8f4', arca: '#a9f0c8', vestuario: '#dfe0ff', salon: '#ffbe7a' }, sets = [], EVEN = new Float32Array(48).fill(1), EDGE = Float32Array.from({ length: 48 }, (_, v) => Math.min(1, .66 + v * .07, .5 + (47 - v) * .085));
+const LAMPS = { observatorio: '#a8e8f4', arca: '#a9f0c8', vestuario: '#dfe0ff', salon: '#ffbe7a' }, sets = [], EVEN = new Float32Array(48).fill(1), EDGE = Float32Array.from({ length: 48 }, (_, v) => Math.min(1, .66 + v * .07, .5 + (47 - v) * .085));
 function ready(full) {
-  const n = full ? 1 : 0; if (!sets[n]) { bake(); sets[n] = { ground, lamp, rich: null }; if (full) enrich(sets[n]); } ({ ground, lamp, rich } = sets[n]); edge = full ? EDGE : EVEN;
+  const n = full === 'apagado' ? 2 : full ? 1 : 0; if (!sets[n]) { bake(); sets[n] = { ground, lamp, rich: null }; if (full) enrich(sets[n], n === 2); } ({ ground, lamp, rich } = sets[n]); edge = full ? EDGE : EVEN;
 }
 const bits = c => new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer), sheet = (a, b) => { const c = document.createElement('canvas'); c.width = a; c.height = b; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-function enrich(s) {
+function enrich(s, off) {   // off: the same place in a blackout, with its lamps out
+  const GAIN = off ? .1 : .34;
   const [c, g] = sheet(PW, PH); g.putImageData(new ImageData(new Uint8ClampedArray(ground.buffer), PW, PH), 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = GAIN; g.drawImage(c, 0, 0); s.ground = bits(c);
   const less = k => { const [m, q] = sheet(PW >> k, PH >> k); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, PW >> k, PH >> k); return bits(m); }; s.lamp = lamp.map((v, i) => (i % 4 === 3 ? v : v * (1 + GAIN)));
   // the ceiling, one pixel for every two of the floor: panels with their joints, a beam now and then, and the lamps of each room
@@ -67,7 +68,7 @@ function enrich(s) {
   o.globalCompositeOperation = 'multiply'; o.imageSmoothingEnabled = true; o.drawImage(World.light, 0, 0, RW, RH); for (const q of [e, y]) { q.fillStyle = '#000'; q.fillRect(0, 0, RW, RH); q.globalCompositeOperation = 'lighter'; }
   for (const q of World.ROOMS) {
     const n = Math.max(1, Math.round(q.w / 6)), k = q.h > 3 ? Math.max(1, Math.round(q.h / 6)) : 1, col = LAMPS[q.id] || '#ffe0a8';
-    for (let b = 0; b < k; b++) for (let a = 0; a < n; a++) { const x = Math.round((q.x + (a + .5) * q.w / n) * T / 2), z = Math.round((q.y + (b + .5) * q.h / k) * T / 2); for (const h of q.id === 'salon' ? [e] : [e, y]) { const d = h.createRadialGradient(x, z, 2, x, z, 34); d.addColorStop(0, col); d.addColorStop(1, '#000'); h.globalAlpha = h === e ? .42 : .3; h.fillStyle = d; h.fillRect(x - 34, z - 34, 68, 68); h.globalAlpha = 1; h.fillStyle = col; h.fillRect(x - 15, z - 3, 30, 6); if (h === e) { h.fillStyle = '#ffffff'; h.globalAlpha = .6; h.fillRect(x - 14, z - 2, 28, 4); h.globalAlpha = 1; } } }   // a carpet reflects nothing
+    for (let b = 0; b < k; b++) for (let a = 0; a < n; a++) { const x = Math.round((q.x + (a + .5) * q.w / n) * T / 2), z = Math.round((q.y + (b + .5) * q.h / k) * T / 2); if (off) { o.globalCompositeOperation = 'source-over'; o.fillStyle = '#15181a'; o.fillRect(x - 15, z - 3, 30, 6); o.fillStyle = '#3c4247'; o.fillRect(x - 15, z - 3, 30, 1); continue; } for (const h of q.id === 'salon' ? [e] : [e, y]) { const d = h.createRadialGradient(x, z, 2, x, z, 34); d.addColorStop(0, col); d.addColorStop(1, '#000'); h.globalAlpha = h === e ? .42 : .3; h.fillStyle = d; h.fillRect(x - 34, z - 34, 68, 68); h.globalAlpha = 1; h.fillStyle = col; h.fillRect(x - 15, z - 3, 30, 6); if (h === e) { h.fillStyle = '#ffffff'; h.globalAlpha = .6; h.fillRect(x - 14, z - 2, 28, 4); h.globalAlpha = 1; } } }   // a carpet reflects nothing
   }
   o.globalCompositeOperation = 'lighter'; o.drawImage(l, 0, 0); s.rich = { roof: bits(r), glare: bits(m), RW, half: less(1), quarter: less(2) };
 }

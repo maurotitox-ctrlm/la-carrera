@@ -149,7 +149,7 @@ function room() {
 }
 $('mg').onclick = e => { const b = e.target.closest('[data-w]'); if (b && !b.disabled) quietly(send('vote', { who: b.dataset.w }).then(() => Sound.fx('tick'))); };
 $('mf').onsubmit = e => { e.preventDefault(); const x = $('mx').value.trim(); if (!x) return; if (!Live.say(x)) return UI.toast(Salon.WHY.red); log.push({ id: G.me, t: now(), x }); $('mx').value = ''; room(); };
-const heard = Live.on.said; Live.on.said = (id, x) => { if (on() && g.phase === 'meet') { log.push({ id, t: now(), x }); room(); } else heard(id, x); };
+Live.on.said = (id, x, game) => { if (on() && g.phase === 'meet') { log.push({ id, t: now(), x }); room(); } else Chat.missed(id, x, game); };
 
 // ---------------------------------------------------------------- before and after
 const HOW = '<div class="how"><p>La estación entera es el tablero. La tripulación gana si termina sus tareas o expulsa al impostor. El impostor gana si quedan tantos impostores como tripulantes, o si el escudo cae.</p><p>Camina con WASD o las flechas; en el celular, arrastra el dedo sobre el mapa. Con E usas lo que tengas cerca, con R reportas un cuerpo y con Q, si eres el impostor, eliminas. Durante la partida nadie habla: se habla y se vota en las reuniones.</p></div>';

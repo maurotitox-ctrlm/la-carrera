@@ -19,7 +19,6 @@ let on = null, E = null, drops = [], home = null;   // on: what the relay says; 
 
 const ms = () => Live.now() - on.at, since = () => Live.now() - on.from, going = () => (on.phase === 'leave' ? since() : on.phase === 'ship' ? since() - CAUGHT : -1);   // going: ms since he turned to go; below 0, not yet
 const volume = () => { const g = going(); return g >= 0 ? 1 - ease((g - 4200) / 3200) : ease((ms() - 1500) / 6500); };   // of his music
-const nm = id => { const p = G.state.players.find(q => q.id === id); return p ? p.alias || p.name : 'alguien'; };
 const once = (k, yes, f) => { if (yes && !E.did.has(k)) { E.did.add(k); f(); } };
 const place = (x, y) => { const v = (G.first && G.actors[G.me]) || G.cam, d = Math.hypot(x - v.x, y - v.y); return { vol: .55 + .45 / (1 + (d / 420) ** 2), pan: clamp((x - v.x) / 520, -.8, .8) }; };   // heard everywhere, louder close by
 
@@ -33,7 +32,7 @@ function set(o) {
 function end() {
   const t = performance.now(), who = on.phase === 'ship' ? on.who : '';
   for (const a of Object.values(G.actors)) { if (a.gone && a.p.id !== who) Object.assign(a, { x: a.sx, y: a.sy, dir: 'u', seat: true, path: [] }); a.gone = a.held = false; a.fx = null; }
-  if (E.run) for (const [id, [x, y]] of Object.entries(STAFF)) { const v = E.who.get(id); if (v.m === 'gone') drops.push({ x, y, t0: t }); else if (id === TIN && v.m !== 'work') home = { x: v.x, y: v.y, dir: 'd', path: [...World.path(...tileOf(v), ...World.nearest(...tileOf({ x, y }))).map(q => [q[0] * T + 12, q[1] * T + 18]), [x, y]] }; } const a = G.actors[who]; if (a) { drops.push({ x: a.x, y: a.y, t0: t }); if (G.me !== who) UI.toast(`${nm(who)} volvió a la estación.`); }
+  if (E.run) for (const [id, [x, y]] of Object.entries(STAFF)) { const v = E.who.get(id); if (v.m === 'gone') drops.push({ x, y, t0: t }); else if (id === TIN && v.m !== 'work') home = { x: v.x, y: v.y, dir: 'd', path: [...World.path(...tileOf(v), ...World.nearest(...tileOf({ x, y }))).map(q => [q[0] * T + 12, q[1] * T + 18]), [x, y]] }; } const a = G.actors[who]; if (a) { drops.push({ x: a.x, y: a.y, t0: t }); }
   Snd.stop(); on = null; E = null;
 }
 // everyone whose owner was not connected when he came and who was not away already, each from their own seat, so that every screen starts from the same place
@@ -55,29 +54,27 @@ function step(t, dt) {
   drops = drops.filter(d => t - d.t0 < 1600); if (home) back(dt); if (!on) { if (!drops.length && !home) G.guest(null); return; }
   if (Live.now() > on.until + 25e3) return set(null);   // the connection fell and nobody said how it ended
   const m = ms(), g = going(), mine = !!Live.id && Live.id === G.me; lights(m, g); E.beam = null; if (!document.querySelector('.nave')) Snd.level(volume());
-  once('fall', m > 250 && m < 2500, () => { Snd.play('fall'); UI.toast('Se fue la luz en toda la estación.'); }); once('black', m > DARK - 800 && m < DARK, () => Snd.play('black'));
+  once('fall', m > 250 && m < 2500, () => Snd.play('fall')); once('black', m > DARK - 800 && m < DARK, () => Snd.play('black'));
   if (m < DARK) return;
   if (!E.run) { E.cast = E.cast || crowd(); E.run = Chase.run({ seed: on.seed, kind: on.kind, log: on.log, dark: DARK }, E.cast); E.who = new Map(E.run.V.map(v => [v.id, v])); }
   const at = on.phase === 'sweep' ? (m - DARK) / STEP : on.cut ? Math.max(0, (on.cut - DARK) / STEP) : 9e3, n = Math.floor(at); E.run.to(n); E.f = E.run.over ? 1 : at - n; if (E.ear < 0) E.ear = m < DARK + 1500 ? 0 : E.run.i;
   for (const e of E.run.ev) if (e.i > E.ear) hear(e, t); E.ear = Math.max(E.ear, E.run.i);
   once('way', m < DARK + 900, () => Snd.play('arrive', place(E.run.A.x, E.run.A.y), E.run.way));
-  once('warn', m > DARK + 3300 && on.phase === 'sweep', () => (G.me && !mine ? UI.toast('Hay un intruso, y va por quienes no están conectados. Tú tampoco lo estás.', ['Conectarme', UI.join]) : UI.mayFight() ? UI.toast('Hay un intruso. Va por quienes no están conectados. Puedes salir a pelear y salvar a una persona.', ['Pelear', UI.fight]) : UI.toast('Hay un intruso. Va por quienes no están conectados.')));
   if (E.run.over && on.phase === 'sweep' && Live.id && t - E.asked > 2500) { E.asked = t; Live.act('alien', 'done', { e: on.n }).catch(() => {}); }
   E.p = on.phase === 'sweep' ? roam() : on.phase === 'hunt' ? stalk(t, dt) : part(g); dress(E.p, t, dt); news(t, g, mine);
 }
 function news(t, g, mine) {
   const left = on.until - Live.now(), o = place(E.p.x, E.p.y);
   if (on.phase === 'hunt') {
-    once('hunt' + on.who, left > 4e3, () => { Snd.play('talk', o, on.kind); E.sign = { txt: 'ese', t0: t }; UI.toast(on.who === G.me ? 'El Emperador te eligió.' : `El Emperador va por ${nm(on.who)}.`); if (mine && on.who === Live.id) UI.asset('nave').catch(() => {}); }); once('aim' + on.who, left < 1300, () => Snd.play('aim', o));
+    once('hunt' + on.who, left > 4e3, () => { Snd.play('talk', o, on.kind); E.sign = { txt: 'ese', t0: t }; if (mine && on.who === Live.id) UI.asset('nave').catch(() => {}); }); once('aim' + on.who, left < 1300, () => Snd.play('aim', o));
     if (on.who === G.me && t > E.beat) { E.beat = t + 380 + clamp(left / 16e3) * 620; Snd.play('heart'); }
   }
   if (on.phase === 'ship') {
-    once('lift', since() < 900, () => Snd.play('beam', o, RAISE / 1000)); once('zap', since() > RAISE && since() < RAISE + 900, () => { Snd.play('zap', o); if (on.who !== G.me) UI.toast(`El Emperador se llevó a ${nm(on.who)}.`); });
+    once('lift', since() < 900, () => Snd.play('beam', o, RAISE / 1000)); once('zap', since() > RAISE && since() < RAISE + 900, () => { Snd.play('zap', o); });
     once('nave', mine && on.who === Live.id && since() > RAISE + 250 && since() < 40e3, () => { const from = on.from + RAISE + 250; UI.close(); UI.asset('nave').then(() => Nave.open(from, () => Live.act('alien', 'back').catch(() => {}))).catch(() => {}); });
   }
   const way = OUTS[(on.seed >>> 4) % OUTS.length]; once('bye', g > 2300 && g < 4e3, () => Snd.play('leave', o, way)); once('tin', g > 6e3 && g < 9e3, () => cry(TIN, 'Ya salí. Sigo en el inventario.', t));
   const u = window.Ultron && Ultron.pos; once('peer', !!u && on.phase === 'sweep' && E.p.a > .5 && Math.hypot(u.x - E.p.x, u.y - E.p.y) < 130, () => { E.sign = { txt: 'tu otra vez', t0: t }; }); once('rise', g > 5400 && g < 7e3, () => Snd.play('rise'));   // peer: the two know each other
-  once('count', on.phase === 'leave' && g > 6200 && g < 9500, () => { const n = E.run.V.filter(v => v.m === 'gone' && !(v.id in STAFF) && !(on.saved || []).includes(v.id)).length; UI.toast(n ? `Se fue y se llevó a ${n === 1 ? 'una persona' : `${n} personas`}. ${n === 1 ? 'Vuelve cuando se conecte' : 'Vuelven cuando se conecten'}.` : 'Se fue sin llevarse a nadie.'); });
 }
 
 // ---------------------------------------------------------------- him: {x, y, dir, moving, a: how solid, up: above the floor, sink: into the hole, tear: breaking up, want: the tool, 0 to 5}
@@ -130,7 +127,9 @@ function holds(a, t, dt) {   // true when this character is his business and not
   a.fx = null; a.gone = false; if (!on) return false; const id = a.p.id;
   if (id === on.who && on.phase === 'ship') { a.path = []; a.then = null; a.moving = false; const q = since() / RAISE; if (q < 1) a.fx = raise(a.x, a.y, q); else a.gone = true; return true; }
   if (a.online || on.here.includes(id)) return false; if (ms() < DARK) { G.rush(a, dt); return true; }
-  const v = E.who.get(id); if (!v || v.m === 'safe') return false; const b = body(v, t);
+  const v = E.who.get(id); if (!v || v.m === 'safe') return false;
+  if (v.m === 'gone' && (on.saved || []).includes(id)) { if (!v.home) { v.home = true; Object.assign(a, { x: a.sx, y: a.sy, dir: 'u', seat: true, moving: false, path: [] }); } return false; }   // somebody fought for them: back in their seat, even while he is still here
+  const b = body(v, t);
   Object.assign(a, { path: [], then: null, goal: null, goingHome: false, party: 0, sofa: false, chair: null, seat: !!b.work, x: b.x, y: b.y, moving: !!b.moving, gone: !!b.gone, fx: b.fx || null }); if (b.dir) a.dir = b.dir; return true;
 }
 const staff = (id, t) => { if (id === TIN && home) return { x: home.x, y: home.y, dir: home.dir, moving: true, fx: null }; const v = on && E.run && E.who.get(id); return !v || v.m === 'work' ? null : body(v, t); };

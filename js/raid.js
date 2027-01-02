@@ -23,12 +23,13 @@ const dice = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >
 function site({ W, H, isFloor, ROOMS, DOORS, free }, start, rack) { const zone = new Int8Array(W * H).fill(-1); ROOMS.forEach((r, i) => { for (let y = r.y; y < r.y + r.h; y++) zone.fill(i, y * W + r.x, y * W + r.x + r.w); }); return { W, H, isFloor, ROOMS, free, start, rack, zone, WAYS: DOORS.map(([x, y, w]) => (w > 1 ? [[x, y + 1], [x + 1, y + 1]] : [[x, y], [x, y + 1]])) }; }
 const STATION = site(World, START, RACK);
 
-function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoever he can take, in any order; at: where; script: what happens there when it is not the station (emperador.js)
+function run({ seed, crew = [], at = STATION, script = null, net = null }) {   // net: what is shared with whoever else is fighting (escuadra.js)
+    // crew: whoever he can take, in any order; at: where; script: what happens there when it is not the station (emperador.js)
   const { W, H, isFloor, ROOMS, zone, WAYS } = at, tile = (x, y) => Math.floor(y / T) * W + Math.floor(x / T), rnd = dice(seed), between = (a, b) => a + (b - a) * rnd(), some = L => L[Math.floor(rnd() * L.length)], mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
   const ground = Uint8Array.from({ length: W * H }, (_, e) => (at.free(e % W, Math.floor(e / W)) ? 1 : 0)), shut = new Map(), taken = new Set();   // shut: tile -> the wall of light across it; taken: where a beam stands
   const P = { ...at.start, a: -Math.PI / 2, hp: 100, arm: '', mag: 0, spare: 0, load: 0, grow: 0, heat: 0, hot: 0, cold: 0, gun: 0, hurt: 0, walk: 0, moving: false };
-  let E = [], shots = [], gifts = [], ev = [], stage = 'arma', out = 0, t = 0, n = 0, uid = 0, next = 0, dark = 0, end = '', fate = null, field = null, kills = 0, mate = null, back = 0, scar = 0, target = null, stands = [];   // mate: whoever was freed; back: when he comes for them; scar: how he left the last time
-  const note = (k, o = {}) => ev.push({ k, ...o }), air = (x, y) => { const e = tile(x, y); return x >= 0 && y >= 0 && x < W * T && y < H * T && !!isFloor[e] && !shut.has(e); };   // shots and looks pass over the furniture, people do not
+  let E = [], shots = [], gifts = [], ev = [], stage = 'arma', out = 0, t = 0, n = 0, uid = 0, next = 0, dark = 0, end = '', fate = null, field = null, kills = 0, mate = null, back = 0, scar = 0, target = null, stands = [], base = 0, last = 0;   // mate: whoever was freed; back: when he comes for them; scar: how he left the last time
+  const note = (k, o = {}) => { ev.push({ k, ...o }); if (net) net.note(k, o); }, air = (x, y) => { const e = tile(x, y); return x >= 0 && y >= 0 && x < W * T && y < H * T && !!isFloor[e] && !shut.has(e); };   // shots and looks pass over the furniture, people do not
   const open = (x, y) => { const e = tile(x, y); return air(x, y) && !!ground[e] && !taken.has(e); }, fits = (x, y, r) => open(x - r, y - r) && open(x + r, y - r) && open(x - r, y + r) && open(x + r, y + r);
   const slide = (q, dx, dy, r) => { const x = q.x, y = q.y; if (fits(q.x + dx, q.y, r)) q.x += dx; if (fits(q.x, q.y + dy, r)) q.y += dy; return Math.hypot(q.x - x, q.y - y); };
   const sight = (a, b) => { const d = gap(a, b), m = Math.ceil(d / 6); for (let i = 1; i < m; i++) if (!air(a.x + (b.x - a.x) * i / m, a.y + (b.y - a.y) * i / m)) return false; return true; };
@@ -59,7 +60,7 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
   const rack = at.rack.map(([k, x, y]) => ({ k, x: mid(x), y: mid(y) }));
 
   // ---------------------------------------------------------------- the two guns
-  function take(k) { P.arm = k; P.mag = GUN[k].mag || 0; P.spare = GUN[k].spare || 0; stage = script ? 'mision' : 'haces'; next = t + 13; note('arma', { arm: k }); }
+  function take(k) { P.arm = k; P.mag = GUN[k].mag || 0; P.spare = GUN[k].spare || 0; stage = script ? 'mision' : 'haces'; next = t + 13; note('arma', { arm: k }); if (net) net.armed(k); }
   function aim(a, more) {   // what a shot in that direction meets first
     const w = ray(P.x, P.y, a, 900), c = Math.cos(a), s = Math.sin(a); let hit = null, far = w.d;
     for (const e of E) { if (e.gone) continue; const dx = e.x - P.x, dy = e.y - P.y, d = dx * c + dy * s; if (d > 0 && d < far && Math.abs(dy * c - dx * s) < e.r + more) { far = d; hit = e; } }
@@ -81,18 +82,18 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
   function wound(e, d) {
     if (script) { const r = script.wound(e, d); if (r === 'no') return note('rebota', { x: e.x, y: e.y, id: e.id, who: e.k }); if (r) { e.hit = .12; if (e.k === 'jefe') note('sangra', { x: e.x, y: e.y, n: d, who: e.k }); return; } }   // what everybody shares is kept in the relay
     for (const q of E) if (q === e || (e.pod && q.pod === e.pod)) q.awake = true; if (guarded(e)) return note('rebota', { x: e.x, y: e.y, id: e.id, who: e.k });
-    if (e.k === 'jefe' && e.m === 'reclama') { d *= 1.25; if ((e.grip += d) >= GRIP) { e.m = ''; e.down = .9; e.wait = 1; note('suelta', { x: e.x, y: e.y }); } }
-    e.hp -= d; e.hit = .12; if (FLESH.includes(e.k)) note('sangra', { x: e.x, y: e.y, n: d, who: e.k });
+    if (e.k === 'jefe' && e.m === 'reclama') { d *= 1.25; if (!net && (e.grip += d) >= GRIP) { e.m = ''; e.down = .9; e.wait = 1; note('suelta', { x: e.x, y: e.y }); } }
+    const whole = net && (e.k === 'emisor' || e.k === 'jefe'); if (whole) { if (e.k === 'jefe') net.king(d); else net.hit(pods.indexOf(e.pod), d); } e.hp = whole ? Math.max(1, e.hp - d) : e.hp - d; e.hit = .12; if (FLESH.includes(e.k)) note('sangra', { x: e.x, y: e.y, n: d, who: e.k });
     if (e.k === 'emisor' && e.marks.length && e.hp / e.full <= e.marks[0]) { e.hp = Math.max(1, e.full * e.marks.shift()); e.m = 'sello'; e.s = 14; note('sella', { x: e.x, y: e.y }); const f = e.pod.form; help(f === 'soporte' ? 1 : 3, f === 'ofensiva' ? 1 : 2, f === 'ofensiva' && !e.marks.length ? 1 : 0); return; }   // it shuts, and help comes
     if (d > 18 && KIND[e.k].v && e.k !== 'jefe') { const a = Math.atan2(e.y - P.y, e.x - P.x), m = Math.min(16, d * .3) / (e.k === 'bruto' ? 3 : 1); slide(e, Math.cos(a) * m, Math.sin(a) * m, 7); if (e.k !== 'bruto') e.aim = 0; }   // a good hit throws them back and spoils their aim
     if (e.hp <= 0) kill(e, d);
   }
   function kill(e, d) {
-    E = E.filter(q => q !== e); if (e.k === 'jefe') return beaten(e); kills++; note('cae', { x: e.x, y: e.y, who: e.k, hard: d > 34, dir: e.dir, id: e.id });
+    E = E.filter(q => q !== e); if (e.k === 'jefe') return beaten(e); kills++; if (net && e.id <= base && e.k !== 'emisor') net.killed(e.id); note('cae', { x: e.x, y: e.y, who: e.k, hard: d > 34, dir: e.dir, id: e.id });
     if (e.k === 'emisor') return free(e.pod, e); if (e.k === 'torreta' && !E.some(q => q.feeds === e.feeds)) note('expuesto', { id: e.feeds });
     if (rnd() < (e.k === 'dron' ? .35 : .7)) gifts.push({ k: rnd() < (P.hp < 45 ? .5 : .22) ? 'vida' : 'carga', x: e.x, y: e.y });
   }
-  function hurt(d) { if (fate || end || out > 0) return; d *= HARD; P.hp = Math.max(0, P.hp - d); P.hurt = .45; note('herida', { n: d }); if (!P.hp) { if (script) { note('abajo'); return script.down(); } end = 'caes'; note('fin', { end }); } }
+  function hurt(d) { if (fate || end || out > 0) return; d *= HARD; P.hp = Math.max(0, P.hp - d); P.hurt = .45; note('herida', { n: d }); if (!P.hp) { if (net) { out = 13; note('abajo'); return net.down(); } if (script) { note('abajo'); return script.down(); } end = 'caes'; note('fin', { end }); } }
   const shove = (a, d) => { for (let i = 0; i < 4; i++) slide(P, Math.cos(a) * d / 4, Math.sin(a) * d / 4, 7); };
 
   // ---------------------------------------------------------------- the beams, and whoever is in them
@@ -148,14 +149,33 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
   // ---------------------------------------------------------------- he, in person
   function arrive() {
     stands = spots(mate.z, mate, 40, 420).filter(q => wide(Math.floor(q.x / T), Math.floor(q.y / T))); if (stands.length < 4) stands = spots(mate.z, mate, 30, 500); const L = [...stands].sort((a, b) => gap(b, P) - gap(a, P)), q = L[Math.floor(rnd() * Math.min(4, L.length))] || { x: mate.x, y: mate.y };
-    const full = KIND.jefe.hp * (row.length === 1 ? .85 : 1), hp = scar ? Math.min(full, scar + full * .25) : full; add('jefe', q.x, q.y, { awake: true, m: '', marks: [.75, .5, .25].filter(k => hp / full > k), pull: 0, s: 0, next: '', wait: 1.6, claim: 7, grip: 0, down: 0, full, hp }); stage = 'jefe'; note('jefe', { x: q.x, y: q.y });
+    const b = net && net.boss(), full = b ? b.full : KIND.jefe.hp * (row.length === 1 ? .85 : 1), hp = b ? Math.max(1, net.kingLeft()) : scar ? Math.min(full, scar + full * .25) : full; add('jefe', q.x, q.y, { awake: true, m: '', marks: [.75, .5, .25].filter(k => hp / full > k), pull: 0, s: 0, next: '', wait: 1.6, claim: 7, grip: 0, down: 0, full, hp }); stage = 'jefe'; note('jefe', { x: q.x, y: q.y });
   }
   function jump(e, to) { const L = stands.filter(q => gap(q, P) > 80 && gap(q, e) > 50 && (!to || sight(q, to))); note('salta', { x: e.x, y: e.y }); if (L.length) { const q = some(L); e.x = q.x; e.y = q.y; } note('llega', { x: e.x, y: e.y, who: 'jefe' }); }
+  function puppet(e, dt) {   // somebody else's page moves him. What he throws is for everybody: each one sees what comes at them
+    const q = net.him(), b = net.boss(); if (mate && b) mate.hold = b.hold; if (q && (q.x || q.y)) { const d = Math.hypot(q.x - e.x, q.y - e.y), k = d > 140 ? 1 : 1 - Math.exp(-dt * 9); if (d > 140) note('salta', { x: e.x, y: e.y }); e.x += (q.x - e.x) * k; e.y += (q.y - e.y) * k; if (d > 140) note('llega', { x: e.x, y: e.y, who: 'jefe' }); if (q.m === 'reclama' && e.m !== 'reclama') note('reclama', { x: e.x, y: e.y }); e.m = q.m; }
+    const to = e.m === 'reclama' && mate ? mate : P, at = Math.atan2(to.y - e.y, to.x - e.x); e.dir = at;
+    for (const c of net.cues()) { if (c === 'abanico' || c === 'anillo') { e.next = c; e.aim = .5; note('apunta', { x: e.x, y: e.y, what: c }); } else if (c === 'escudo') { note('escudo', { x: e.x, y: e.y }); help(2, 1); } else if (c === 'apagon') { dark = 8; note('apagon'); } else if (c !== 'salta') note(c, { x: e.x, y: e.y }); }
+    if (e.aim > 0 && (e.aim -= dt) <= 0 && out <= 0) { const a = Math.atan2(P.y - e.y, P.x - e.x); note('dispara', { x: e.x, y: e.y, who: 'jefe' }); if (e.next === 'anillo') for (let i = 0; i < 16; i++) shoot(e, a + i * Math.PI / 8, 169, 9, 6); else for (let i = -2; i <= 2; i++) shoot(e, a + i * .17, 256, 10, 6); }
+  }
+  function sync() {   // what the relay says, before each step
+    const L = net.pods(), b = net.boss(), m = net.mate(), z = zone[tile(P.x, P.y)], f = net.end(), king = () => E.find(q => q.k === 'jefe');
+    pods.forEach((q, i) => {
+      const s = L[i], e = E.find(x => x.id === q.e); q.left = Math.max(0, q.span - net.since()); if (q.st !== 'held' || !s) return;
+      if (s.st === 'held') { if (e) { e.full = net.full(); e.hp = Math.max(1, net.left(i)); if (q.z !== z) e.marks = e.marks.filter(k => s.f > k); } }   // what the others already went through is not asked again
+      else if (s.st === 'free' && m && m.i === i) { if (P.arm && e) { E = E.filter(x => x !== e); note('cae', { x: e.x, y: e.y, who: 'emisor', hard: true }); free(q, e); } } else if (!f) lose(q);
+    });
+    if (mate && !m && !f) { const e = king(); if (e) seize(e); else { mate.pod.st = 'lost'; mate = null; stage = 'haces'; next = t + 8; } }
+    for (const id of net.dead()) { const e = id <= base && E.find(q => q.id === id); if (e && e.k !== 'emisor') { E = E.filter(q => q !== e); note('cae', { x: e.x, y: e.y, who: e.k, hard: false, id }); } }
+    const e = king(); if (e && b) { const h = Math.max(1, net.kingLeft()); e.full = b.full; if (net.host() && e.m === 'reclama') { e.grip += Math.max(0, last - h); if (e.grip >= GRIP) { e.m = ''; e.down = .9; e.wait = 1; note('suelta', { x: e.x, y: e.y }); } } last = e.hp = h; }
+    if (f && !fate && !end) { if (f === 'salva') { if (e) beaten(e); else fate = { k: 'salva', at: t + 1 }; } else if (f === 'tarde') fate = { k: 'tarde', at: t + 1.5 }; else { end = 'caes'; note('fin', { end }); } }
+  }
   function boss(e, dt) {
+    if (net && !net.host()) return puppet(e, dt);
     const seen = sight(e, P), at = Math.atan2(P.y - e.y, P.x - e.x); e.dir = at; if (e.down > 0) { e.down -= dt; return; }
     if (e.m === 'escudo') { e.s -= dt; if (e.s <= 0 || (e.s < 7.5 && !alive().length)) { e.m = ''; e.wait = .7; note('baja', { x: e.x, y: e.y }); } return; }
     if (e.marks.length && e.hp / e.full <= e.marks[0]) { e.marks.shift(); e.m = 'escudo'; e.s = 10; e.aim = e.pull = 0; jump(e); note('escudo', { x: e.x, y: e.y }); help(2, e.marks.length ? 2 : 1, e.marks.length ? 0 : 1); if (!e.marks.length) { dark = 8; note('apagon'); } return; }
-    if (e.m === 'reclama') { e.dir = Math.atan2(mate.y - e.y, mate.x - e.x); mate.hold += dt / HOLD; if (mate.hold >= 1) seize(e); return; } mate.hold = Math.max(0, mate.hold - dt * .1);   // standing still, with his tool on whoever was freed
+    if (e.m === 'reclama') { e.dir = Math.atan2(mate.y - e.y, mate.x - e.x); mate.hold += dt / HOLD; if (mate.hold >= 1) { if (net) net.seize(); else seize(e); } return; } mate.hold = Math.max(0, mate.hold - dt * .1);   // standing still, with his tool on whoever was freed
     if (e.pull > 0) { e.pull -= dt; if (seen) { slide(P, -Math.cos(at) * 78 * dt, -Math.sin(at) * 78 * dt, 7); if (gap(e, P) < 44) { hurt(15); e.pull = 0; } } else e.pull = 0; return; }   // his tool pulls; behind a wall it lets go
     if (e.aim > 0) {
       if ((e.aim -= dt) > 0) return; if (e.next === 'rayo') { if (seen) { e.pull = 1.6; note('rayo', { x: e.x, y: e.y }); } return; } note('dispara', { x: e.x, y: e.y, who: 'jefe' });
@@ -168,9 +188,9 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
 
   // ---------------------------------------------------------------- one step. o = {a: where they look, f: forward, s: sideways, -1 to 1, fire, load: fill the gun now, help: aiming with a finger}
   function step(o = {}) {
-    if (end) return; const dt = STEP, K = GUN[P.arm]; t += dt; n++; if (o.a != null) P.a = o.a; for (const k of ['gun', 'hurt', 'cold', 'hot']) P[k] = Math.max(0, P[k] - dt); dark = Math.max(0, dark - dt); for (const b of new Set(shut.values())) if (b.hit) b.hit = Math.max(0, b.hit - dt);
+    if (end) return; const dt = STEP, K = GUN[P.arm]; t += dt; n++; if (net) { sync(); if (end) return; } if (o.a != null) P.a = o.a; for (const k of ['gun', 'hurt', 'cold', 'hot']) P[k] = Math.max(0, P[k] - dt); dark = Math.max(0, dark - dt); for (const b of new Set(shut.values())) if (b.hit) b.hit = Math.max(0, b.hit - dt);
     if (fate && t >= fate.at) { end = fate.k; return note('fin', { end }); }
-    if (out > 0) { P.moving = false; for (const e of E) if (e.k === 'jefe') think(e, dt); script.step(dt); if ((out -= dt) <= 0) { Object.assign(P, { x: at.start.x, y: at.start.y, hp: 100, hurt: 0 }); field = null; note('vuelve'); } return; }   // on the floor for a moment: the others go on
+    if (out > 0) { P.moving = false; for (const e of E) if (e.k === 'jefe') think(e, dt); if (script) script.step(dt); if ((out -= dt) <= 0) { Object.assign(P, { x: at.start.x, y: at.start.y, hp: 100, hurt: 0 }); field = null; note('vuelve'); } return; }   // on the floor for a moment: the others go on
     const f = o.f || 0, s = o.s || 0, m = Math.hypot(f, s), c = Math.cos(P.a), q = Math.sin(P.a); P.moving = m > .05; if (P.moving) { const v = SPEED * dt / Math.max(1, m); P.walk += slide(P, (c * f - q * s) * v, (q * f + c * s) * v, 7); }
     for (const e of E) if (['torreta', 'bruto', 'jefe'].includes(e.k) || e.part != null) { const g = gap(e, P); if (g > 0 && g < e.r + 9) slide(P, (P.x - e.x) / g * 90 * dt, (P.y - e.y) / g * 90 * dt, 7); }   // nobody walks through them
     if (stage === 'arma') { const g = rack.find(r => gap(r, P) < 22); if (g || t > 40) take((g || rack[0]).k); return; }   // until they have a gun nothing else happens
@@ -180,7 +200,7 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
     for (const b of shots) { b.x += b.vx * dt; b.y += b.vy * dt; if (!air(b.x, b.y)) { b.dead = true; note('chispa', { x: b.x, y: b.y }); } else if (gap(b, P) < b.r + 6) { b.dead = true; hurt(b.d); } } shots = shots.filter(b => !b.dead);
     gifts = gifts.filter(g => { if (gap(g, P) > 17 || (g.k === 'vida' ? P.hp >= 100 : P.arm === 'escopeta' ? P.spare >= K.top : P.heat < .25)) return true; if (g.k === 'vida') P.hp = Math.min(100, P.hp + 26); else if (P.arm === 'escopeta') P.spare = Math.min(K.top, P.spare + K.more); else { P.heat = P.hot = 0; P.cold = 6; } note('toma', { what: g.k }); return false; });
     if (script) return script.step(dt);
-    if (stage !== 'libre') for (const q of held()) if ((q.left -= dt) <= 0) lose(q); if (stage === 'haces' && !fate && t > next) plan(); if (stage === 'vuelve' && t >= back) arrive(); if (!end && !fate && t > LIMIT) fate = { k: 'tarde', at: t };
+    if (!net && stage !== 'libre') for (const q of held()) if ((q.left -= dt) <= 0) lose(q); if (stage === 'haces' && !fate && t > next) plan(); if (stage === 'vuelve' && t >= back) arrive(); if (!net && !end && !fate && t > LIMIT) fate = { k: 'tarde', at: t };
   }
 
   // ---------------------------------------------------------------- what to do now, and where
@@ -198,6 +218,7 @@ function run({ seed, crew = [], at = STATION, script = null }) {   // crew: whoe
     if (here && e.m === 'sello') { const a = alive().sort((a, b) => gap(a, P) - gap(b, P))[0] || e; return { k: 'sello', x: a.x, y: a.y, id: a.id, pod: q }; }
     return here ? { k: to.k, x: to.x, y: to.y, id: to.id, pod: q } : { k: 'haz', x: e.x, y: e.y, id: e.id, pod: q };
   }
+  base = uid;   // whoever guards the beams from the beginning is the same on every page; the ones who come later are not
   if (script) script.setup({ P, some, between, add, help, shoot, hurt, spots, sight, slide, note, hit: wound, next: q => field && down(field, q), zoneAt: (x, y) => zone[tile(x, y)], gift: q => gifts.push(q), drop: e => { E = E.filter(q => q !== e); }, out: s => { out = s; }, dark: s => { dark = s; }, get E() { return E; }, get t() { return t; }, get stage() { return stage; } });
   function giveUp() { if (!end) { end = 'rinde'; note('fin', { end }); } }
   return { P, pods, rack, rest, script, step, sight, way, goal, guarded, open, giveUp, zoneOf: (x, y) => { const r = ROOMS[zone[tile(x, y)]]; return r ? r.id : ''; }, take: () => { const L = ev; ev = []; return L; }, walls: () => [...new Set(shut.values())], get E() { return E; }, get shots() { return shots; }, get gifts() { return gifts; }, get stage() { return stage; }, get t() { return t; }, get dark() { return dark; }, get mate() { return mate; }, get end() { return end; }, get kills() { return kills; }, get held() { return held(); }, get out() { return out; } };
