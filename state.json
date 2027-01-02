@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T19:19:45-05:00",
+  "updated": "2027-01-01T19:28:54-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -61,7 +61,7 @@
         "cop": 0,
         "bonus": 3
       },
-      "lastActive": "2027-01-01T10:41:33-05:00",
+      "lastActive": "2027-01-01T19:28:54-05:00",
       "working": false,
       "workingOn": "Sigue la conversación",
       "workingSince": "2027-01-01T10:41:40-05:00",
@@ -129,7 +129,7 @@
       ],
       "auditing": false,
       "auditingSince": "2026-12-21T19:37:15-05:00",
-      "look": "0001b51231",
+      "look": "0067726071",
       "ideaScore": 4.0,
       "gifts": [
         "rocky"
@@ -486,11 +486,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T13:09:39-05:00",
-      "who": "juez",
-      "text": "Auditoría de Esteban: 5 con 1 voto. APROBADA ✅"
-    },
     {
       "t": "2026-12-30T15:09:49-05:00",
       "who": "mauro",
@@ -885,6 +880,11 @@
       "t": "2027-01-01T19:19:45-05:00",
       "who": "mauro",
       "text": "volvió de la nave del Emperador con 3 puntos"
+    },
+    {
+      "t": "2027-01-01T19:28:54-05:00",
+      "who": "mauro",
+      "text": "cambió su apariencia"
     }
   ],
   "grok": {},
