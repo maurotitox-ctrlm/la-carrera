@@ -164,7 +164,11 @@ G.on.use = (k, it) => (k === 'imp' ? Impostor.use(it) : k === 'terminal' ? Termi
 G.on.prompt = it => { const b = $('prompt'); b.hidden = !it || G.view !== 'station' || G.scene || (it.k === 'stage' && !!Live.stage); if (it) b.innerHTML = `<kbd class="hide-s">E</kbd>${esc(it.name)}`; };
 G.on.room = r => { roomCard(r); voice(); Salon.refresh(); };
 const eye = v => { $('eye').setAttribute('aria-pressed', v); $('eye').title = $('eye').ariaLabel = v ? 'Volver al mapa (V)' : 'Ver desde los ojos de tu personaje (V)'; }, tools = () => { const map = G.view === 'station'; $('zin').hidden = $('zout').hidden = !map || G.first || G.scene; $('eye').hidden = !map || !G.me; G.on.prompt(G.near); };
-G.on.first = v => { eye(v); tools(); if (v && !store.get('ojos')) { store.set('ojos', '1'); toast(matchMedia('(pointer:coarse)').matches ? 'Arrastra para mirar y toca el piso para caminar.' : 'W y S caminan, A y D van de lado, las flechas giran. Con V vuelves al mapa.'); } }; $('eye').onclick = () => G.setFirst(!G.first);
+const fingers = () => matchMedia('(pointer:coarse)').matches, ways = on => { $('hint').textContent = on ? 'Esc suelta el mouse, V vuelve al mapa' : 'Clic para mirar con el mouse, WASD para caminar, V para volver'; }; let hinted = '';
+G.on.first = v => {
+  eye(v); tools(); document.querySelector('.app').classList.toggle('eyes', v); if (v) { hinted = $('hint').textContent; ways(false); } else $('hint').textContent = hinted;
+  if (v && !store.get('camara')) { store.set('camara', '1'); toast(fingers() ? 'Con el pulgar izquierdo caminas y con el derecho miras. Toca a alguien para ver su ficha.' : 'Haz clic y mira con el mouse. Caminas con WASD, usas las cosas con E, sueltas el mouse con Esc y vuelves al mapa con V.'); }
+}; G.on.aim = v => { if (G.first) ways(v); }; $('eye').onclick = () => G.setFirst(!G.first);
 G.on.view = v => { $('room').hidden = v !== 'station'; tools(); $('tsu').textContent = v === 'station' ? 'Tsunami' : 'Volver'; G.on.prompt(G.near); voice(); Salon.refresh(); };
 
 // ---------------------------------------------------------------- live and voice

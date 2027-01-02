@@ -27,7 +27,7 @@ function skin(c, [v0, v1], [u0, u1], deep, top) {
   }
   const s = { left, right, back, lid, low: top || first === v1 ? 0 : (first - v0) / h }; m.set(key, s); return s;
 }
-const box = L => { const x0 = Math.min(...L.map(q => q.x0)), x1 = Math.max(...L.map(q => q.x1)), y0 = Math.min(...L.map(q => q.y0)), y1 = Math.max(...L.map(q => q.y1)); return { solid: L, x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.hypot(x1 - x0, y1 - y0) / 2 }; };
+const box = L => { const x0 = Math.min(...L.map(q => q.x0)), x1 = Math.max(...L.map(q => q.x1)), y0 = Math.min(...L.map(q => q.y0)), y1 = Math.max(...L.map(q => q.y1)); return { solid: L, x: (x0 + x1) / 2, y: (y0 + y1) / 2, r: Math.hypot(x1 - x0, y1 - y0) / 2, on: [x0, x1, y0, y1, L.some(q => q.round)] }; };   // on: the floor it covers
 // o = {c: its drawing, x: left edge, at: where its front touches the floor, tall, deep, form}. form: the pieces it is made of, each with
 // v: its rows in the drawing, u: its columns, y: from how far back to how far forward, z: its height if the rows do not say it, top
 function solid(o) {
@@ -48,12 +48,33 @@ const buf = document.createElement('canvas'), bx = buf.getContext('2d');
 let w = 0, h = 0, K = 1, F = 1, hor = 0, ca = 1, sa = 0, eye = null;   // buffer size, screen pixels per buffer pixel, focal length, horizon, view direction
 let img = null, out = null, zb = null, zz = null, hi = null, lo = null, hits = [];   // pixels; per column: depth of the wall and its first and last row; zz: per pixel, depth of what stands in front of it
 let lum = null, own = 0;   // lum: the pixels of whatever gives its own light, which the fog does not darken; own: whether what is being drawn does
-let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, lr = 256, lg = 256, lb = 256;   // lr, lg, lb: the light on what is being drawn
+let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, rich = null, edge = null, lr = 256, lg = 256, lb = 256;   // lr, lg, lb: the light on what is being drawn
 
-function ready() {
-  if (ground) return; const c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d', { willReadFrequently: true });
+// the station is seen with more care than the places of the games (e.rich): more light, a ceiling with its lamps, their reflection on the floor,
+// shadows under whatever stands, and a floor that does not glitter far away. Each way of looking is worked out once
+const GAIN = .34, LAMPS = { observatorio: '#a8e8f4', arca: '#a9f0c8', vestuario: '#dfe0ff', salon: '#ffbe7a' }, sets = [], EVEN = new Float32Array(48).fill(1), EDGE = Float32Array.from({ length: 48 }, (_, v) => Math.min(1, .66 + v * .07, .5 + (47 - v) * .085));
+function ready(full) {
+  const n = full ? 1 : 0; if (!sets[n]) { bake(); sets[n] = { ground, lamp, rich: null }; if (full) enrich(sets[n]); } ({ ground, lamp, rich } = sets[n]); edge = full ? EDGE : EVEN;
+}
+const bits = c => new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer), sheet = (a, b) => { const c = document.createElement('canvas'); c.width = a; c.height = b; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+function enrich(s) {
+  const [c, g] = sheet(PW, PH); g.putImageData(new ImageData(new Uint8ClampedArray(ground.buffer), PW, PH), 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = GAIN; g.drawImage(c, 0, 0); s.ground = bits(c);
+  const less = k => { const [m, q] = sheet(PW >> k, PH >> k); q.imageSmoothingEnabled = true; q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, PW >> k, PH >> k); return bits(m); }; s.lamp = lamp.map((v, i) => (i % 4 === 3 ? v : v * (1 + GAIN)));
+  // the ceiling, one pixel for every two of the floor: panels with their joints, a beam now and then, and the lamps of each room
+  const RW = PW >> 1, RH = PH >> 1, [r, o] = sheet(RW, RH), [l, e] = sheet(RW, RH), [m, y] = sheet(RW, RH); o.fillStyle = '#41454b'; o.fillRect(0, 0, RW, RH);
+  for (let j = 0; j < RH; j += 24) for (let i = 0; i < RW; i += 36) { o.fillStyle = (i / 36 + j / 24) % 2 ? '#3b3f45' : '#454a50'; o.fillRect(i, j, 36, 24); o.fillStyle = '#23262a'; o.fillRect(i, j, 36, 1); o.fillRect(i, j, 1, 24); o.fillStyle = '#5a6067'; o.fillRect(i + 1, j + 1, 35, 1); for (const [a, b] of [[3, 3], [32, 3], [3, 20], [32, 20]]) o.fillRect(i + a, j + b, 1, 1); }
+  for (let j = 48; j < RH; j += 96) { o.fillStyle = '#2b2e33'; o.fillRect(0, j - 3, RW, 7); o.fillStyle = '#666c74'; o.fillRect(0, j - 3, RW, 1); o.fillStyle = '#17191c'; o.fillRect(0, j + 4, RW, 1); }
+  o.globalCompositeOperation = 'multiply'; o.imageSmoothingEnabled = true; o.drawImage(World.light, 0, 0, RW, RH); for (const q of [e, y]) { q.fillStyle = '#000'; q.fillRect(0, 0, RW, RH); q.globalCompositeOperation = 'lighter'; }
+  for (const q of World.ROOMS) {
+    const n = Math.max(1, Math.round(q.w / 6)), k = q.h > 3 ? Math.max(1, Math.round(q.h / 6)) : 1, col = LAMPS[q.id] || '#ffe0a8';
+    for (let b = 0; b < k; b++) for (let a = 0; a < n; a++) { const x = Math.round((q.x + (a + .5) * q.w / n) * T / 2), z = Math.round((q.y + (b + .5) * q.h / k) * T / 2); for (const h of q.id === 'salon' ? [e] : [e, y]) { const d = h.createRadialGradient(x, z, 2, x, z, 34); d.addColorStop(0, col); d.addColorStop(1, '#000'); h.globalAlpha = h === e ? .42 : .3; h.fillStyle = d; h.fillRect(x - 34, z - 34, 68, 68); h.globalAlpha = 1; h.fillStyle = col; h.fillRect(x - 15, z - 3, 30, 6); if (h === e) { h.fillStyle = '#ffffff'; h.globalAlpha = .6; h.fillRect(x - 14, z - 2, 28, 4); h.globalAlpha = 1; } } }   // a carpet reflects nothing
+  }
+  o.globalCompositeOperation = 'lighter'; o.drawImage(l, 0, 0); s.rich = { roof: bits(r), glare: bits(m), RW, half: less(1), quarter: less(2) };
+}
+function bake() {
+  const c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(World.base, 0, 0); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(World.light, 0, 0, PW, PH); ground = new Uint32Array(g.getImageData(0, 0, PW, PH).data.buffer);
-  LW = World.light.width; LH = World.light.height; lamp = World.light.getContext('2d').getImageData(0, 0, LW, LH).data;
+  if (kind) { lamp = World.light.getContext('2d').getImageData(0, 0, LW, LH).data; return; } LW = World.light.width; LH = World.light.height; lamp = World.light.getContext('2d').getImageData(0, 0, LW, LH).data;
   kind = new Uint8Array(W * H); World.ROOMS.forEach((r, i) => { tex[i + 1] = side(r.id); for (let y = r.y; y < r.y + r.h; y++) kind.fill(i + 1, y * W + r.x, y * W + r.x + r.w); }); tex[0] = side('');
 }
 const side = id => new Uint32Array(World.wallArt(id).getContext('2d').getImageData(0, 0, 144, WALL).data.buffer);
@@ -71,10 +92,10 @@ function walls(band) {
     zb[c] = d; hi[c] = y0; lo[c] = y1; let v = (y0 + .5 - a) * st, o = y0 * w + c;
     if (flat && ry < 0 && my >= 0 && face[my * W + mx]) {   // a back wall, with everything that hangs on it
       const row = (my + 1) * T - WALL, src = band && row + WALL <= BAND ? band : ground, col = Math.max(0, Math.min(PW - 1, hx | 0)), f = fog(d) * 256 | 0;
-      for (let y = y0; y < y1; y++, v += st, o += w) out[o] = fade(src[(row + Math.min(47, v | 0)) * PW + col], f);
+      for (let y = y0; y < y1; y++, v += st, o += w) { const n = Math.min(47, v | 0); out[o] = fade(src[(row + n) * PW + col], f * edge[n] | 0); }
     } else {
       const t = tex[kind[Math.max(0, Math.min(W * H - 1, (flat ? my - gy : my) * W + (flat ? mx : mx - gx)))]] || tex[0], col = Math.abs((flat ? hx : hy) | 0) % 144, i = lit(hx - rx * 9, hy - ry * 9), f = fog(d) * (flat ? .82 : .95), r = lamp[i] * f, g = lamp[i + 1] * f, q = lamp[i + 2] * f;
-      for (let y = y0; y < y1; y++, v += st, o += w) out[o] = tint(t[Math.min(47, v | 0) * 144 + col], r, g, q);
+      for (let y = y0; y < y1; y++, v += st, o += w) { const n = Math.min(47, v | 0), a = edge[n]; out[o] = tint(t[n * 144 + col], r * a, g * a, q * a); }
     }
   }
 }
@@ -83,8 +104,26 @@ function planes() {
   for (let y = 0; y < h; y++) {
     const under = y >= hor, d = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5); if (d > 1600) continue;
     let x = eye.x + d * (ca - sa * k0), z = eye.y + d * (sa + ca * k0); const dx = -sa * d / F, dz = ca * d / F, f = fog(d), f8 = f * 256 | 0; let o = y * w;
-    if (under) for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= lo[c]) out[o] = fade(ground[(z | 0) * PW + (x | 0)], f8); }
+    if (rich && under) {
+      const thick = d * d / (eye.h * F), k = thick > 12 ? 2 : thick > 2.6 ? 1 : 0, src = k === 2 ? rich.quarter : k ? rich.half : ground, row = PW >> k, far = 1 + WALL / eye.h, { glare, RW } = rich, g8 = f8 * .3 | 0; let X = eye.x + d * far * (ca - sa * k0), Z = eye.y + d * far * (sa + ca * k0);
+      for (let c = 0; c < w; c++, o++, x += dx, z += dz, X += dx * far, Z += dz * far) { if (y < lo[c]) continue; let p = fade(src[(z >> k) * row + (x >> k)], f8); if (d * far < zb[c]) { const q = glare[(Z >> 1) * RW + (X >> 1)]; if (q & 0xffffff) p = FULL | Math.min(255, (p >>> 16 & 255) + ((q >>> 16 & 255) * g8 >> 8)) << 16 | Math.min(255, (p >>> 8 & 255) + ((q >>> 8 & 255) * g8 >> 8)) << 8 | Math.min(255, (p & 255) + ((q & 255) * g8 >> 8)); } out[o] = p; }
+    } else if (rich) { const { roof, RW } = rich; for (let c = 0; c < w; c++, o++, x += dx, z += dz) if (y < hi[c]) out[o] = fade(roof[(z >> 1) * RW + (x >> 1)], f8); }
+    else if (under) for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= lo[c]) out[o] = fade(ground[(z | 0) * PW + (x | 0)], f8); }
     else for (let c = 0; c < w; c++, o++, x += dx, z += dz) { if (y >= hi[c]) continue; const a = x & 63, b = z & 63, n = (a < 2 || b < 2 ? 13 : a < 4 || b < 4 ? 46 : 31) * f, i = lit(x, z); out[o] = FULL | Math.min(255, lamp[i + 2] * n / 190) << 16 | Math.min(255, lamp[i + 1] * n / 190) << 8 | Math.min(255, lamp[i] * n / 190); }
+  }
+}
+
+// the shadow of whatever stands on the floor: x0 to x1 and y0 to y1, with a soft border. k: how dark
+function shadow(x0, x1, y0, y1, k, oval) {
+  let near = 1e9, far = -1e9, a = w, b = 0, cut = false; for (const x of [x0, x1]) for (const y of [y0, y1]) { const d = (x - eye.x) * ca + (y - eye.y) * sa; near = Math.min(near, d); far = Math.max(far, d); if (d < NEAR) { cut = true; continue; } const c = w / 2 + ((y - eye.y) * ca - (x - eye.x) * sa) / d * F; a = Math.min(a, c); b = Math.max(b, c); }
+  if (far < NEAR || near > 460) return; if (cut) { a = 0; b = w; } a = Math.max(0, Math.floor(a)); b = Math.min(w, Math.ceil(b)); const A = Math.max(0, Math.floor(hor + eye.h * F / far)), B = Math.min(h, Math.ceil(hor + eye.h * F / Math.max(NEAR, near))), W1 = x1 - x0, H1 = y1 - y0;
+  for (let y = A; y < B; y++) { const d = eye.h * F / (y + .5 - hor); if (!(d > 0)) continue; const q = (a + .5 - w / 2) / F, dx = -sa * d / F, dy = ca * d / F; let x = eye.x + d * (ca - sa * q) - x0, z = eye.y + d * (sa + ca * q) - y0, o = y * w + a;
+    for (let c = a; c < b; c++, o++, x += dx, z += dy) { if (x < 0 || z < 0 || x > W1 || z > H1 || y < lo[c]) continue; const m = oval ? (1 - (2 * x / W1 - 1) ** 2 - (2 * z / H1 - 1) ** 2) * 1.5 : Math.min(x, W1 - x, z, H1 - z) / 7; if (m > 0) out[o] = fade(out[o], 256 * (1 - k * Math.min(1, m)) | 0); } }
+}
+function shadows(list) {
+  const wide = w / 2 / F; for (const s of list) {
+    if (s.card || s.paint || (s.glow && !s.solid)) continue; const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa, r = s.r || 14; if (d < -r || d > 470 + r || Math.abs(dy * ca - dx * sa) > (d + r) * wide + r * 1.5) continue;
+    if (s.on) shadow(s.on[0] - 6, s.on[1] + 6, s.on[2] - 5, s.on[3] + 8, .5, s.on[4]); else if (s.cross) shadow(s.x - 13, s.x + 13, s.y - 9, s.y + 9, .5, true); else { const up = s.lift || 0; if (up < 30) shadow(s.x - 11, s.x + 11, s.y - 8, s.y + 6, .55 / (1 + up / 9), true); }
   }
 }
 
@@ -166,10 +205,10 @@ function haze(m) {
     }
   }
 }
-function draw(cv, cx, e, list, band) {   // e.fine: more detail; e.mist: see haze()
-  ready(); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (e.fine ? (wide ? 600 : 300) : wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
+function draw(cv, cx, e, list, band) {   // e.fine: more detail; e.wide: how many pixels across, instead; e.rich: see ready(); e.mist: see haze()
+  ready(e.rich); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (e.wide ? e.wide : e.fine ? (wide ? 600 : 300) : wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
   if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); lum = new Uint8Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
-  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); if (e.mist) lum.fill(0); blocks(list); stand(list); if (e.mist) haze(e.mist); bx.putImageData(img, 0, 0);
+  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); if (e.mist) lum.fill(0); if (e.rich) shadows(list); blocks(list); stand(list); if (e.mist) haze(e.mist); bx.putImageData(img, 0, 0);
   for (const s of list) if (s.paint && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { bx.save(); bx.scale(1 / K, 1 / K); s.paint(bx); bx.restore(); }
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, w * K, h * K);
 }
