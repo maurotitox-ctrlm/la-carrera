@@ -187,10 +187,14 @@ function screens(t) {
   for (let i = 0; i < 40; i++) px(ox + (i * 71 % ow), oy + (i * 29 % 20), 1, 1, i % 4 ? 'rgba(255,217,163,.5)' : '#fff'); px(ox, oy + 24, ow, 8, '#06222c'); const wh = 5 + 24 * I.f, ww = 40 + 120 * I.f; cx.fillStyle = '#0f6f86'; cx.beginPath(); cx.moveTo(ox, oy + 26); cx.lineTo(ox, oy + 26 - wh); for (let x = 0; x <= ww; x += 3) cx.lineTo(ox + x, oy + 26 - wh * (1 - (x / ww) ** 1.6) - Math.sin(x * .2 + t / 500)); cx.lineTo(ox + ww, oy + 26); cx.fill();
   for (let x = 0; x < ww; x += 4) px(ox + x, Math.round(oy + 25 - wh * (1 - (x / ww) ** 1.6) - Math.sin(x * .2 + t / 500)), 3, 1, '#a6f1ff'); cx.restore(); for (const x of [ox + ow / 3, ox + ow * 2 / 3]) px(Math.round(x) - 2, oy, 4, oh, '#5b616a');
 }
-// their own desk is marked only for them, with the gold of the ring under their feet: the edge of the bench, the floor around the chair and, while
-// they are away from it, a sign. When it is out of the picture, a small arrow at the border says which way
-const GOLD = '#ffd34a', away2 = a => !!a && !play && !scene && !tele && !(a.seat && !a.moving); let post = '';
-function ground(a) { const k = away2(a) ? '#ffd34a' : '#a9701b', x = Math.round(a.sx) - 18, y = Math.round(a.sy) - 14, w = 36, h = 27; for (const [i, j, p, q] of [[0, 0, 1, 1], [w, 0, -1, 1], [0, h, 1, -1], [w, h, -1, -1]]) { px(p > 0 ? x + i : x + i - 7, q > 0 ? y + j : y + j - 2, 7, 2, k); px(p > 0 ? x + i : x + i - 2, q > 0 ? y + j : y + j - 7, 2, 7, k); } }
+// their own desk is marked only for them, with the gold of the ring under their feet: the edge of the bench, the floor around the chair. The sign (or
+// the arrow, when the desk is out of the picture) is for whoever walks into that room: a few seconds, and only the first times. Anywhere else, nothing
+const GOLD = '#ffd34a', away2 = a => !!a && !play && !scene && !tele && !(a.seat && !a.moving); let post = '', hintEnd = 0; const HINT_MS = 4200, HINTS = 5, HINT_KEY = 'lacarrera.puesto', hint = (a, t) => t < hintEnd && away2(a);
+function nudge(a, id, t) {   // they have just walked into the room id
+  hintEnd = 0; const r = World.roomAt(a.desk.sx, a.desk.sy); if (!r || r.id !== id || a.hurry || !away2(a)) return; const at = a.desk.sx + ',' + a.desk.sy; let n = 0;
+  try { const q = JSON.parse(localStorage.getItem(HINT_KEY) || '{}'); n = q.at === at ? +q.n || 0 : 0; if (n >= HINTS) return; localStorage.setItem(HINT_KEY, JSON.stringify({ at, n: n + 1 })); } catch { /* private mode */ } hintEnd = t + HINT_MS;
+}
+function ground(a, lit) { const k = lit ? '#ffd34a' : '#a9701b', x = Math.round(a.sx) - 18, y = Math.round(a.sy) - 14, w = 36, h = 27; for (const [i, j, p, q] of [[0, 0, 1, 1], [w, 0, -1, 1], [0, h, 1, -1], [w, h, -1, -1]]) { px(p > 0 ? x + i : x + i - 7, q > 0 ? y + j : y + j - 2, 7, 2, k); px(p > 0 ? x + i : x + i - 2, q > 0 ? y + j : y + j - 7, 2, 7, k); } }
 function pointer(a, z, ox, oy) {
   const x = ox + a.sx * z, y = oy + (a.desk.y * T - 10) * z, wide = cv.width > 620 * dpr, l = (pads.l + 52) * dpr, r = cv.width - (pads.r + 108) * dpr, u = (pads.t + (wide ? 102 : 74)) * dpr, b = Math.max(u + 30 * dpr, cv.height - (pads.b + (wide ? 176 : 136)) * dpr);   /* clear of the room's card, the tools and the small map */ if (x > pads.l * dpr + 20 * dpr && x < cv.width - (pads.r + 20) * dpr && y > (pads.t + 20) * dpr && y < cv.height - (pads.b + 20) * dpr) return 'puesto';
   const mx = (l + r) / 2, my = (u + b) / 2, dx = x - mx, dy = y - my, k = Math.min((r - l) / 2 / Math.max(1, Math.abs(dx)), (b - u) / 2 / Math.max(1, Math.abs(dy))), X = Math.round(mx + dx * k), Y = Math.round(my + dy * k), f = Math.round(17 * dpr), s = 5 * dpr, side = Math.abs(dx) * k >= (r - l) / 2 - 1;
@@ -252,7 +256,7 @@ function drawStation(t) {
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.fillStyle = '#040506'; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(z, 0, 0, z, ox, oy);
   cx.drawImage(World.base, 0, 0); screens(t); for (const [x, y, s, c] of records()) label(x, y, s, c, { size: 8, plain: true, min: 1.8 });
   const L = [], add = (b, f) => L.push([b, f]), every = Object.values(actors), all = play ? every.filter(play.shows) : every, arca = Tsunami.info(S).arca;
-  const own = play ? null : actors[meId], far = away2(own); post = ''; if (own) ground(own);
+  const own = play ? null : actors[meId], far = hint(own, t); post = ''; if (own) ground(own, far);
   for (const p of World.props) add(p.base, () => cx.drawImage(p.c, p.x, p.y));
   for (const a of every) { const off = taken(a) || (play && !all.includes(a)); add((a.desk.y + 1) * T - 2, () => desk(a, t)); if (off || !(a.seat && !a.moving)) add(a.sy - 6, () => cx.drawImage(World.chairSprite, Math.round(a.sx) - 11, Math.round(a.sy) - 15)); if (off) continue; add(a.y + (a.sofa ? 30 : 0), () => person(a, t, play ? a.dim : asleep(a.p))); if (a.pet && !play) add(a.pet.y - 1, () => Pets.draw(cx, a, t, calm.matches)); }
   if (play) { play.paint(add, cx, t, person); all.push(...[...play.extras.values()].filter(play.shows)); }
@@ -330,7 +334,7 @@ function firstPerson(t, me) {
   if (guest) guest.stand(L, (dir, v) => seenAs(heading[dir], v));
   eye.hor = horizon; FP.draw(cv, main, eye, L, bandPix); if (guest) guest.haze(main, cv, ang, t); TX = []; const z = 2 * dpr, tag = (x, y, up, s, c, far, o) => { const q = FP.at(x, y, up); if (q && q.d < far) label(q.x / z, q.y / z, s, c, o ? { ...o, size: o.size * q.k / z } : {}); return q && q.d < far ? q : null; };
   for (const a of all) if (a !== me && !taken(a) && !small(a)) { const q = tag(a.x, a.y, (a.seat || a.sofa || a.chair) && !a.moving ? 37 : 41, nameOf(a), tone(a), 340, null); if (q) { TX[TX.length - 1].on = a.online; if (q.d < 230) bubble(a, q.x / z, q.y / z - 15, t); } }
-  post = ''; if (away2(me) && tag(me.sx, (me.desk.y + 1) * T - 4, 37, 'TU PUESTO', GOLD, 900, null)) { TX[TX.length - 1].me = true; post = 'puesto'; }
+  post = ''; if (hint(me, t) && tag(me.sx, (me.desk.y + 1) * T - 4, 37, 'TU PUESTO', GOLD, 900, null)) { TX[TX.length - 1].me = true; post = 'puesto'; }
   for (const q of crew) if ((q.name || q.said) && !small(q)) { const p = q.name ? tag(q.x, q.deep, q.tag, q.name, q.ink, 300) : FP.at(q.x, q.deep, q.tag), L = q.said || (window.Ultron && Ultron.reply(q.id)); if (p && L && p.d < 230) label(p.x / z, p.y / z - 15, '', '#190f02', { bubble: true, loud: q.loud, lines: L }); }
   if (me.y < 11 * T) for (const q of bandText) tag(q.x, 3 * T + 1, 3 * T - q.y, q.txt, q.col, 330, { size: q.size, plain: true }); for (const [x, y, s, c] of records()) tag(x, 32 * T + 1, 32 * T - y, s, c, 220, { size: 8, plain: true });
   for (const [x, y, c, title, rows] of boards()) { tag(x, y, 42, title, c, 330, { size: 7, plain: true }); rows.forEach((r, i) => tag(x, y, 35 - i * 6.4, r, '#ffe7c2', 330, { size: 6.4, plain: true })); }
@@ -350,7 +354,7 @@ function frame(t) {
   if (guest) guest.step(t, dt); if (play) play.step(t, dt);
   for (const a of Object.values(actors)) { const x = a.x, y = a.y; a.held = !!guest && guest.holds(a, t, dt); if (a.held) { /* the chase has them */ } else if (a === me) { if (view !== 'station' || !(first ? steerFirst(a, dt) : steer(a, dt))) { follow(a, dt, a.hurry ? .16 : .105); if (first && a.moving && !looked) ang += turnTo(ang, Math.atan2(a.y - y, a.x - x)) * (1 - Math.exp(-dt / 170)); } } else if (a.live) remote(a, t, dt); else { routine(a, t); follow(a, dt, .046); } if (a.moving) a.walk += dt * (a === me || a.live || a.held ? .055 : .035); Pets.step(a, dress(a.p), dt, t, asleep(a.p)); }
   dimK += ((show.dim ? 1 : 0) - dimK) * (calm.matches ? 1 : 1 - Math.exp(-dt / 350));
-  if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); }
+  if (me) { if (me.moving) { stepAcc += dt; if (stepAcc > 270) { stepAcc = 0; Sound.fx('step'); } } const r = World.roomAt(...tileOf(me)), id = r ? r.id : roomId; if (id !== roomId) { if (roomId) Sound.fx('door'); roomId = id; Sound.room(id); emit('room', r); nudge(me, id, t); }
     const n = me.moving && me.path.length ? null : nearest(me), key = n ? n.k + (n.id || '') + n.name : ''; if (key !== (near ? near.k + (near.id || '') + near.name : '')) { near = n; emit('prompt', n); } }
   if (window.Asalto && Asalto.on) return emit('frame', t);   // aboard his ship: the station goes on, but nobody is looking at it
   moveCam(dt); if (view === 'tsunami') Tsunami.draw(cv, cx, S, mini, t, dt, dpr); else if (first && me) firstPerson(t, me); else drawStation(t);
