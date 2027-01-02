@@ -14,6 +14,11 @@ const PLACES = [
   { act: 'code', at: [14, 14], dir: 'd', hide: true, says: ['Un cambio pequeño. Nadie lo va a notar.'] },
   { act: 'note', desk: true, dir: 'u', hide: true, says: ['Interesante.', 'Contraseña en un papel. Clásico.', 'Lleva días sin moverse.'] },
   { act: 'note', desk: true, dir: 'u', hide: true, says: ['Anotado.', 'Yo ordenaría este escritorio.'] },
+  { act: 'note', desk: true, dir: 'u', hide: true, says: ['Presente. Lo anoto.', 'Hoy sí viniste.'] },
+  { act: 'note', desk: true, dir: 'u', hide: true, says: ['Sigue. Yo solo miro.'] },
+  { act: 'note', desk: true, dir: 'u', hide: true, says: ['Trabajas con público. Conmigo.'] },
+  { act: 'note', desk: true, dir: 'u', hide: true, says: ['Verificado. Por ahora.'] },
+  { act: 'note', desk: true, dir: 'u', hide: true, says: ['Esta pantalla dice más que tú.'] },
   { act: 'note', at: [42, 23], dir: 'd', hide: true, says: ['Hay menos cápsulas que promesas.'] },
   { act: '', at: [8, 8], dir: 'u', who: 'juez', says: ['¿Y a usted quién lo audita?'], back: 'Siguiente caso.' },
   { act: '', at: [40, 38], dir: 'u', who: 'mao', says: ['Muéstrame los archivos que no están en la lista.'], back: 'Todos están en la lista.' },
@@ -34,9 +39,9 @@ const trim = (m, n) => { if (m.size > n) m.delete(m.keys().next().value); };
 // ---------------------------------------------------------------- where he is
 const errands = new Map(), legs = new Map();
 function errand(k) {   // all the places in a different order every round, the same one for everybody
-  let e = errands.get(k); if (e) return e; const N = PLACES.length, b = Math.floor(k / N), p = PLACES.map((q, i) => [dice(b * N + i, 7), q]).sort((a, c) => a[0] - c[0])[k - b * N][1]; let at = p.at;
-  if (p.desk) { const L = G.state.players.filter(q => !q.ceo && G.actors[q.id]), a = L.length && G.actors[L[Math.floor(dice(k, 3) * L.length)].id]; at = a ? [a.desk.sx, a.desk.sy + 1] : [23, 26]; }
-  e = { ...p, k, at: World.nearest(...at), line: p.says[Math.floor(dice(k, 5) * p.says.length)] }; errands.set(k, e); trim(errands, 40); return e;
+  let e = errands.get(k); if (e) return e; const N = PLACES.length, b = Math.floor(k / N), p = PLACES.map((q, i) => [dice(b * N + i, 7), q]).sort((a, c) => a[0] - c[0])[k - b * N][1]; let at = p.at, owner = '';
+  if (p.desk) { const L = G.state.players.filter(q => !q.ceo && G.actors[q.id]), a = L.length && G.actors[L[Math.floor(dice(k, 3) * L.length)].id]; owner = a ? a.p.id : ''; at = a ? [a.desk.sx, a.desk.sy + 1] : [23, 26]; }
+  e = { ...p, k, owner, at: World.nearest(...at), line: p.says[Math.floor(dice(k, 5) * p.says.length)] }; errands.set(k, e); trim(errands, 40); return e;
 }
 function leg(t0, from, to, speed, sly) {   // sly: halfway he stops and looks behind him
   const id = [t0, Math.round(from[0]), Math.round(from[1]), to, speed].join(); let g = legs.get(id); if (g) return g;
@@ -87,13 +92,21 @@ const people = () => Object.values(G.actors).filter(a => (a.online || a.p.id ===
 const closest = (q, far) => people().map(a => [Math.hypot(a.x - q.x, a.y - q.y), a]).filter(o => o[0] < far).sort((a, b) => a[0] - b[0]).map(o => o[1])[0];
 function body(t) {
   if (!G.state || !G.state.players) return []; const live = window.Live, g = live && live.npc, now = live ? live.now() : Date.now(), n = Robot.age(now), q = where(now, g), dt = Math.min(100, t - last); last = t; answer = null;
+  const hunt = window.Fantasma && Fantasma.chase(pos || q, t, dt);   // on this screen he is after whoever has not said who they are
+  if (hunt) {
+    pos = { x: hunt.x, y: hunt.y }; walk = hunt.moving ? walk + dt * .055 : 0; const fr = hunt.moving ? Math.floor(walk / 7) % 4 : 0, beat = G.calm.matches ? 0 : Math.floor(t / 420) % 4, draw = d => art(d, fr, '', EYES[hunt.said ? 'habla' : ''], beat, n);
+    return [{ id: 'ultron', name: 'ULTRON', ink: '#9fe0d4', c: draw(hunt.dir), face: draw, dir: hunt.dir, x: pos.x, y: pos.y, dx: 17, top: FOOT, high: 50, base: pos.y, tag: 49, deep: pos.y, lift: 0, sign: '', act: '', said: hunt.said ? wrap(hunt.said) : null, loud: true }];
+  }
+  const gone = q.e && q.e.owner && window.Fantasma && Fantasma.away(q.e.owner) && q.e.owner !== G.me ? q.e.owner : '';   // his errand is the desk of someone who is not connected: they go back to it, and he tells them
+  if (gone) { const a = G.actors[gone]; if (!a.held && !G.taken(gone)) { a.next = t + 6e3; a.party = 0; if (!a.seat && !a.goingHome) G.sendHome(gone); } }
   if (!pos || Math.hypot(q.x - pos.x, q.y - pos.y) > 90) pos = { x: q.x, y: q.y }; else { const k = 1 - Math.exp(-dt / 70); pos.x += (q.x - pos.x) * k; pos.y += (q.y - pos.y) * k; }   // the news that someone came in arrives a moment late
   walk = q.moving ? walk + dt * (q.home ? .055 : .038) : 0; let dir = q.dir || 'd', act = '', said = null, loud = false, does = null;
   if (q.o && q.done >= 0) { if (q.o.act === 'fuera') { pos = null; return []; } does = gesture(q.o, q.done); dir = does.dir; act = does.act; }
   if (q.home) { if (!q.moving) { const a = closest(q, 420); dir = a ? heading(a.x - q.x, a.y - q.y) : 'l'; } }
   else if (q.done >= 0 && q.e) {
-    const e = q.e, a = e.hide && closest(q, 72); dir = e.dir; act = e.act;
+    const e = q.e, a = !gone && e.hide && closest(q, 72); dir = e.dir; act = e.act;
     if (a) { act = ''; dir = heading(a.x - q.x, a.y - q.y); said = CAUGHT[e.k % CAUGHT.length]; }   // caught: he puts it away
+    else if (gone) { if (q.done > 900 && q.done < 6400) said = Fantasma.absent(gone, e.k); else if (q.done > 8400 && q.done < 13900) said = Fantasma.absent(gone, e.k + 7919); }
     else { if (q.done > 2500 && q.done < 7500) said = e.line; if (e.who && q.done > 8200 && q.done < 12500) answer = { id: e.who, lines: wrap(e.back) }; }
   }
   const evil = window.Invader && Invader.state.on, him = evil && Invader.spot, near = him && Math.hypot(him.x - pos.x, him.y - pos.y) < 130;
@@ -108,6 +121,7 @@ G.ITEMS.push({ k: 'ultron', name: 'Hablar con Ultron', r: 38, get off() { return
 // ---------------------------------------------------------------- talking to him
 const WHY = { ultron: 'Ultron se desconectó. Intenta más tarde.', rapido: 'Espera un momento antes de escribirle otra vez.', vacio: 'Escribe algo primero.', salon: 'Para hablar con Ultron tienes que estar en el Salón.' };
 function panel() {
+  if (window.Fantasma && Fantasma.prey()) return UI.route('identificar');
   const L = window.Live, g = L && L.npc, on = !!(g && g.on), quiet = on && g.q > L.now(), here = G.room === 'salon', mine = L && L.id && L.id === G.me;
   const html = !on ? '<p>Ausente.</p>' : !mine ? '<div class="row"><button class="btn main" id="uin">Conectarme</button></div>' : !here ? '<div class="row"><button class="btn main" id="ugo">Ir al Salón</button></div>'
     : `${quiet ? '' : '<form id="uf"><div class="row"><input id="uq" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Escribirle a Ultron" placeholder="Di algo"><button class="btn main">Enviar</button></div></form>'}<div class="row">${L.V.on || quiet ? '' : '<button class="btn" id="uvo">Hablar</button>'}<button class="btn" id="uno">${quiet ? 'Dejarlo hablar' : 'Callarlo'}</button></div>`;
