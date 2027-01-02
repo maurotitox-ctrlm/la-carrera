@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T19:28:54-05:00",
+  "updated": "2027-01-01T19:33:33-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -190,7 +190,7 @@
         "clientes": 0,
         "cop": 0
       },
-      "lastActive": "2027-01-01T17:11:47-05:00",
+      "lastActive": "2027-01-01T19:33:33-05:00",
       "working": false,
       "workingOn": "Cual es el mejor modelo?",
       "workingSince": "2027-01-01T11:18:57-05:00",
@@ -258,6 +258,7 @@
       ],
       "ideaPdf": true,
       "ideaScore": 5.0,
+      "look": "3851b00062",
       "today": {
         "d": "2027-01-01",
         "n": 1,
@@ -486,11 +487,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T15:09:49-05:00",
-      "who": "mauro",
-      "text": "le pidió a Grok Bot: check if our research bot is as well set up as this https://www.instag"
-    },
     {
       "t": "2026-12-30T15:11:30-05:00",
       "who": "mauro",
@@ -884,6 +880,11 @@
     {
       "t": "2027-01-01T19:28:54-05:00",
       "who": "mauro",
+      "text": "cambió su apariencia"
+    },
+    {
+      "t": "2027-01-01T19:33:33-05:00",
+      "who": "esteban",
       "text": "cambió su apariencia"
     }
   ],
