@@ -163,6 +163,8 @@ async function shrink(file) {   // a photo from a phone weighs several MB and th
     return out && (!keep || out.size < file.size) ? { file: out, name: clean(file.name, '.jpg'), w, h } : { file, name: clean(file.name), w, h };
   } catch { return { file, name: clean(file.name) }; }
 }
+async function prepare(f) { const q = /^image\//.test(f.type) ? await shrink(f) : { file: f, name: clean(f.name) }; if (!TAKES.test(q.name)) throw new Error('tipo'); if (q.file.size > TOP) throw new Error('grande'); return q; }   // one file, for a form
+async function ask(x) { const r = await call('say', { x }); Sound.fx('tick'); await open(G.me, r.id); }   // a new session that begins with this
 async function attach(list) {
   const files = [...list], at = id, L = clips.get(at) || []; clips.set(at, L); if (busy || S && S.wait) return;
   for (const f of files) {
@@ -203,5 +205,5 @@ Live.on.desk = (pid, s) => { if (s) styles.set(pid, s); else styles.delete(pid);
 function refresh() { if (deco) return; if (/^terminal/.test(UI.kind || '') && who) open(who, id); }   // the line came back: something may have arrived meanwhile
 setInterval(() => { if (shown() && S && S.wait) state(); }, 1000);
 $('dlg').addEventListener('close', () => { if (!shown()) deco = null; if (who && !shown() && Live.online && ready()) call('shut').catch(() => {}); });
-window.Terminal = { open, refresh, rich, glow, styleOf, get state() { return { who, list, up, id, S, busy }; } };
+window.Terminal = { open, ask, prepare, WHY, sessions: () => call('list', { who: G.me }).then(r => r.list), isRead: s => (seen()[s.id] || 0) >= s.n, refresh, rich, glow, styleOf, get state() { return { who, list, up, id, S, busy }; } };
 })();

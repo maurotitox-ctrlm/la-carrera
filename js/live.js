@@ -58,7 +58,7 @@ function hear(m) {
   if (m.t === 'hi') {
     clearTimeout(lost); tries = 0; const back = !linked; linked = true; id = m.id || null; canVoice = !!m.voice; if (m.now) skew = m.now - Date.now(); const old = new Map(people); people.clear();
     for (const p of m.people) { const q = old.get(p.id) || { trail: [] }; stay(q); q.v = p.v; if (p.x != null) step(q, p); people.set(p.id, q); }
-    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien); setNpc(m.npc); setImp(m.imp); mis = m.mis || null; emit('mis', mis); raid = m.raid || null; emit('raid', raid); chat = m.chat || []; emit('chat', chat); emit('desks', m.desks || {});
+    top = m.top || []; if (m.expired) { token.set(null); emit('expired'); } if (id) emit('me', id); refresh(); if (back) emit('link', true); emit('top'); report(true); setStage(m.stage); setFour(m.four); setChess(m.chess); setMusic(m.music); setTele(m.tele); setAlien(m.alien); setNpc(m.npc); setImp(m.imp); mis = m.mis || null; emit('mis', mis); raid = m.raid || null; emit('raid', raid); chat = m.chat || []; emit('chat', chat); emit('desks', m.desks || {}); emit('fresh', m.fresh ? m.fresh.p : [], m.fresh ? m.fresh.feed : []); emit('read', m.read || 0);
     if (again) { const job = redo = { n: again }; again = 0; if (!id) redo = null; else join().then(() => job.n === 2 && mic(true)).catch(() => {}).finally(() => { if (redo === job) redo = null; }); } return;
   }
   if (m.t === 'm') { const q = people.get(m.id) || { v: 0, trail: [] }, fresh = !q.trail.length; stay(q); step(q, m); people.set(m.id, q); put(m.id); if (fresh) emit('change'); return; }
@@ -76,6 +76,7 @@ function hear(m) {
   if (m.t === 'tele') { skew = Math.max(skew, m.now - Date.now()); return setTele(m.g); }
   if (m.t === 'alien') { skew = Math.max(skew, m.now - Date.now()); return setAlien(m.g); }
   if (m.t === 'term') return emit('term', m);
+  if (m.t === 'fresh') return emit('fresh', m.p.map(p => ({ u: m.u, p })), m.feed);   // somebody changed something, here or in WhatsApp
   if (m.t === 'desk') return emit('desk', m.id, m.s);
   if (m.t === 'mz') return emit('mz', m);
   if (m.t === 'rz') return emit('rz', m);

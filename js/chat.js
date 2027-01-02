@@ -2,7 +2,7 @@
 // middle of a fight. The last lines show for a moment over the place; the button, or T, opens all of it. The relay keeps the last 60 lines for a day.
 (() => {
 const G = Game, $ = id => document.getElementById(id), ULTRON = '_ultron', esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const STAY = 9000, box = $('chat'), log = $('cl0'), form = $('cf0'), inp = $('ci0'); let open = false, unread = 0, extra = [], seen = 0, busy = '';   // extra: what Ultron answers, which only reaches whoever is in the Salon
+const STAY = 9000, box = $('chat'), log = $('cl0'), form = $('cf0'), inp = $('ci0'); let looked = 0, open = false, unread = 0, extra = [], seen = 0, busy = '';   // extra: what Ultron answers, which only reaches whoever is in the Salon
 const nm = id => { if (id === ULTRON) return 'Ultron'; const p = (G.state ? G.state.players : []).find(q => q.id === id); return p ? p.alias || p.name : 'Alguien'; };
 const ready = () => !!Live.id && Live.id === G.me && Live.online, hidden = () => !ready() || (window.Impostor && Impostor.playing) || !!document.querySelector('.nave,.vuelo');
 const mine = x => { const p = (G.state ? G.state.players : []).find(q => q.id === G.me); return !!p && new RegExp(`(^|[^a-z0-9_])@?${plain(p.alias || p.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9_]|$)`).test(plain(x)); };
@@ -21,7 +21,7 @@ function place() {   // it goes with the screen that is in front
   const f = document.querySelector('.asalto:not(.filming) .see'), home = f || document.querySelector('main.stage'); if (box.parentNode !== home) home.append(box); box.classList.toggle('battle', !!f); const off = hidden(); if (open && (off || covers())) shut(); box.hidden = off; if (!off) draw(); badge();
 }
 function show() {
-  const full = document.fullscreenElement; if (full && !full.contains(box)) return; if (hidden()) return UI.join(); place(); open = true; unread = 0; box.classList.add('open'); if (covers()) { shut(); return UI.toast('En esta pantalla no cabe el chat junto a la tele.'); } busy = ''; draw(); log.scrollTop = log.scrollHeight; badge(); if (document.pointerLockElement) document.exitPointerLock(); inp.focus();
+  const full = document.fullscreenElement; if (full && !full.contains(box)) return; if (hidden()) return UI.join(); place(); open = true; unread = 0; looked = Live.now(); box.classList.add('open'); if (covers()) { shut(); return UI.toast('En esta pantalla no cabe el chat junto a la tele.'); } busy = ''; draw(); log.scrollTop = log.scrollHeight; badge(); if (document.pointerLockElement) document.exitPointerLock(); inp.focus();
 }
 function shut() { open = false; box.classList.remove('open'); inp.blur(); busy = ''; draw(); const a = window.Asalto && Asalto.on && Asalto.state; if (a) a.cv.focus(); }
 function send() {
@@ -35,5 +35,5 @@ log.onclick = e => { const b = e.target.closest('[data-at]'); if (!b || !open) r
 Live.on.chat = (L, q) => { if (q && q.id !== Live.id) { const you = mine(q.x); if (!open) unread++; if (!(window.Asalto && Asalto.on || G.tele) || you) Sound.fx(you ? 'bell' : 'chip'); } if (!q) { unread = 0; extra = []; } place(); };
 Live.on.npcsay = x => { extra = [...extra, { id: ULTRON, x, at: Live.now() - (Live.V.on ? STAY : 0) }].slice(-20); place(); };   // with the voice on he is already heard
 setInterval(() => { place(); }, 400);
-window.Chat = { open: show, close: shut, missed, get on() { return open; }, get unread() { return unread; } };
+window.Chat = { open: show, close: shut, missed, names: mine, get looked() { return open ? Live.now() : looked; }, get on() { return open; }, get unread() { return unread; } };
 })();
