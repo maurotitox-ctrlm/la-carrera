@@ -4,10 +4,11 @@
 const $ = id => document.getElementById(id), G = Game, esc = s => UI.esc(s), nm = id => Salon.nm(id), ready = () => !!Live.id && Live.id === G.me;
 const WHY = { motor: 'Los agentes están desconectados en este momento. Tu mensaje sigue aquí: envíalo en un rato.', ocupado: 'Espera la respuesta antes de escribir otra vez.', rapido: 'Espera un segundo y vuelve a enviarlo.', tope: 'Llegaste a 100 sesiones. Borra alguna para abrir otra.', vacio: 'Escribe algo primero.', ajena: 'Aquí solo escribe su dueño.', fase: 'Esa sesión ya no existe.' };
 WHY.estilo = 'Ese estilo no existe. Elige otro.';
+Object.assign(WHY, { tipo: 'Tu agente lee fotos, PDF, Word, texto, CSV, audios y videos. Ese archivo no: pásalo a PDF o CSV.', grande: 'Ese archivo es muy pesado. El máximo es 16 MB.', cupo: 'Llegaste al máximo de archivos por hoy. Mañana puedes adjuntar más.', sesion: 'Tu sesión se cerró. Vuelve a entrar y adjúntalo otra vez.', subida: 'El archivo no se pudo subir. Revisa tu conexión e inténtalo de nuevo.', archivo: 'El archivo ya no está guardado. Adjúntalo otra vez.' });
 const why = e => WHY[e.message] || Salon.WHY[e.message] || 'No se pudo. Intenta de nuevo.', call = (what, o) => Live.act('term', what, o);
-const RECENT = 6 * 36e5, KEY = 'lacarrera.leido', drafts = new Map();   // drafts: what was typed and not sent, in each session
+const RECENT = 6 * 36e5, KEY = 'lacarrera.leido', drafts = new Map(), clips = new Map();   // drafts: what was typed and not sent, in each session; clips: the files that will go with it
 // who: whose terminal; list: their sessions, null while they arrive; id: the session on the screen, '' for a new one; S: that session; mode: renaming it or about to delete it
-let who = null, list = null, up = true, id = '', S = null, busy = false, side = false, mode = '', drawn = '';
+let who = null, list = null, up = true, id = '', S = null, busy = false, side = false, mode = '', drawn = '', sending = '';
 // how it looks. The colour, the letter, the background and the name belong to its owner, and whoever reads it sees it like that (relay: STYLE in
 // terminal.js). The size is of each device. The two inks of a colour are for the screen of the desk, on the map
 const COLOURS = { ambar: ['Ámbar', '#ffaa33'], verde: ['Verde', '#5fe08a', '#2f8a52'], hielo: ['Hielo', '#6cc4ff', '#33779f'], coral: ['Coral', '#ff8a70', '#a5503c'], lila: ['Lila', '#c79bff', '#7450a6'], papel: ['Papel', '#f2e6cb', '#b89a66'] };
@@ -38,12 +39,34 @@ function rich(x) {
   }).join('');
 }
 const hour = t => { const d = new Date(t), h = d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : `${d.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}, ${h}`; };
-const papers = l => (l.f || []).filter(f => /^[\w-]+\/[\w.-]+$/.test(f)).map(f => `<a class="btn" href="${Live.paper(f)}" download>${esc(f.split('/')[1])}</a>`).join('');
+// the files of a message. Pictures, videos and audios are seen right there; of a PDF, the picture of its pages that the engine made
+const ext = n => n.split('.').pop().toLowerCase(), PICS = ['jpg', 'jpeg', 'png', 'webp', 'gif'], FILMS = ['mp4', 'webm', 'mov', 'm4v'], SOUNDS = ['mp3', 'm4a', 'ogg', 'opus', 'wav', 'aac'];
+const TYPE = { pdf: 'PDF', docx: 'Word', xlsx: 'Excel', pptx: 'PowerPoint', csv: 'Tabla CSV', html: 'Página web', zip: 'Carpeta ZIP', txt: 'Texto', md: 'Texto', svg: 'Dibujo SVG', json: 'Datos JSON' };
+const weight = z => (!z ? '' : z >= 1e6 ? `${(z / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(z / 1e3))} KB`);
+function paper(f, m = {}) {
+  const name = f.split('/')[1], e = ext(name), u = Live.paper(f), down = `<a href="${u}" download>Descargar</a>`, foot = `<figcaption><span>${esc(name)}</span>${m.z ? `<small>${weight(m.z)}</small>` : ''}${down}</figcaption>`;
+  if (PICS.includes(e)) { const k = m.w && m.h ? Math.min(1, 420 / m.w, 340 / m.h) : 0; return `<figure class="pic"><button data-a="see" data-u="${u}" data-f="${f}" aria-label="Ver ${esc(name)} en grande"><img loading="lazy" src="${u}" alt="${esc(name)}"${k ? ` style="width:${Math.max(40, Math.round(m.w * k))}px;aspect-ratio:${m.w}/${m.h}"` : ''}></button>${foot}</figure>`; }
+  if (FILMS.includes(e)) return `<figure class="pic"><video controls playsinline preload="metadata" src="${u}" aria-label="${esc(name)}"></video>${foot}</figure>`;
+  if (SOUNDS.includes(e)) return `<figure class="pic"><audio controls preload="none" src="${u}" aria-label="${esc(name)}"></audio>${foot}</figure>`;
+  const info = [TYPE[e] || 'Archivo', m.n ? (m.n === 1 ? '1 página' : `${m.n} páginas`) : '', weight(m.z)].filter(Boolean).join(', ');
+  return `<div class="doc"><p><b>${esc(name)}</b><small>${info}</small></p>${m.p ? `<button class="btn" data-a="see" data-u="${Live.paper(m.p + '/vista.jpg')}" data-f="${f}" data-n="${m.n || 0}">Ver</button>` : ''}<a class="btn" href="${u}" download>Descargar</a></div>`;
+}
+const papers = l => (l.f || []).map((f, i) => (/^[\w-]+\/[\w.-]+$/.test(f) ? paper(f, l.m && l.m[i]) : '')).join('');
+// a picture, or the pages of a PDF, over everything. One tap on it changes between the whole picture and its real size
+const look = document.createElement('dialog'); look.id = 'look'; look.setAttribute('aria-labelledby', 'lt'); document.body.append(look);
+look.innerHTML = '<header><h2 id="lt"></h2><a class="btn" id="ld" download>Descargar</a><button class="btn x" id="lx" aria-label="Cerrar">×</button></header><div class="sheet" id="ls" tabindex="0"></div>';
+$('lx').onclick = () => look.close(); look.addEventListener('close', () => { $('ls').innerHTML = ''; });
+$('ls').onclick = e => { if (e.target.tagName === 'IMG') $('ls').classList.toggle('big'); else look.close(); };
+function see(b) {
+  const { u, f, n } = b.dataset, v = $('ls'), img = new Image(); $('lt').textContent = f.split('/')[1]; $('ld').href = Live.paper(f); v.className = n ? 'sheet pages' : 'sheet'; v.innerHTML = '<p class="mut">Abriendo.</p>';
+  img.alt = f.split('/')[1]; img.onerror = () => { v.innerHTML = '<p class="mut">Este archivo ya no está guardado.</p>'; };
+  img.onload = () => { if (!look.open) return; v.replaceChildren(img); if (+n > 8) v.insertAdjacentHTML('beforeend', `<p class="mut">Aquí están las primeras páginas de ${+n}. Descárgalo para leerlo completo.</p>`); v.scrollTop = 0; }; img.src = u; look.showModal(); v.focus();
+}
 // what the agent did, in order. The words come from it: they are always shown as text
 const DID = { lee: 'Lee el adjunto', turno: 'Espera su turno', busca: 'Busca', abre: 'Abre', archivo: 'Lee un archivo', usa: 'Usa una herramienta', revisa: 'Revisa su respuesta', grok: 'Grok Bot hace este pedido' };
 const did = ([k, x], now) => `<li${now ? ' class="now"' : ''}>${DID[k] || 'Trabaja'}${x ? `: <span>${esc(x)}</span>` : k === 'abre' ? ' una página' : ''}</li>`;
 const past = l => (l.p && l.p.length ? `<details class="tdid"><summary>${l.p.length === 1 ? 'Ver el paso que dio' : `Ver los ${l.p.length} pasos que dio`}</summary><ol>${l.p.map(q => did(q)).join('')}</ol></details>` : '');
-const line = l => `<article class="${{ yo: 'me', ag: 'ag', no: 'no' }[l.who]}" data-n="${l.n}"><p class="by">${l.who === 'yo' ? (mine() ? 'Tú' : esc(nm(who))) : l.who === 'ag' ? (mine() ? 'Tu agente' : `Agente de ${esc(nm(who))}`) : 'No se hizo'}<time>${hour(l.t)}</time>${l.who === 'ag' ? `<button class="lnk" data-a="copy" data-n="${l.n}">Copiar</button>` : ''}</p>${rich(l.x)}${l.f ? `<div class="row">${papers(l)}</div>` : ''}${past(l)}</article>`;
+const line = l => `<article class="${{ yo: 'me', ag: 'ag', no: 'no' }[l.who]}" data-n="${l.n}"><p class="by">${l.who === 'yo' ? (mine() ? 'Tú' : esc(nm(who))) : l.who === 'ag' ? (mine() ? 'Tu agente' : `Agente de ${esc(nm(who))}`) : 'No se hizo'}<time>${hour(l.t)}</time>${l.who === 'ag' ? `<button class="lnk" data-a="copy" data-n="${l.n}">Copiar</button>` : ''}</p>${rich(l.x)}${l.f ? `<div class="files">${papers(l)}</div>` : ''}${past(l)}</article>`;
 
 // ---------------------------------------------------------------- the parts of the screen. What someone is typing stays untouched
 function frame() {
@@ -55,6 +78,8 @@ function frame() {
   }
   deco = null; UI.show('terminal', titled(styleOf(who)), `<aside class="tside" id="ts"><label class="f">De quién<select id="tp">${people.map(p => `<option value="${esc(p.id)}" ${p.id === who ? 'selected' : ''}>${esc(p.id === G.me ? `${nm(p.id)} (tú)` : nm(p.id))}</option>`).join('')}</select></label>${own ? '<button class="btn main" data-s="">Nueva sesión</button>' : ''}<div class="tlist" id="tl"></div>${own ? '<div class="row"><button class="btn" id="tz">Personalizar</button><button class="btn" id="tm">Puntos, idea y estado</button></div>' + UI.hermes() : ''}</aside>
   <section class="tmain"><div class="thead" id="th"></div><div class="tlines" id="tlog" tabindex="0" role="log" aria-label="Conversación"></div><ol class="tsteps" id="tpasos" aria-label="Lo que hace el agente ahora" hidden></ol><p class="tstate" id="tw" role="status"></p><form class="tform" id="tf"></form></section>`, true);
+  const box = $('tlog').parentNode; box.ondragover = e => { if (mine() && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); box.classList.add('drop'); } }; box.ondragleave = e => { if (!box.contains(e.relatedTarget)) box.classList.remove('drop'); }; box.ondrop = e => { box.classList.remove('drop'); if (mine() && e.dataTransfer.files.length) { e.preventDefault(); attach(e.dataTransfer.files); } };
+  $('tlog').addEventListener('error', e => { const q = e.target.closest && e.target.closest('.pic'); if (q && !q.classList.contains('gone')) { q.classList.add('gone'); e.target.replaceWith(Object.assign(document.createElement('span'), { className: 'mut', textContent: 'No se puede mostrar aquí.' })); } }, true);
   drawn = ''; wear(); if ($('tz')) $('tz').onclick = restyle; $('tp').onchange = e => open(e.target.value); $('ts').onclick = e => { const b = e.target.closest('[data-s]'); if (b) pick(b.dataset.s); }; if ($('tm')) $('tm').onclick = () => UI.agent('progreso');
   $('th').onclick = $('tlog').onclick = e => { const b = e.target.closest('[data-a]'); if (b) DO[b.dataset.a](b); }; $('th').onsubmit = e => { e.preventDefault(); rename(); }; $('tf').onsubmit = e => { e.preventDefault(); send(); }; return true;
 }
@@ -68,11 +93,17 @@ function head() {
     : own && mode === 'drop' ? '<b>¿Borrar esta sesión para siempre?</b><button class="btn red" data-a="sure">Borrar</button><button class="btn" data-a="stay">Cancelar</button>'
     : `${back}<b>${esc(t)}</b>${own ? `<button class="btn" data-a="name">Renombrar</button><button class="btn" data-a="drop" ${S.wait ? 'disabled' : ''}>Borrar</button>` : ''}`;
 }
+// what has not changed stays as it is: a video that is playing does not stop because a message came in
+function fill(v, html) {
+  const t = document.createElement('template'), old = new Map([...v.children].map(e => [e.was, e])); t.innerHTML = html;
+  const L = [...t.content.children].map(e => { const h = e.outerHTML, o = old.get(h); if (o) { old.delete(h); return o; } e.was = h; return e; });
+  for (const e of [...v.children]) if (!L.includes(e)) e.remove(); L.forEach((e, i) => { if (v.children[i] !== e) v.insertBefore(e, v.children[i] || null); });
+}
 function lines(end) {
   if (deco) { if (drawn !== deco.html) { $('tlog').innerHTML = drawn = deco.html; $('tlog').scrollTop = 0; $('tdn').value = deco.n; $('tdn').oninput = () => { deco.n = $('tdn').value; $('dt').textContent = deco.n.trim() || 'Mi terminal'; }; } return; }
   const v = $('tlog'), low = end || v.scrollHeight - v.scrollTop - v.clientHeight < 80;
-  const html = S ? `${S.more ? '<button class="btn" data-a="more">Ver mensajes anteriores</button>' : ''}${S.lines.map(line).join('')}` : id || !list ? '' : mine() ? `<div class="tnew"><p class="big">¿Qué necesitas?</p><p>Escríbelo abajo. Tu agente busca en la web, redacta, compara y arma documentos, y responde aquí.</p><div class="opts">${UI.starts.map(([n], i) => `<button data-a="start" data-i="${i}">${n}</button>`).join('')}</div></div>` : '<p class="mut">Elige una sesión para leerla.</p>';
-  if (html !== drawn) { drawn = html; v.innerHTML = html; } const a = v.querySelectorAll('article'), z = a[a.length - 1]; if (low && z) v.scrollTop = z.offsetTop - 14;   // a long answer is read from its beginning
+  const html = S ? `${S.more ? '<button class="btn" data-a="more">Ver mensajes anteriores</button>' : ''}${S.lines.map(line).join('')}` : id || !list ? '' : mine() ? `<div class="tnew"><p class="big">¿Qué necesitas?</p><p>Escríbelo abajo. Tu agente busca en la web, redacta, compara y arma documentos, y responde aquí. También le puedes adjuntar fotos, PDF, Word, audios y videos.</p><div class="opts">${UI.starts.map(([n], i) => `<button data-a="start" data-i="${i}">${n}</button>`).join('')}</div></div>` : '<p class="mut">Elige una sesión para leerla.</p>';
+  if (html !== drawn) { drawn = html; fill(v, html); } const a = v.querySelectorAll('article'), z = a[a.length - 1]; if (low && z) v.scrollTop = z.offsetTop - 14;   // a long answer is read from its beginning
 }
 function steps() {   // the last four, with the one that is going on at the end. Between two tools, the agent thinks or writes
   const e = $('tpasos'), L = !deco && S && S.wait && S.steps || [], html = L.length ? L.slice(S.on ? -4 : -3).map((q, i, A) => did(q, S.on && i === A.length - 1)).join('') + (S.on ? '' : '<li class="now">Piensa y escribe</li>') : '';
@@ -81,16 +112,19 @@ function steps() {   // the last four, with the one that is going on at the end.
 function state() {
   if (deco) { $('tw').textContent = ''; return; }
   const w = S && S.wait, whose = mine() ? 'Tu agente' : `El agente de ${nm(who)}`, e = $('tw'); e.classList.toggle('off', !up);
-  e.textContent = !up ? 'Los agentes están desconectados. Puedes leer, y escribir cuando vuelvan.' : !w ? '' : !w.got ? 'Entregando el mensaje.' : w.q ? `${whose} termina otro pedido y sigue con este.` : `${whose} trabaja en esto. Lleva ${Salon.mmss(Live.now() - w.t)}.`;
+  e.textContent = sending ? sending : !up ? 'Los agentes están desconectados. Puedes leer, y escribir cuando vuelvan.' : !w ? '' : !w.got ? 'Entregando el mensaje.' : w.q ? `${whose} termina otro pedido y sigue con este.` : `${whose} trabaja en esto. Lleva ${Salon.mmss(Live.now() - w.t)}.`;
 }
 function form() {
   $('tf').hidden = !!deco; const f = $('tf'), key = String(mine()), me = G.state.players.find(p => p.id === G.me);
   if (f.dataset.key !== key) {
-    f.dataset.key = key; f.innerHTML = mine() ? `<textarea id="tx" rows="1" maxlength="3000" aria-label="Mensaje para tu agente" placeholder="Escríbele a tu agente" enterkeyhint="${touch() ? 'enter' : 'send'}"></textarea><button class="btn main">Enviar</button><p class="mut" id="tq"></p>` : `<p class="mut">Solo lectura: aquí escribe ${esc(nm(who))}.</p>`;
-    if (mine()) { $('tx').oninput = () => { drafts.set(id, $('tx').value); grow(); }; $('tx').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !touch()) { e.preventDefault(); send(); } }; }
+    f.dataset.key = key; f.innerHTML = mine() ? `<div class="clips" id="tc2" hidden></div><button type="button" class="btn clip" id="tadd" aria-label="Adjuntar archivos" title="Adjuntar archivos">+</button><input type="file" id="tfile" multiple hidden accept="image/*,audio/*,video/mp4,video/quicktime,video/3gpp,.pdf,.docx,.txt,.md,.csv"><textarea id="tx" rows="1" maxlength="3000" aria-label="Mensaje para tu agente" placeholder="Escribe aquí" enterkeyhint="${touch() ? 'enter' : 'send'}"></textarea><button class="btn main">Enviar</button><p class="mut" id="tq"></p>` : `<p class="mut">Solo lectura: aquí escribe ${esc(nm(who))}.</p>`;
+    if (mine()) { $('tadd').onclick = () => $('tfile').click(); $('tfile').onchange = () => { attach($('tfile').files); $('tfile').value = ''; }; $('tx').onpaste = e => { if (e.clipboardData.files.length) { e.preventDefault(); attach(e.clipboardData.files); } };
+      $('tc2').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || busy) return; clips.get(id).splice(+b.dataset.i, 1); form(); };
+      $('tx').oninput = () => { drafts.set(id, $('tx').value); grow(); }; $('tx').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !touch()) { e.preventDefault(); send(); } }; }
   }
-  if (!mine()) return; const x = $('tx'), t = drafts.get(id) || ''; if (x.value !== t) { x.value = t; grow(); } f.querySelector('.main').disabled = busy || !!(S && S.wait);
-  const q = me ? UI.quota(me) : ''; $('tq').textContent = `${q ? `${q} Cada sesión nueva usa una. ` : ''}Tus compañeros conectados pueden leer esta sesión.`;
+  if (!mine()) return; const x = $('tx'), t = drafts.get(id) || ''; if (x.value !== t) { x.value = t; grow(); } f.querySelector('.main').disabled = $('tadd').disabled = busy || !!(S && S.wait);
+  const L = clips.get(id) || [], html = L.map((q, i) => `<span><b>${esc(q.name)}</b><small>${weight(q.file.size)}</small><button type="button" data-i="${i}" aria-label="Quitar ${esc(q.name)}">×</button></span>`).join(''), box = $('tc2'); if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; box.hidden = !html; }
+  const q = me ? UI.quota(me) : ''; $('tq').textContent = `${q ? `${q} Cada sesión nueva usa una. ` : ''}Tus compañeros conectados pueden leer esta sesión y ver sus archivos.`;
 }
 const touch = () => matchMedia('(pointer:coarse)').matches, grow = () => { const x = $('tx'); if (!x) return; x.style.height = 'auto'; x.style.height = Math.min(180, x.scrollHeight + 4) + 'px'; }, focus = () => { const x = $('tx'); if (x && !touch() && !side) x.focus(); };
 function paint(end) { if (!shown()) return; sessions(); head(); lines(end); steps(); state(); form(); }
@@ -118,13 +152,35 @@ async function pick(sid) {
   try { const r = await call('open', { id: sid }); if (id !== sid || !shown()) return; S = r.s; up = r.up; mark(S); } catch (e) { if (id !== sid) return; id = ''; if (e.message === 'fase' && list) list = list.filter(q => q.id !== sid); UI.toast(why(e)); }
   paint(true); focus();
 }
+// ---------------------------------------------------------------- what goes with a message
+const TAKES = /\.(?:jpe?g|png|webp|pdf|docx|ogg|opus|mp3|m4a|aac|wav|mp4|mov|3gp|txt|md|csv)$/i, TOP = 16 * 2 ** 20;
+const clean = (n, e) => { const s = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '-').replace(/^[-.]+/, ''), i = s.lastIndexOf('.'); return ((i > 0 ? s.slice(0, i) : s).slice(0, 70) || 'archivo') + (e || (i > 0 ? s.slice(i) : '')).toLowerCase(); };
+async function shrink(file) {   // a photo from a phone weighs several MB and the agent needs no more than this. One it cannot open goes as it is
+  try {
+    const b = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 2200 / Math.max(b.width, b.height)), w = Math.round(b.width * k), h = Math.round(b.height * k), keep = TAKES.test(file.name);
+    if (keep && file.size < 1.5e6) { b.close(); return { file, name: clean(file.name), w, h }; }
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(b, 0, 0, w, h); b.close(); const out = await new Promise(r => c.toBlob(r, 'image/jpeg', .87));
+    return out && (!keep || out.size < file.size) ? { file: out, name: clean(file.name, '.jpg'), w, h } : { file, name: clean(file.name), w, h };
+  } catch { return { file, name: clean(file.name) }; }
+}
+async function attach(list) {
+  const files = [...list], at = id, L = clips.get(at) || []; clips.set(at, L); if (busy || S && S.wait) return;
+  for (const f of files) {
+    if (L.length >= 5) { UI.toast('Puedes adjuntar hasta 5 archivos en cada mensaje.'); break; }
+    const q = /^image\//.test(f.type) ? await shrink(f) : { file: f, name: clean(f.name) }; if (!TAKES.test(q.name)) { UI.toast(WHY.tipo); continue; } if (q.file.size > TOP) { UI.toast(WHY.grande); continue; } if (q.file.size) L.push(q);
+  }
+  if (shown() && id === at) { form(); focus(); }
+}
 async function send() {
-  const x = $('tx').value.trim(), at = id; if (busy) return; if (!x) return UI.toast(WHY.vacio); if (S && S.wait) return UI.toast(WHY.ocupado); busy = true; form();
-  try { const r = await call('say', { ...(at ? { id: at } : {}), x }); up = true; drafts.delete(at); if (id === at) id = r.id; Sound.fx('tick'); } catch (e) { if (e.message === 'motor') up = false; UI.toast(why(e)); }
-  busy = false; paint(true); focus();
+  const x = $('tx').value.trim(), at = id, L = clips.get(at) || []; if (busy) return; if (!x && !L.length) return UI.toast(WHY.vacio); if (S && S.wait) return UI.toast(WHY.ocupado); busy = true; form();
+  try {
+    for (const [i, q] of L.entries()) if (!q.k) { sending = L.length > 1 ? `Subiendo el archivo ${i + 1} de ${L.length}.` : 'Subiendo el archivo.'; if (shown()) state(); q.k = await Live.upload(q.name, q.file); }   // what already went up is not sent twice
+    sending = ''; const r = await call('say', { ...(at ? { id: at } : {}), x, ...(L.length ? { f: L.map(q => `${q.k}/${q.name}`), m: L.map(q => ({ w: q.w, h: q.h })) } : {}) }); up = true; drafts.delete(at); clips.delete(at); if (id === at) id = r.id; Sound.fx('tick'); } catch (e) { if (e.message === 'motor') up = false; if (e.message === 'archivo') for (const q of L) q.k = ''; UI.toast(why(e)); }
+  sending = ''; busy = false; paint(true); focus();
 }
 function rename() { const x = $('tt').value.trim(); if (x) call('name', { id, x }).catch(e => UI.toast(why(e))); mode = ''; head(); }
 const DO = {
+  see,
   set(b) { const { k, v } = b.dataset; deco[k] = v; for (const q of b.parentNode.children) q.setAttribute('aria-pressed', q === b); wear(deco); }, keep, undo: done,
   side() { side = !side; head(); }, name() { mode = 'name'; head(); $('tt').select(); }, drop() { mode = 'drop'; head(); }, stay() { mode = ''; head(); }, sure() { mode = ''; call('drop', { id }).catch(e => { UI.toast(why(e)); head(); }); },
   start(b) { const x = $('tx'), t = UI.starts[b.dataset.i][1], i = t.indexOf('___'); x.value = t; drafts.set(id, t); grow(); x.focus(); if (i >= 0) x.setSelectionRange(i, i + 3); },
@@ -138,7 +194,7 @@ Live.on.term = m => {
   const s = m.s, z = s.lines[s.lines.length - 1], own = s.pid === Live.id, here = shown() && id === s.id;
   if (own && z && z.who !== 'yo' && !(here && !document.hidden)) { const t = (s.title || 'tu sesión').slice(0, 40); Sound.fx('deliver'); UI.toast(z.who === 'no' ? `Tu pedido «${t}» no se hizo.` : `Tu agente respondió en «${t}».`, ['Ver', () => open(Live.id, s.id)]); }
   if (!shown()) return; if (s.pid === who && list) { const { lines: _, more, ...card } = s; list = [card, ...list.filter(q => q.id !== s.id)].sort((a, b) => b.t - a.t); }
-  if (busy && !id && own && mine() && z && z.who === 'yo') { id = s.id; drafts.delete(''); }   // the first message of a new session: it arrives before the relay says its name
+  if (busy && !id && own && mine() && z && z.who === 'yo') { id = s.id; drafts.delete(''); clips.delete(''); }   // the first message of a new session: it arrives before the relay says its name
   if (id !== s.id) return sessions(); const all = new Map([...(S && S.id === s.id ? S.lines : []), ...s.lines].map(l => [l.n, l]));
   S = { ...s, more: !!S && S.id === s.id && S.more, lines: [...all.values()].sort((a, b) => a.n - b.n) }; mark(S); paint(!!z);
 };

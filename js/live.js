@@ -92,6 +92,10 @@ addEventListener('online', wake); if (navigator.connection && navigator.connecti
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 
 async function post(path, body) { const r = await fetch(RELAY + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status === 401 ? 'enlace' : 'red'); return r.json(); }
+async function upload(name, data) {   // a file for one's own agent. Answers its key
+  let r; try { r = await fetch(RELAY + '/term-up', { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-name': name, 'x-token': token.get() || '' }, body: data }); } catch { throw new Error('subida'); }
+  const q = await r.json().catch(() => ({})); if (!r.ok || !q.k) throw new Error(['tipo', 'grande', 'cupo', 'sesion'].includes(q.error) ? q.error : 'subida'); return q.k;
+}
 async function login(ticket) { if (!RELAY) throw new Error('red'); const r = await post('/login', { ticket }); token.set(r.token); reopen(); return r.id; }
 function reopen() { elsewhere = false; tries = 0; again = 0; redo = null; const s = ws; ws = null; clearTimeout(lost); hangUp(); vanish(true); if (s) s.close(); connect(); }
 function logout() { const t = token.get(); token.set(null); id = null; if (t && RELAY) post('/logout', { token: t }).catch(() => {}); reopen(); refresh(); }
@@ -161,6 +165,6 @@ setInterval(async () => {
   if (V.mic && V.sender) try { for (const r of (await V.sender.getStats()).values()) if (r.type === 'media-source' && r.audioLevel > .015) loud(id); } catch { /* closed meanwhile */ }
 }, 160);
 
-window.Live = { on, mz: q => send({ t: 'mz', ...q }), get mis() { return mis; }, paper: f => `${RELAY}/paper/${f}`, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
+window.Live = { on, mz: q => send({ t: 'mz', ...q }), get mis() { return mis; }, paper: f => `${RELAY}/paper/${f}`, upload, connect, login, logout, join, leave, mic, refresh, act, react, say, resume: reopen, V, people, now: () => Date.now() + skew, get enabled() { return !!RELAY; }, get id() { return id; }, get online() { return !!ws && ws.readyState === 1; }, get canVoice() { return canVoice; }, get elsewhere() { return elsewhere; }, get stage() { return stage; }, get four() { return four; }, get chess() { return chess; }, get top() { return top; }, get music() { return music; }, get tele() { return tele; }, get alien() { return alien; }, get npc() { return npc; }, get imp() { return imp; }, mayTalk,
   isOn: pid => (linked && pid === id) || people.has(pid), inVoice: () => [...people.values()].filter(q => q.v).length + (V.on ? 1 : 0) };
 })();
