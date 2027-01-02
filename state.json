@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T19:38:37-05:00",
+  "updated": "2027-01-01T19:41:38-05:00",
   "season": "Temporada 1 · Dic 2026 – Jun 2027",
   "rules": {
     "respuesta": 1,
@@ -183,7 +183,7 @@
       "skin": "#c68a5e",
       "idea": "Chatbot de estatus de casos para despachos de abogados USA/Europa, conectado al CRM",
       "ideaStatus": "aprobada",
-      "status": "Grok Bot: Necesito pensar en que modelo de los s…",
+      "status": "✅ Entrega lista",
       "stats": {
         "respuestas": 0,
         "llamadas": 0,
@@ -195,6 +195,16 @@
       "workingOn": "Cual es el mejor modelo?",
       "workingSince": "2027-01-01T11:18:57-05:00",
       "deliverables": [
+        {
+          "t": "2027-01-01T19:41:38-05:00",
+          "kind": "tarea",
+          "task": "Necesito pensar en que modelo de los siguientes podría ser usado para immigraiton legal, ya sea agents, ya sea leer info",
+          "ok": true,
+          "text": "Esteban, *si lo primero es la seguridad y poder tener ZDR, yo empezaría por la API de Grok*: donde el autoservicio esté disponible, un administrador lo activa en la consola y los prompts y las respuestas no se guardan en disco. Ese ZDR apaga archivos, colecciones e historial del servidor, así que los expedientes y el CRM tienen que quedarse en tu sistema (docs.x.ai).\n\n*Grok:* sin ZDR guarda solicitudes y respuestas 30 días para revisar abusos, sin entrenar con ellas. El ZDR es de todo el equipo. Tiene SOC 2 Type 2, y un BAA de HIPAA se pide y lo revisan caso por caso (docs.x.ai).\n*Claude:* el ZDR de la API lo activa ventas de Anthropic en cada organización. Sonnet no está entre los que exigen 30 días: esa lista es Fable 5, 5.1 y 5.2, Mythos y Opus 5.6, y Opus 5.6 bajo ZDR depende de elegibilidad. Los agentes administrados no entran en ZDR, salvo los que alojas tú, y tampoco la API de archivos ni los lotes (platform.claude.com).\n*Mistral:* el ZDR es solo en pago por uso, solo en llamadas sin estado, y hay que pedirlo; Mistral lo aprueba o lo niega. No cubre agentes, conversaciones, bibliotecas, archivos, lotes, ni modelos Labs o de vista previa (docs.mistral.ai). Publica ISO 27001, ISO 27701 y SOC 2 Type II, con infraestructura en Suecia, Noruega, Países Bajos, Bélgica y Francia, y también un endpoint de API en Estados Unidos (trust.mistral.ai).\n*Gemini:* en la API de desarrollador de pago no entrenan con tus prompts, pero los registran un tiempo limitado por abuso. Para ZDR garantizado, Google remite a Google Cloud (ai.google.dev). Ahí, un cliente con Google Cloud Master Agreement queda exento por defecto de ese registro en los modelos de Google que no son Frontier; con los términos en línea, un prompt marcado puede quedar hasta 90 días. El caché durable puede dejar datos derivados en disco hasta 24 horas y se puede apagar. Los agentes administrados no soportan ZDR (docs.cloud.google.com).\n\n*En la firma:* para el chatbot de estatus, lee el CRM de tu lado y mándale al modelo solo el estado, en una llamada sin estado con ZDR. Para un agente, que la orquestación y los documentos corran en tu servidor.\n*Orden:* Grok primero. Después Claude Sonnet por API, si Anthropic aprueba el ZDR. Luego Mistral, si lo aprueban. Gemini al final, solo por Google Cloud con contrato empresarial y sin agentes administrados.\n\nBots usados además de mí: 0.",
+          "summary": "Esteban, *si lo primero es la seguridad y poder tener ZDR, yo empezaría por la API de Grok*: donde el autoservicio esté disponible, un admin",
+          "secs": 181,
+          "tools": 0
+        },
         {
           "t": "2027-01-01T17:13:42-05:00",
           "kind": "tarea",
@@ -244,16 +254,6 @@
           "summary": "Esteban, en privacidad *la ventaja clara de Grok es que su retención cero (ZDR) se activa más fácil por API.* En lo demás que revisé, empata",
           "secs": 198,
           "tools": 35
-        },
-        {
-          "t": "2027-01-01T11:16:08-05:00",
-          "kind": "tarea",
-          "task": "que tal son tus benchmarks en el área de procesamiento de información y análisis de casos legales migratorios + chatbot",
-          "ok": true,
-          "text": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE. UU., se actualizó el 21 de diciembre y Grok 5 salió el 31. El Grok más nuevo ahí es 4.7: puesto 13 de 29, con 68,05%. Arriba está Claude Fable 5.1, con 75,44% (vals.ai).\n\n*Migración*\n• Grok 4.7 quedó 7,4 puntos abajo de Fable 5.1 y costó unos 0,24 dólares por pregunta, contra 2,11 (vals.ai).\n• Le fue mejor con estudiantes internacionales (87,2%) que con estatus frágil, como DACA o TPS (53,3%).\n• La prueba cubre visas de estudio y trabajo, no asilo ni cortes de inmigración. El mejor modelo dio una respuesta completa solo en 26,3% de las preguntas (vals.ai).\n\n*Procesamiento de información*\n• En OfficeQA Pro V2, razonar sobre documentos de oficina, Grok 5 marca 78,9%, igual que Gemini 4 Neon y arriba de GPT-6.3 Astra (74,4%) y Claude Opus 5.6 (68,9%). Es la tabla de lanzamiento (spacexsi.com).\n• Artificial Analysis lo pone primero en AA-Briefcase, trabajo de conocimiento, con 1822 Elo, y le mide 6% de alucinaciones en AA-Omniscience (artificialanalysis.ai).\n\n*Chatbot y trabajo legal*\n• En Harvey LAB 2.0, tareas legales largas, Grok 5 tiene 2186 y Claude Opus 5.6 tiene 2219, según la misma tabla de lanzamiento (spacexsi.com).\n• No encontré un benchmark de Grok 5 como chatbot de estatus de casos. En SupportBench, soporte al cliente, Grok 4.6 sacó 86,5 de 100, segundo de siete, con 3,9% de fallos graves; Grok 5 no está (chatthing.ai).\n\nPara tu chatbot de estatus, el dato del caso sale del CRM. Para analizar el caso migratorio, el número público que hay es el de Grok 4.7, a mitad de tabla.\n\nBots usados además de mí: 0.",
-          "summary": "Esteban, en *análisis de casos migratorios* no hay benchmark de Grok 5. Immigration Bench, la prueba de Vals sobre derecho migratorio de EE.",
-          "secs": 152,
-          "tools": 0
         }
       ],
       "ideaPdf": true,
@@ -487,11 +487,6 @@
     }
   ],
   "feed": [
-    {
-      "t": "2026-12-30T15:13:32-05:00",
-      "who": "mauro",
-      "text": "📦 entregó con Grok Bot: check if our research bot is as well set up as this https://"
-    },
     {
       "t": "2026-12-30T15:16:50-05:00",
       "who": "mauro",
@@ -886,10 +881,13 @@
       "t": "2027-01-01T19:38:37-05:00",
       "who": "esteban",
       "text": "le pidió a Grok Bot: Necesito pensar en que modelo de los siguientes podría ser usado para"
+    },
+    {
+      "t": "2027-01-01T19:41:38-05:00",
+      "who": "esteban",
+      "text": "📦 entregó con Grok Bot: Necesito pensar en que modelo de los siguientes podría ser u"
     }
   ],
-  "grok": {
-    "esteban": "2027-01-01T19:38:37-05:00"
-  },
+  "grok": {},
   "grok4": []
 }
