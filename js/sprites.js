@@ -123,7 +123,10 @@ function paint(L, dir, fr, pose, crown) {
   if (K === 4) { r(6, h - 4, 12, 2, '#25282d'); r(side ? 8 : 4, h + 3, side ? 4 : 3, 5, '#25282d'); r(side ? 9 : 4, h + 4, side ? 2 : 1, 3, A); if (!side) { r(17, h + 3, 3, 5, '#25282d'); r(19, h + 4, 1, 3, A); r(5, h - 2, 1, 5, '#25282d'); r(18, h - 2, 1, 5, '#25282d'); } }
   if (K === 5) { r(6, h - 5, 12, 6, '#e2b32c'); r(4, h, side ? 17 : 16, 2, '#b98b17'); r(10, h - 6, 4, 6, '#f4d264'); }
   if (K === 6 && !up) { side ? r(11, h + 4, 8, 4, A) : r(5, h + 4, 14, 4, A); r(side ? 12 : 6, h + 4, side ? 6 : 11, 1, shade(A, .55)); }
-  if (crown) { r(7, h - 6, 10, 4, '#ffcf3f'); r(7, h - 8, 2, 2, '#ffcf3f'); r(11, h - 9, 2, 3, '#ffcf3f'); r(15, h - 8, 2, 2, '#ffcf3f'); r(7, h - 3, 10, 1, '#b87d12'); r(11, h - 5, 2, 2, '#c8413b'); r(7, h - 6, 1, 3, '#fff0a8'); }
+  if (crown) {   // keep a row for the outline, even on the high step; portraits and capsules use the same crop
+    const y = h - 1; r(6, y + 2, 12, 3, '#ffcf3f'); for (const x of [6, 11, 16]) r(x, y, 2, 3, '#ffcf3f');
+    r(6, y + 4, 12, 1, '#b87d12'); r(11, y + 2, 2, 2, '#c8413b'); r(6, y, 1, 4, '#fff0a8'); r(11, y, 2, 1, '#fff0a8');
+  }
   return outline(c);
 }
 // a one-pixel dark contour keeps characters readable on the dark floor
@@ -166,9 +169,18 @@ function mao(t) {
   r(9, 33, 10, 1, f % 2 ? SEA : FOAM); r(11, 34, 6, 1, f % 2 ? FOAM : SEA);   // what holds it up
   outline(c); cache.set(k, c); return c;
 }
+function markDesk(base, paid, part) {
+  if (!paid && !part) return base;
+  const c = document.createElement('canvas'); c.width = base.width; c.height = base.height;
+  const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; g.drawImage(base, 0, 0);
+  // The lower panel stays clear of the keyboard, the owner's edge and the working screen.
+  if (paid) { r(11, 41, 7, 5, '#a86b23'); r(12, 40, 5, 7, '#e6b75a'); r(13, 41, 3, 5, '#745125'); r(14, 42, 1, 3, '#fff0bd'); }
+  if (part > 0) { const w = c.width - 34; r(21, 42, w, 4, '#101b20'); r(21, 43, Math.max(1, Math.min(w - 1, Math.floor(w * part))), 2, '#62d5bd'); }
+  return c;
+}
 function portrait(code, crown, size = 1) {   // head and shoulders for the side list
   const c = document.createElement('canvas'); c.width = 22; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#3a3732'; g.fillRect(0, 0, 22, 22);
   const s = sprite(code, 'd', 0, 'stand', crown); g.drawImage(s, 1, 0, 22, 25, 0, crown ? 2 : 1, 22, 25); return c;
 }
-window.Sprites = { SW, SH, FOOT, shade, hash, outline, decode, encode, full, codeOf, sprite, juez, mao, portrait, setCatalogue(c) { CAT = c; }, get cat() { return CAT; } };
+window.Sprites = { SW, SH, FOOT, shade, hash, outline, decode, encode, full, codeOf, sprite, juez, mao, portrait, markDesk, setCatalogue(c) { CAT = c; cache.clear(); }, get cat() { return CAT; } };
 })();

@@ -12,16 +12,26 @@ const GLY=(()=>{const B={0:[7,5,5,5,7],1:[2,6,2,2,7]},o={};for(const ch of '01')
 function qp(x,y,w,h,c){q.fillStyle=c;q.fillRect(Math.round(x),Math.round(y),w,h)}
 const TS0={inicio:'2026-12-21',impacto:'2027-06-21',escudo_por_integrante:150,arca_pts:50,fases:[[180,'Oleaje'],[120,'Mar de fondo'],[60,'Muro de agua'],[20,'Horizonte de eventos'],[0,'Singularidad']]};
 const MESES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
-function seasonInfo(){const pts=p=>{const r=S.rules,s=p.stats;return s.respuestas*r.respuesta+s.llamadas*r.llamada+s.clientes*r.cliente+Math.floor(s.cop/r.cop_por_punto)+(s.bonus||0)};const T=Object.assign({},TS0,(S&&S.rules&&S.rules.tsunami)||{}),day=s=>new Date(s+'T00:00:00-05:00');
-  const a=day(T.inicio),b=day(T.impacto),now=Date.now(),f=Math.max(0,Math.min(1,(now-a)/(b-a))),left=Math.ceil((b-now)/864e5);
+let prepared=null;
+function points(p,r){const s=p.stats;return s.respuestas*r.respuesta+s.llamadas*r.llamada+s.clientes*r.cliente+Math.floor(s.cop/r.cop_por_punto)+(s.bonus||0)}
+function tally(state,cut){const scores=new Map();let team=0,ark=0;
+  for(const p of state.players){const n=points(p,state.rules);scores.set(p,n);team+=n;if(n>=cut)ark++}
+  return {state,players:state.players,cut,scores,team,ark}}
+function prepare(state){const T=Object.assign({},TS0,state.rules.tsunami||{});prepared=tally(state,T.arca_pts);return prepared.scores}
+function seasonInfo(still=false){const T=Object.assign({},TS0,(S&&S.rules&&S.rules.tsunami)||{}),day=s=>new Date(s+'T00:00:00-05:00');
+  const a=day(T.inicio),b=day(T.impacto),now=Date.now(),left=Math.ceil((b-now)/864e5);
+  // Even a fraction of a pixel changes the foam's seed. In reduced motion the picture advances at Colombian midnight.
+  const at=still?b.getTime()-left*864e5:now,f=Math.max(0,Math.min(1,(at-a)/(b-a)));
   const fases=T.fases||TS0.fases;let ph=0;fases.forEach((x,i)=>{if(left<=x[0])ph=i});
-  const team=S?S.players.reduce((a,p)=>a+pts(p),0):0,goal=T.escudo_por_integrante*Math.max(1,S?S.players.length:7);
-  const ark=S?S.players.filter(p=>pts(p)>=T.arca_pts).length:0;
-  return {f,left,team,goal,shield:Math.min(1,team/goal),phase:ph,name:fases[ph][1],nph:fases.length,arrived:left<=0,
+  const totals=S?(prepared&&prepared.state===S&&prepared.players===S.players&&prepared.cut===T.arca_pts?prepared:tally(S,T.arca_pts)):{team:0,ark:0};
+  const {team,ark}=totals,goal=T.escudo_por_integrante*Math.max(1,S?S.players.length:7),shield=Math.min(1,team/goal),full=team>=goal;
+  // The last pixel and the last percent mean the same thing as surviving the impact.
+  const percent=full?100:Math.max(0,Math.min(99,Math.round(shield*100))),fill=w=>full?w:Math.max(0,Math.min(w-1,Math.round(w*shield)));
+  return {f,left,team,goal,shield,percent,fill,phase:ph,name:fases[ph][1],nph:fases.length,arrived:left<=0,
     date:`${b.getDate()} ${MESES[b.getMonth()]} ${b.getFullYear()}`,ark,arca:T.arca_pts}}
 function waveTop(x,XC,XF,t){if(x<=XC)return 6+(XC-x)*.12+3*Math.sin(x*.09+t*.0021)+2*Math.sin(x*.23-t*.0033);
   return 6+(HZ-6)*Math.pow((x-XC)/(XF-XC),1.7)+1.5*Math.sin(x*.3+t*.004)}
-function drawWorld(t,dt){const {x:VX,y:VY,w:VW,h:VH}=view,VB=VY+VH,I=seasonInfo(),surge=Math.sin(t/2600)*6+Math.sin(t/900)*2,XF=(I.arrived?STX+44:170+130*I.f)+surge,XC=XF-70;
+function drawWorld(t,dt,I){const {x:VX,y:VY,w:VW,h:VH}=view,VB=VY+VH,surge=Math.sin(t/2600)*6+Math.sin(t/900)*2,XF=(I.arrived?STX+44:170+130*I.f)+surge,XC=XF-70;
   const SCL=I.arrived?1:.72+.28*I.f;
   // sky, stars, amber moon
   const sk=q.createLinearGradient(0,VY,0,HZ);sk.addColorStop(0,'#010207');sk.addColorStop(.7,'#05101a');sk.addColorStop(1,'#0b1e2a');q.fillStyle=sk;q.fillRect(VX,VY,VW,HZ-VY);
@@ -53,7 +63,7 @@ function drawWorld(t,dt){const {x:VX,y:VY,w:VW,h:VH}=view,VB=VY+VH,I=seasonInfo(
   const tip=lip[lip.length-1];for(let i=0;i<7;i++){const y=tip[1]+((t*.09+i*29)%(HZ-tip[1]));qp(tip[0]-3+hash(i)*6,y,1,3,'#9ff3ff')}
   for(let x=X0;x<XC;x+=2){const y=waveTop(x,XC,XF,t);qp(x,y-1,2,2,hash(x+(t/120|0))>.5?'#e8ffff':'#6fdfff');if(hash(x*7+(t/90|0))>.86)qp(x,y-3,1,1,'#c8fbff')}
   for(let i=0;i<26;i++)qp(XF-34+hash(i+(t/140|0))*44,HZ-3+hash(i*3)*6,2,1,'#cffaff');
-  for(const s2 of SPRAY){if(s2.l<=0){const x=X0+Math.random()*(XC-X0);s2.x=x;s2.y=waveTop(x,XC,XF,t);s2.vx=.02+Math.random()*.05;s2.vy=-.01-Math.random()*.03;s2.l=900+Math.random()*1800}
+  for(const s2 of dt>0?SPRAY:[]){if(s2.l<=0){const x=X0+Math.random()*(XC-X0);s2.x=x;s2.y=waveTop(x,XC,XF,t);s2.vx=.02+Math.random()*.05;s2.vy=-.01-Math.random()*.03;s2.l=900+Math.random()*1800}
     s2.l-=dt;s2.x+=s2.vx*dt;s2.y+=s2.vy*dt;s2.vy+=.00002*dt;qp(s2.x,s2.y,1,1,`rgba(200,251,255,${Math.min(1,s2.l/700).toFixed(2)})`)}
   q.setTransform(1,0,0,1,0,0);q=qo;q.save();q.imageSmoothingEnabled=false;
   q.drawImage(wv,Math.round(XF-(XF+WW)*SCL),Math.round(HZ+4-(HZ+4+UP)*SCL),Math.round(WW*2*SCL),Math.round((WH+UP)*SCL));q.restore();
@@ -79,28 +89,47 @@ function drawWorld(t,dt){const {x:VX,y:VY,w:VW,h:VH}=view,VB=VY+VH,I=seasonInfo(
 const NEED={x0:75,x1:462,y0:-10,y1:HZ+14};
 let view={x:0,y:0,w:WW,h:WH,k:1};
 const coarse=matchMedia('(pointer: coarse)');
-function panel(){const I=seasonInfo(),low=cv.height<380*D;let s=Math.max(14*D,Math.min(24*D,cv.width/34,cv.height/(low?18:16)));
+function panel(I){const low=cv.height<380*D;let s=Math.max(14*D,Math.min(24*D,cv.width/34,cv.height/(low?18:16)));
   const L1=I.arrived?'LLEGÓ LA SINGULARIDAD':`TSUNAMI DIGITAL · FASE ${I.phase+1}/${I.nph}`;
   const L2=I.arrived?(I.shield>=1?'EL ESCUDO RESISTIÓ · LA ESTACIÓN CRUZÓ':'LA OLA PASÓ · EL MUNDO CAMBIÓ'):`${I.name.toUpperCase()} · IMPACTO EN ${I.left} DÍA${I.left===1?'':'S'} (${I.date})`;
-  const L3=`ESCUDO ${Math.round(I.shield*100)}% · ${I.team}/${I.goal} PTS · ARCA ${I.ark} (${I.arca}+ PTS)`;
+  const L3=`ESCUDO ${I.percent}% · ${I.team}/${I.goal} PTS · ARCA ${I.ark} (${I.arca}+ PTS)`;
   const wide=z=>{cx.font=z*1.3+'px VT323';const a=low?0:cx.measureText(L1).width;cx.font=z+'px VT323';return Math.max(a,cx.measureText(L2).width,cx.measureText(L3).width,low?0:z*14)+z};
-  const room=cv.width-s*.8,need=wide(s);if(need>room)s*=room/need;s=Math.floor(s);
+  const room=cv.width-s*.8,need=wide(s);if(need>room)s*=room/need;s=Math.max(1,Math.floor(s));
   const h=s*(low?2.7:5),y=Math.round(cv.height-h-s*.4);return {I,s,low,L1,L2,L3,w:wide(s),h,y}}
-function frameView(P){const top=P.s*2.2,free=P.y-P.s*.4-top,nw=NEED.x1-NEED.x0,nh=NEED.y1-NEED.y0,k=Math.min(cv.width/nw,free/nh),w=Math.ceil(cv.width/k)+1,h=Math.ceil(cv.height/k)+1;
-  const f=P.I.f,XF=P.I.arrived?STX+44:170+130*f,SCL=P.I.arrived?1:.72+.28*f,edge=Math.ceil(XF+8-(XF+WW)*SCL)+2;   // the wave layer ends there
-  view={x:Math.max(edge,Math.round(NEED.x0-(w-nw)*.7)),y:Math.round(NEED.y0-(top+(free-nh*k)/2)/k),w,h,k};if(wo.width!==w||wo.height!==h){wo.width=w;wo.height=h}}
-function hud(P){const {I,s,low}=P,x=Math.round(s*.9),y=P.y+Math.round(s*.4);
+function frameView(P){const top=P.s*2.2,free=P.y-P.s*.4-top,nw=NEED.x1-NEED.x0,nh=NEED.y1-NEED.y0;
+  let k=0,w=0,h=0;
+  if(Number.isFinite(free)&&free>=48*D&&cv.height>=120*D){k=Math.min(cv.width/nw,free/nh);
+    if(Number.isFinite(k)&&k>0){w=Math.ceil(cv.width/k)+1;h=Math.ceil(cv.height/k)+1}}
+  if(!(w>0&&h>0&&w<=4096&&h<=4096&&w*h<=4*WW*WH)){
+    // A thin window must not turn a few spare screen pixels into an enormous sea.
+    const side=cv.width>cv.height*2,aw=side?cv.width*.46:cv.width,ah=side?cv.height:cv.height*.64;
+    w=WW;h=WH;k=Math.max(Number.EPSILON,Math.min(aw/w,ah/h));
+    view={x:Math.round((NEED.x0+NEED.x1-w)/2),y:Math.round((NEED.y0+NEED.y1-h)/2),w,h,k,dx:(aw-w*k)/2,dy:(ah-h*k)/2,compact:true};
+    P.box=side?[aw,0,cv.width-aw,cv.height]:[0,ah,cv.width,cv.height-ah];
+  }else{
+    const f=P.I.f,XF=P.I.arrived?STX+44:170+130*f,SCL=P.I.arrived?1:.72+.28*f,edge=Math.ceil(XF+8-(XF+WW)*SCL)+2;   // the wave layer ends there
+    view={x:Math.max(edge,Math.round(NEED.x0-(w-nw)*.7)),y:Math.round(NEED.y0-(top+(free-nh*k)/2)/k),w,h,k,dx:0,dy:0,compact:false};
+  }
+  if(wo.width!==w||wo.height!==h){wo.width=w;wo.height=h}}
+function compact(P){const [x,y,w,h]=P.box,I=P.I,s=Math.max(1,Math.floor(Math.min(21*D,h/4.6,w/19))),m=x+w/2;
+  cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.font=s+'px VT323';
+  const line=(text,at,col)=>{cx.fillStyle=col;cx.fillText(text,m,y+h*at,Math.max(1,w-s*.5))};
+  line(P.L2,.15,'#c8fbff');line(P.L3,.4,'#ffd9a3');
+  const bw=Math.max(1,Math.floor(w*.72)),bh=Math.max(1,Math.round(s*.22)),bx=Math.round(m-bw/2),by=Math.round(y+h*.57);
+  cx.fillStyle='#3a2708';cx.fillRect(bx,by,bw,bh);cx.fillStyle='#ffaa33';cx.fillRect(bx,by,I.fill(bw),bh);
+  line(coarse.matches?'TOCA PARA VOLVER':'TOCA O PULSA ESC PARA VOLVER',.82,'#ffaa33');cx.restore()}
+function hud(P){if(P.box)return compact(P);const {I,s,low}=P,x=Math.round(s*.9),y=P.y+Math.round(s*.4);
   cx.save();cx.textAlign='left';cx.textBaseline='top';
   cx.fillStyle='rgba(2,10,14,.86)';cx.fillRect(x-s*.5,P.y,P.w,P.h);cx.strokeStyle='#1b8fa8';cx.lineWidth=Math.max(1,Math.round(s/10));cx.strokeRect(x-s*.5,P.y,P.w,P.h);
   if(!low){cx.font=Math.round(s*1.3)+'px VT323';cx.fillStyle='#7fe9ff';cx.fillText(P.L1,x,y)}
   cx.font=s+'px VT323';cx.fillStyle='#c8fbff';cx.fillText(P.L2,x,y+(low?0:s*1.55));cx.fillStyle='#ffd9a3';cx.fillText(P.L3,x,y+s*(low?1.1:2.7));
-  if(!low){cx.fillStyle='#3a2708';cx.fillRect(x,y+s*3.85,s*14,Math.round(s*.45));cx.fillStyle='#ffaa33';cx.fillRect(x,y+s*3.85,Math.round(s*14*I.shield),Math.round(s*.45))}
+  if(!low){cx.fillStyle='#3a2708';cx.fillRect(x,y+s*3.85,s*14,Math.round(s*.45));cx.fillStyle='#ffaa33';cx.fillRect(x,y+s*3.85,I.fill(s*14),Math.round(s*.45))}
   const back=coarse.matches?'TOCA PARA VOLVER':'TOCA O PULSA ESC PARA VOLVER',m=['CADA PUNTO REFUERZA EL ESCUDO · '+back,back].find(q=>cx.measureText(q).width+s<cv.width-124*D)||'TOCA PARA VOLVER',w=cx.measureText(m).width+s;
   cx.textAlign='center';cx.fillStyle='rgba(2,10,14,.75)';cx.fillRect(cv.width/2-w/2,s*.5,w,s*1.3);cx.fillStyle='#ffaa33';cx.fillText(m,cv.width/2,s*.65);cx.restore()}
 
 window.Tsunami={
-  info(state){S=state;return seasonInfo()},get view(){return view},
-  draw(canvas,ctx,state,mini,t,dt,dpr){cv=canvas;cx=ctx;S=state;D=dpr;cx.setTransform(1,0,0,1,0,0);const P=panel();frameView(P);
-    q.setTransform(1,0,0,1,-view.x,-view.y);drawWorld(t,dt);q.imageSmoothingEnabled=true;q.drawImage(mini,SR.x,SR.y,SR.w,SR.h);
-    cx.imageSmoothingEnabled=false;cx.fillStyle='#010207';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(wo,0,0,view.w*view.k,view.h*view.k);hud(P)}};
+  points,prepare,info(state){S=state;return seasonInfo()},get view(){return view},
+  draw(canvas,ctx,state,mini,t,dt,dpr,soft=false){cv=canvas;cx=ctx;S=state;D=dpr;if(soft){t=1000;dt=0}cx.setTransform(1,0,0,1,0,0);const P=panel(seasonInfo(soft));frameView(P);
+    q.setTransform(1,0,0,1,-view.x,-view.y);drawWorld(t,dt,P.I);q.imageSmoothingEnabled=true;q.drawImage(mini,SR.x,SR.y,SR.w,SR.h);
+    cx.imageSmoothingEnabled=false;cx.fillStyle='#010207';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(wo,view.dx,view.dy,view.w*view.k,view.h*view.k);hud(P)}};
 })();

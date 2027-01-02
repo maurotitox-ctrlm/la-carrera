@@ -45,8 +45,8 @@ const table = (x, y, rx, ry, tall, col) => box([slab(x - 7, x + 7, y - 5, y + 5,
 function make(World) {
 const { T, W, H, PW, PH, isFloor, face } = World, WALL = 48, BAND = 3 * T;
 const buf = document.createElement('canvas'), bx = buf.getContext('2d');
-let w = 0, h = 0, K = 1, F = 1, hor = 0, ca = 1, sa = 0, eye = null;   // buffer size, screen pixels per buffer pixel, focal length, horizon, view direction
-let img = null, out = null, zb = null, zz = null, hi = null, lo = null, hits = [];   // pixels; per column: depth of the wall and its first and last row; zz: per pixel, depth of what stands in front of it
+let w = 0, h = 0, K = 1, KY = 1, F = 1, hor = 0, ca = 1, sa = 0, eye = null;   // buffer size, screen pixels per buffer pixel, focal length, horizon, view direction
+let img = null, out = null, zb = null, zz = null, hi = null, lo = null, hit = null, hits = [];   // pixels; per column: depth of the wall and its first and last row; zz: per pixel, depth of what stands in front of it
 let lum = null, own = 0;   // lum: the pixels of whatever gives its own light, which the fog does not darken; own: whether what is being drawn does
 let ground = null, lamp = null, LW = 0, LH = 0, tex = [], kind = null, rich = null, edge = null, lr = 256, lg = 256, lb = 256;   // lr, lg, lb: the light on what is being drawn
 
@@ -103,7 +103,7 @@ function walls(band) {
 function planes() {
   const k0 = (.5 - w / 2) / F;
   for (let y = 0; y < h; y++) {
-    const under = y >= hor, d = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5); if (d > 1600) continue;
+    const under = y + .5 >= hor, d = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5); if (d > 1600) continue;
     let x = eye.x + d * (ca - sa * k0), z = eye.y + d * (sa + ca * k0); const dx = -sa * d / F, dz = ca * d / F, f = fog(d), f8 = f * 256 | 0; let o = y * w;
     if (rich && under) {
       const thick = d * d / (eye.h * F), k = thick > 12 ? 2 : thick > 2.6 ? 1 : 0, src = k === 2 ? rich.quarter : k ? rich.half : ground, row = PW >> k, far = 1 + WALL / eye.h, { glare, RW } = rich, g8 = f8 * .3 | 0; let X = eye.x + d * far * (ca - sa * k0), Z = eye.y + d * far * (sa + ca * k0);
@@ -170,7 +170,7 @@ function blocks(list) {
 // touch, live: painted again every time, id}. Fixed things: {solid} from solid(), chair() or table(); {cross: canvas}, two planes that
 // cross, for plants; {card: true, c}, flat against a wall. Or {paint: f(context), x, y}: drawn over the rest, with the coordinates that at() gives
 function stand(list) {
-  const L = []; hits = [];
+  const L = []; hits.length = 0; hit.fill(0);
   for (const s of list) {
     if (s.solid || s.cross || s.card || s.paint) continue; const dx = s.x - eye.x, dy = s.y - eye.y, d = dx * ca + dy * sa; if (d < 9 || d > 1300) continue; const c = typeof s.c === 'function' ? s.c(Math.atan2(dy, dx)) : s.c; if (!c) continue;
     const k = F / d, sw = (s.wide || c.width) * k, sh = (s.tall || c.height) * k, X = w / 2 + (dy * ca - dx * sa) * k - sw / 2;
@@ -178,13 +178,17 @@ function stand(list) {
   }
   L.sort((a, b) => b.d - a.d);
   for (const q of L) {
-    const p = pix(q.c, q.s.live), x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), y0 = Math.max(0, Math.round(q.Y)), y1 = Math.min(h, Math.round(q.Y + q.sh)), ku = p.w / q.sw, kv = p.h / q.sh, d = q.d; let a = w, b = -1; shine(q.s.x, q.s.y - 8, q.s.glow); if (q.s.least) { lr = Math.max(lr, q.s.least); lg = Math.max(lg, q.s.least); lb = Math.max(lb, q.s.least); }   // least: so that whoever matters is seen in the dark
+    const p = pix(q.c, q.s.live), x0 = Math.max(0, Math.round(q.X)), x1 = Math.min(w, Math.round(q.X + q.sw)), y0 = Math.max(0, Math.round(q.Y)), y1 = Math.min(h, Math.round(q.Y + q.sh)), ku = p.w / q.sw, kv = p.h / q.sh, d = q.d;
+    const index = (q.s.id != null || q.s.item != null) && hits.length < 65535 ? hits.push({ id: q.s.id, item: q.s.item }) : 0;
+    shine(q.s.x, q.s.y - 8, q.s.glow); if (q.s.least) { lr = Math.max(lr, q.s.least); lg = Math.max(lg, q.s.least); lb = Math.max(lb, q.s.least); }   // least: so that whoever matters is seen in the dark
     const f = q.s.glow ? 1 : fog(q.z), r = Math.min(256, lr * f), g = Math.min(256, lg * f), l = Math.min(256, lb * f);
     for (let x = x0; x < x1; x++) {
-      if (zb[x] <= d - 3) continue; const u = Math.min(p.w - 1, (x + .5 - q.X) * ku | 0); a = Math.min(a, x); b = x + 1; let o = y0 * w + x, v = Math.max(0, (y0 + .5 - q.Y) * kv);
-      for (let y = y0; y < y1; y++, o += w, v += kv) { if (zz[o] < d) continue; const c = p.d[Math.min(p.h - 1, v | 0) * p.w + u], al = c >>> 24; if (al > 200) { zz[o] = d; lum[o] = own; out[o] = tint(c, r, g, l); } else if (al > 8) out[o] = over(out[o], tint(c, r, g, l), al); }
+      if (zb[x] <= d - 3) continue; const u = Math.min(p.w - 1, (x + .5 - q.X) * ku | 0); let o = y0 * w + x, v = Math.max(0, (y0 + .5 - q.Y) * kv);
+      for (let y = y0; y < y1; y++, o += w, v += kv) { if (zz[o] < d) continue; const c = p.d[Math.min(p.h - 1, v | 0) * p.w + u], al = c >>> 24;
+        if (al > 200) { zz[o] = d; lum[o] = own; out[o] = tint(c, r, g, l); hit[o] = index; }
+        else if (al > 8) { out[o] = over(out[o], tint(c, r, g, l), al); if (index) hit[o] = index; } }
     }
-    if (b >= 0 && (q.s.id || q.s.item)) hits.unshift({ id: q.s.id, item: q.s.item, x0: a * K, x1: b * K, y0: q.Y * K, y1: (q.Y + q.sh) * K });   // nearest first
+
   }
 }
 // ---------------------------------------------------------------- fog with depth, for asalto.js. m = {c: its colour, near, far: where it begins and how
@@ -199,7 +203,7 @@ const MR = new Uint16Array(256), MG = new Uint16Array(256), MB = new Uint16Array
 function haze(m) {
   const N = clouds(), sx = Math.round(m.x || 0), sy = Math.round(m.y || 0); for (let i = 0; i < 256; i++) { const d = i * 4, f = m.most * (1 - Math.exp(-Math.max(0, d - m.near) / m.far)), lit = 1 + (m.flash || 0) * 2.1 / (1 + (d / 150) ** 2); MR[i] = Math.min(700, m.dim[0] * lit * (1 - f) * 256); MG[i] = Math.min(700, m.dim[1] * lit * (1 - f) * 256); MB[i] = Math.min(700, m.dim[2] * lit * (1 - f) * 256); AR[i] = m.c[0] * f * 2; AG[i] = m.c[1] * f * 2; AB[i] = m.c[2] * f * 2; GL[i] = 256 * (1 - f * .55); }
   for (let y = 0; y < h; y++) {
-    const under = y >= hor, rd = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5), ri = Math.min(255, rd >> 2), row = ((y + sy >> 1) & 127) << 7; let o = y * w;
+    const under = y + .5 >= hor, rd = (under ? eye.h : WALL - eye.h) * F / (under ? y + .5 - hor : hor - y - .5), ri = Math.min(255, rd >> 2), row = ((y + sy >> 1) & 127) << 7; let o = y * w;
     for (let c = 0; c < w; c++, o++) {
       const z = zz[o], i = z < 1e8 ? (z > 1020 ? 255 : z >> 2) : y >= hi[c] && y < lo[c] ? (zb[c] > 1020 ? 255 : zb[c] >> 2) : ri, p = out[o], q = N[row + ((c + sx >> 1) & 127)]; let r = p & 255, g = p >>> 8 & 255, b = p >>> 16 & 255;
       if (lum[o]) { const k = GL[i]; r = r * k >> 8; g = g * k >> 8; b = b * k >> 8; } else { r = (r * MR[i] >> 8) + (AR[i] * q >> 8); g = (g * MG[i] >> 8) + (AG[i] * q >> 8); b = (b * MB[i] >> 8) + (AB[i] * q >> 8); } out[o] = FULL | (b > 255 ? 255 : b) << 16 | (g > 255 ? 255 : g) << 8 | (r > 255 ? 255 : r);
@@ -207,18 +211,36 @@ function haze(m) {
   }
 }
 function draw(cv, cx, e, list, band) {   // e.fine: more detail; e.wide: how many pixels across, instead; e.rich: see ready(); e.mist: see haze()
-  ready(e.rich); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height; K = Math.max(1, Math.round(cv.width / (e.wide ? e.wide : e.fine ? (wide ? 600 : 300) : wide ? 430 : 250))); const nw = Math.ceil(cv.width / K), nh = Math.ceil(cv.height / K);
-  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); lum = new Uint8Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
-  F = w / 2 / (wide ? .74 : .6); hor = Math.round(h * (e.hor || .46)); walls(band); planes(); zz.fill(1e9); if (e.mist) lum.fill(0); if (e.rich) shadows(list); blocks(list); stand(list); if (e.mist) haze(e.mist); bx.putImageData(img, 0, 0);
-  for (const s of list) if (s.paint && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { bx.save(); bx.scale(1 / K, 1 / K); s.paint(bx); bx.restore(); }
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, w * K, h * K);
+  ready(e.rich); eye = e; ca = Math.cos(e.a); sa = Math.sin(e.a); const wide = cv.width > cv.height, target = Number.isFinite(e.wide) && e.wide > 0 ? e.wide : e.fine ? (wide ? 600 : 300) : wide ? 430 : 250;
+  // Integer divisors made two different detail levels cost exactly the same on some phones.
+  const limit = 480000, cw = Math.max(1, cv.width), ch = Math.max(1, cv.height), scale = Math.min(1, target / cw, Math.sqrt(limit / (cw * ch)), 4096 / Math.max(cw, ch));
+  const nw = Math.max(1, Math.floor(cw * scale)), nh = Math.max(1, Math.min(Math.floor(ch * scale), Math.floor(limit / nw)));
+  K = cw / nw; KY = ch / nh;
+  if (nw !== w || nh !== h) { w = buf.width = nw; h = buf.height = nh; img = bx.createImageData(w, h); out = new Uint32Array(img.data.buffer); zz = new Float32Array(w * h); lum = new Uint8Array(w * h); hit = new Uint16Array(w * h); zb = new Float32Array(w); hi = new Int32Array(w); lo = new Int32Array(w); }
+  F = w / 2 / (wide ? .74 : .6); hor = h * (e.hor ?? .46); walls(band); planes(); zz.fill(1e9); if (e.mist) lum.fill(0); if (e.rich) shadows(list); blocks(list); stand(list); if (e.mist) haze(e.mist); bx.putImageData(img, 0, 0);
+  for (const s of list) if (s.paint && !s.full && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { bx.save(); bx.scale(1 / K, 1 / KY); s.paint(bx); bx.restore(); }
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false; cx.drawImage(buf, 0, 0, cv.width, cv.height);
+  for (const s of list) if (s.paint && s.full && (s.x - eye.x) * ca + (s.y - eye.y) * sa > 9) { cx.save(); s.paint(cx); cx.restore(); }
 }
 // where a point of the place lands on the screen; null when it is behind, outside or hidden by a wall
-function at(x, y, up = 0) { const dx = x - eye.x, dy = y - eye.y, d = dx * ca + dy * sa; if (d < 9) return null; const k = F / d, sx = w / 2 + (dy * ca - dx * sa) * k, c = Math.floor(sx); return c < 0 || c >= w || zb[c] < d - 5 ? null : { x: sx * K, y: (hor + (eye.h - up) * k) * K, k: k * K, d }; }
+function at(x, y, up = 0) { const dx = x - eye.x, dy = y - eye.y, d = dx * ca + dy * sa; if (d < 9) return null; const k = F / d, sx = w / 2 + (dy * ca - dx * sa) * k, c = Math.floor(sx); return c < 0 || c >= w || zb[c] < d - 5 ? null : { x: sx * K, y: (hor + (eye.h - up) * k) * KY, k: k * K, d }; }
 // what is under a tap: someone or something, or else that place on the floor
-function pick(px, py) {
-  const q = hits.find(o => px >= o.x0 - 3 * K && px <= o.x1 + 3 * K && py >= o.y0 && py <= o.y1); if (q) return q;
-  const c = Math.max(0, Math.min(w - 1, px / K | 0)), y = py / K - hor, k = (c + .5 - w / 2) / F, d = Math.max(4, y > 1 ? Math.min(eye.h * F / y, zb[c] - 12) : zb[c] - 12); return { x: eye.x + d * (ca - sa * k), y: eye.y + d * (sa + ca * k) };
+function pick(px, py, pad = 0) {
+  if (!eye || !hit) return {};
+  const c = Math.max(0, Math.min(w - 1, Math.floor(px / K))), row = Math.max(0, Math.min(h - 1, Math.floor(py / KY))), i = row * w + c;
+  if (hit[i]) return hits[hit[i] - 1];
+  // A finger may miss a contour slightly. Never reach through a solid surface at the point of contact.
+  if (pad > 0 && zz[i] >= 1e8) {
+    let best = 0, dist = pad * pad;
+    const rx = Math.min(2, Math.ceil(pad / K)), ry = Math.min(2, Math.ceil(pad / KY));
+    for (let y = Math.max(0, row - ry); y <= Math.min(h - 1, row + ry); y++) for (let x = Math.max(0, c - rx); x <= Math.min(w - 1, c + rx); x++) {
+      const n = hit[y * w + x]; if (!n) continue; const d = ((x + .5) * K - px) ** 2 + ((y + .5) * KY - py) ** 2;
+      if (d <= dist) { dist = d; best = n; }
+    }
+    if (best) return hits[best - 1];
+  }
+  const y = py / KY - hor, k = (px / K - w / 2) / F, d = Math.max(4, y > 1 ? Math.min(eye.h * F / y, zb[c] - 12) : zb[c] - 12);
+  return { x: eye.x + d * (ca - sa * k), y: eye.y + d * (sa + ca * k) };
 }
 return { draw, at, pick };
 }

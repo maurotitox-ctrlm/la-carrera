@@ -9,6 +9,14 @@ const why = e => WHY[e.message] || Salon.WHY[e.message] || 'No se pudo. Intenta 
 const RECENT = 6 * 36e5, KEY = 'lacarrera.leido', drafts = new Map(), clips = new Map();   // drafts: what was typed and not sent, in each session; clips: the files that will go with it
 // who: whose terminal; list: their sessions, null while they arrive; id: the session on the screen, '' for a new one; S: that session; mode: renaming it or about to delete it
 let who = null, list = null, up = true, id = '', S = null, busy = false, side = false, mode = '', drawn = '', sending = '';
+let identity = 0, view = 0, posting = null, local = '';
+// A prepared exercise has its own local draft, apart from the ordinary empty session. Neither has a relay id yet.
+const slot = () => id || local;
+function reset() {
+  identity++; view++; posting = null; drafts.clear(); clips.clear(); who = list = S = deco = null;
+  id = local = mode = drawn = sending = ''; busy = side = false; up = true;
+  if (look.open) look.close();
+}
 // how it looks. The colour, the letter, the background and the name belong to its owner, and whoever reads it sees it like that (relay: STYLE in
 // terminal.js). The size is of each device. The two inks of a colour are for the screen of the desk, on the map
 const COLOURS = { ambar: ['Ámbar', '#ffaa33'], verde: ['Verde', '#5fe08a', '#2f8a52'], hielo: ['Hielo', '#6cc4ff', '#33779f'], coral: ['Coral', '#ff8a70', '#a5503c'], lila: ['Lila', '#c79bff', '#7450a6'], papel: ['Papel', '#f2e6cb', '#b89a66'] };
@@ -112,18 +120,19 @@ function steps() {   // the last four, with the one that is going on at the end.
 function state() {
   if (deco) { $('tw').textContent = ''; return; }
   const w = S && S.wait, whose = mine() ? 'Tu agente' : `El agente de ${nm(who)}`, e = $('tw'); e.classList.toggle('off', !up);
-  e.textContent = sending ? sending : !up ? 'Los agentes están desconectados. Puedes leer, y escribir cuando vuelvan.' : !w ? '' : !w.got ? 'Entregando el mensaje.' : w.q ? `${whose} termina otro pedido y sigue con este.` : `${whose} trabaja en esto. Lleva ${Salon.mmss(Live.now() - w.t)}.`;
+  e.textContent = sending && posting && mine() && posting.key === slot() ? sending : !up ? 'Los agentes están desconectados. Puedes leer, y escribir cuando vuelvan.' : !w ? '' : !w.got ? 'Entregando el mensaje.' : w.q ? `${whose} termina otro pedido y sigue con este.` : `${whose} trabaja en esto. Lleva ${Salon.mmss(Live.now() - w.t)}.`;
 }
 function form() {
   $('tf').hidden = !!deco; const f = $('tf'), key = String(mine()), me = G.state.players.find(p => p.id === G.me);
   if (f.dataset.key !== key) {
     f.dataset.key = key; f.innerHTML = mine() ? `<div class="clips" id="tc2" hidden></div><button type="button" class="btn clip" id="tadd" aria-label="Adjuntar archivos" title="Adjuntar archivos">+</button><input type="file" id="tfile" multiple hidden accept="image/*,audio/*,video/mp4,video/quicktime,video/3gpp,.pdf,.docx,.txt,.md,.csv"><textarea id="tx" rows="1" maxlength="3000" aria-label="Mensaje para tu agente" placeholder="Escribe aquí" enterkeyhint="${touch() ? 'enter' : 'send'}"></textarea><button class="btn main">Enviar</button><p class="mut" id="tq"></p>` : `<p class="mut">Solo lectura: aquí escribe ${esc(nm(who))}.</p>`;
     if (mine()) { $('tadd').onclick = () => $('tfile').click(); $('tfile').onchange = () => { attach($('tfile').files); $('tfile').value = ''; }; $('tx').onpaste = e => { if (e.clipboardData.files.length) { e.preventDefault(); attach(e.clipboardData.files); } };
-      $('tc2').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || busy) return; clips.get(id).splice(+b.dataset.i, 1); form(); };
-      $('tx').oninput = () => { drafts.set(id, $('tx').value); grow(); }; $('tx').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !touch()) { e.preventDefault(); send(); } }; }
+      $('tc2').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; clips.get(slot()).splice(+b.dataset.i, 1); form(); };
+      $('tx').oninput = () => { drafts.set(slot(), { x: $('tx').value }); grow(); }; $('tx').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !touch()) { e.preventDefault(); send(); } }; }
   }
-  if (!mine()) return; const x = $('tx'), t = drafts.get(id) || ''; if (x.value !== t) { x.value = t; grow(); } f.querySelector('.main').disabled = $('tadd').disabled = busy || !!(S && S.wait);
-  const L = clips.get(id) || [], html = L.map((q, i) => `<span><b>${esc(q.name)}</b><small>${weight(q.file.size)}</small><button type="button" data-i="${i}" aria-label="Quitar ${esc(q.name)}">×</button></span>`).join(''), box = $('tc2'); if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; box.hidden = !html; }
+  if (!mine()) return; const x = $('tx'), t = drafts.get(slot())?.x || ''; if (x.value !== t) { x.value = t; grow(); }
+  f.querySelector('.main').disabled = busy || !!(S && S.wait); $('tadd').disabled = !!(S && S.wait);
+  const L = clips.get(slot()) || [], html = L.map((q, i) => `<span><b>${esc(q.name)}</b><small>${weight(q.file.size)}</small><button type="button" data-i="${i}" aria-label="Quitar ${esc(q.name)}">×</button></span>`).join(''), box = $('tc2'); if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; box.hidden = !html; }
   const q = me ? UI.quota(me) : ''; $('tq').textContent = `${q ? `${q} Cada sesión nueva usa una. ` : ''}Tus compañeros conectados pueden leer esta sesión y ver sus archivos.`;
 }
 const touch = () => matchMedia('(pointer:coarse)').matches, grow = () => { const x = $('tx'); if (!x) return; x.style.height = 'auto'; x.style.height = Math.min(180, x.scrollHeight + 4) + 'px'; }, focus = () => { const x = $('tx'); if (x && !touch() && !side) x.focus(); };
@@ -137,20 +146,26 @@ function restyle() {
 }
 const done = () => { deco = null; drawn = ''; wear(); paint(true); };
 async function keep() {
-  const d = deco, look = { c: d.c, f: d.f, b: d.b, n: d.n.trim() }; if (busy) return; busy = true;
-  try { await call('style', { look }); styles.set(G.me, look); bulk = d.t; try { localStorage.setItem(SIZE, bulk); } catch { /* private mode */ } busy = false; if (deco !== d) return; done(); UI.toast('Guardado. Así la ven también tus compañeros.'); } catch (e) { busy = false; UI.toast(why(e)); }
+  const d = deco, look = { c: d.c, f: d.f, b: d.b, n: d.n.trim() }, owner = identity; if (busy) return; busy = true;
+  try { await call('style', { look }); if (owner !== identity) return; styles.set(G.me, look); bulk = d.t; try { localStorage.setItem(SIZE, bulk); } catch { /* private mode */ } busy = false; if (deco !== d) return; done(); UI.toast('Guardado. Así la ven también tus compañeros.'); } catch (e) { if (owner !== identity) return; busy = false; UI.toast(why(e)); }
 }
 
 // ---------------------------------------------------------------- what people do
-async function open(pid = G.me, sid = '') {
-  if (!pid || !G.state.players.some(p => p.id === pid)) return UI.agent(); who = pid; list = null; S = null; id = ''; side = false; mode = ''; if (!frame()) return; paint();
-  try { const r = await call('list', { who: pid }); if (who !== pid || !shown()) return; list = r.list; up = r.up; } catch (e) { if (who !== pid || !shown()) return; list = []; UI.toast(why(e)); }
-  const z = list[0], next = sid || (z && (!mine() || z.wait || unread(z) || Live.now() - z.t < RECENT) ? z.id : ''); if (next) pick(next); else { paint(); focus(); }
+async function open(pid = G.me, sid = '', prepared = '') {
+  if (!pid || !G.state.players.some(p => p.id === pid)) return UI.agent();
+  const v = ++view; who = pid; list = null; S = null; id = ''; local = prepared; side = false; mode = ''; if (!frame()) return; paint();
+  try { const r = await call('list', { who: pid }); if (v !== view || !shown()) return; list = r.list; up = r.up; } catch (e) { if (v !== view || !shown()) return; list = []; UI.toast(why(e)); }
+  const z = list[0], next = prepared ? '' : sid || (z && (!mine() || z.wait || unread(z) || Live.now() - z.t < RECENT) ? z.id : ''); if (next) pick(next); else { paint(); focus(); }
 }
 async function pick(sid) {
-  id = sid; S = null; side = false; mode = ''; if (deco) { deco = null; wear(); } paint(); if (!sid) { call('shut').catch(() => {}); return focus(); }
-  try { const r = await call('open', { id: sid }); if (id !== sid || !shown()) return; S = r.s; up = r.up; mark(S); } catch (e) { if (id !== sid) return; id = ''; if (e.message === 'fase' && list) list = list.filter(q => q.id !== sid); UI.toast(why(e)); }
+  const v = ++view; local = ''; id = sid; S = null; side = false; mode = ''; if (deco) { deco = null; wear(); } paint(); if (!sid) { call('shut').catch(() => {}); return focus(); }
+  try { const r = await call('open', { id: sid }); if (v !== view || !shown()) return; S = r.s; up = r.up; mark(S); } catch (e) { if (v !== view || !shown()) return; id = ''; if (e.message === 'fase' && list) list = list.filter(q => q.id !== sid); UI.toast(why(e)); }
   paint(true); focus();
+}
+function draft(x) {
+  if (!UI.direct()) return UI.join();
+  const key = 'trial:' + x; if (!drafts.has(key)) drafts.set(key, { x });
+  return open(G.me, '', key);
 }
 // ---------------------------------------------------------------- what goes with a message
 const TAKES = /\.(?:jpe?g|png|webp|pdf|docx|ogg|opus|mp3|m4a|aac|wav|mp4|mov|3gp|txt|md|csv)$/i, TOP = 16 * 2 ** 20;
@@ -164,28 +179,56 @@ async function shrink(file) {   // a photo from a phone weighs several MB and th
   } catch { return { file, name: clean(file.name) }; }
 }
 async function prepare(f) { const q = /^image\//.test(f.type) ? await shrink(f) : { file: f, name: clean(f.name) }; if (!TAKES.test(q.name)) throw new Error('tipo'); if (q.file.size > TOP) throw new Error('grande'); return q; }   // one file, for a form
-async function ask(x) { const r = await call('say', { x }); Sound.fx('tick'); await open(G.me, r.id); }   // a new session that begins with this
+async function ask(x, here = () => true) { const owner = identity, pid = G.me, r = await call('say', { x }); if (owner !== identity || !here()) return; Sound.fx('tick'); await open(pid, r.id); }
 async function attach(list) {
-  const files = [...list], at = id, L = clips.get(at) || []; clips.set(at, L); if (busy || S && S.wait) return;
+  const files = [...list], at = slot(), owner = identity; if (!mine() || S && S.wait) return;
   for (const f of files) {
-    if (L.length >= 5) { UI.toast('Puedes adjuntar hasta 5 archivos en cada mensaje.'); break; }
-    const q = /^image\//.test(f.type) ? await shrink(f) : { file: f, name: clean(f.name) }; if (!TAKES.test(q.name)) { UI.toast(WHY.tipo); continue; } if (q.file.size > TOP) { UI.toast(WHY.grande); continue; } if (q.file.size) L.push(q);
+    if ((clips.get(at) || []).length >= 5) { UI.toast('Puedes adjuntar hasta 5 archivos en cada mensaje.'); break; }
+    const q = /^image\//.test(f.type) ? await shrink(f) : { file: f, name: clean(f.name) }; if (owner !== identity) return;
+    if (!TAKES.test(q.name)) { UI.toast(WHY.tipo); continue; } if (q.file.size > TOP) { UI.toast(WHY.grande); continue; }
+    const L = clips.get(at) || []; if (q.file.size && L.length < 5) { L.push(q); clips.set(at, L); }
   }
-  if (shown() && id === at) { form(); focus(); }
+  if (shown() && mine() && slot() === at) { form(); focus(); }
 }
 async function send() {
-  const x = $('tx').value.trim(), at = id, L = clips.get(at) || []; if (busy) return; if (!x && !L.length) return UI.toast(WHY.vacio); if (S && S.wait) return UI.toast(WHY.ocupado); busy = true; form();
+  if (busy || !mine() || !ready()) return;
+  const x = $('tx').value.trim(), at = id, key = slot(), L = [...(clips.get(key) || [])];
+  if (!x && !L.length) return UI.toast(WHY.vacio); if (S && S.wait) return UI.toast(WHY.ocupado);
+  // The draft object changes on every edit, even if the final words are the same. Each attachment has its own identity too.
+  const op = posting = { at, key, draft: drafts.get(key), files: L, view, pid: G.me }; let created = '';
+  busy = true; form();
   try {
-    for (const [i, q] of L.entries()) if (!q.k) { sending = L.length > 1 ? `Subiendo el archivo ${i + 1} de ${L.length}.` : 'Subiendo el archivo.'; if (shown()) state(); q.k = await Live.upload(q.name, q.file); }   // what already went up is not sent twice
-    sending = ''; const r = await call('say', { ...(at ? { id: at } : {}), x, ...(L.length ? { f: L.map(q => `${q.k}/${q.name}`), m: L.map(q => ({ w: q.w, h: q.h })) } : {}) }); up = true; drafts.delete(at); clips.delete(at); if (id === at) id = r.id; Sound.fx('tick'); } catch (e) { if (e.message === 'motor') up = false; if (e.message === 'archivo') for (const q of L) q.k = ''; UI.toast(why(e)); }
-  sending = ''; busy = false; paint(true); focus();
+    for (const [i, q] of L.entries()) if (!q.k) {
+      sending = L.length > 1 ? `Subiendo el archivo ${i + 1} de ${L.length}.` : 'Subiendo el archivo.'; if (shown()) state();
+      q.k = await Live.upload(q.name, q.file); if (posting !== op) return;
+      if (!ready() || G.me !== op.pid) throw new Error('sesion');
+    }
+    sending = '';
+    const r = await call('say', { ...(at ? { id: at } : {}), x, ...(L.length ? { f: L.map(q => `${q.k}/${q.name}`), m: L.map(q => ({ w: q.w, h: q.h })) } : {}) });
+    if (posting !== op) return; up = true;
+    if (drafts.get(key) === op.draft) drafts.delete(key);
+    const left = (clips.get(key) || []).filter(q => !op.files.includes(q)); if (left.length) clips.set(key, left); else clips.delete(key);
+    if (!op.at && op.view === view && shown() && mine() && slot() === key) {
+      // Only the reply to this creation names its session. Keep anything typed meanwhile in that conversation.
+      created = r.id;
+      if (drafts.has(key)) { drafts.set(created, drafts.get(key)); drafts.delete(key); }
+      if (clips.has(key)) { clips.set(created, clips.get(key)); clips.delete(key); }
+    }
+    Sound.fx('tick');
+  } catch (e) {
+    if (posting !== op) return;
+    if (e.message === 'motor') up = false; if (e.message === 'archivo') for (const q of L) q.k = ''; UI.toast(why(e));
+  }
+  posting = null; sending = ''; busy = false;
+  if (created) return pick(created);
+  paint(op.view === view); if (op.view === view && shown()) focus();
 }
 function rename() { const x = $('tt').value.trim(); if (x) call('name', { id, x }).catch(e => UI.toast(why(e))); mode = ''; head(); }
 const DO = {
   see,
   set(b) { const { k, v } = b.dataset; deco[k] = v; for (const q of b.parentNode.children) q.setAttribute('aria-pressed', q === b); wear(deco); }, keep, undo: done,
   side() { side = !side; head(); }, name() { mode = 'name'; head(); $('tt').select(); }, drop() { mode = 'drop'; head(); }, stay() { mode = ''; head(); }, sure() { mode = ''; call('drop', { id }).catch(e => { UI.toast(why(e)); head(); }); },
-  start(b) { const x = $('tx'), t = UI.starts[b.dataset.i][1], i = t.indexOf('___'); x.value = t; drafts.set(id, t); grow(); x.focus(); if (i >= 0) x.setSelectionRange(i, i + 3); },
+  start(b) { const x = $('tx'), t = UI.starts[b.dataset.i][1], i = t.indexOf('___'); x.value = t; drafts.set(slot(), { x: t }); grow(); x.focus(); if (i >= 0) x.setSelectionRange(i, i + 3); },
   async copy(b) { const l = S.lines.find(q => q.n === +b.dataset.n); try { await navigator.clipboard.writeText(l.x); b.textContent = 'Copiado'; } catch { UI.toast('Este navegador no deja copiar. Selecciona el texto.'); } },
   async more() { const sid = id, v = $('tlog'), was = v.scrollHeight - v.scrollTop; try { const r = await call('open', { id: sid, before: S.lines[0].n }); if (id !== sid || !shown()) return; S = { ...S, more: r.s.more, lines: [...r.s.lines, ...S.lines] }; lines(); v.scrollTop = v.scrollHeight - was; } catch (e) { UI.toast(why(e)); } },
 };
@@ -196,14 +239,14 @@ Live.on.term = m => {
   const s = m.s, z = s.lines[s.lines.length - 1], own = s.pid === Live.id, here = shown() && id === s.id;
   if (own && z && z.who !== 'yo' && !(here && !document.hidden)) { const t = (s.title || 'tu sesión').slice(0, 40); Sound.fx('deliver'); UI.toast(z.who === 'no' ? `Tu pedido «${t}» no se hizo.` : `Tu agente respondió en «${t}».`, ['Ver', () => open(Live.id, s.id)]); }
   if (!shown()) return; if (s.pid === who && list) { const { lines: _, more, ...card } = s; list = [card, ...list.filter(q => q.id !== s.id)].sort((a, b) => b.t - a.t); }
-  if (busy && !id && own && mine() && z && z.who === 'yo') { id = s.id; drafts.delete(''); clips.delete(''); }   // the first message of a new session: it arrives before the relay says its name
+  // A broadcast can precede its acknowledgement, or belong to a session left during an upload. It never selects a conversation.
   if (id !== s.id) return sessions(); const all = new Map([...(S && S.id === s.id ? S.lines : []), ...s.lines].map(l => [l.n, l]));
   S = { ...s, more: !!S && S.id === s.id && S.more, lines: [...all.values()].sort((a, b) => a.n - b.n) }; mark(S); paint(!!z);
 };
 Live.on.desks = L => { styles = new Map(Object.entries(L)); };
 Live.on.desk = (pid, s) => { if (s) styles.set(pid, s); else styles.delete(pid); if (shown() && who === pid && !deco) wear(); };
-function refresh() { if (deco) return; if (/^terminal/.test(UI.kind || '') && who) open(who, id); }   // the line came back: something may have arrived meanwhile
+function refresh() { if (deco) return; if (/^terminal/.test(UI.kind || '') && who) open(who, id, local); }   // the line came back: something may have arrived meanwhile
 setInterval(() => { if (shown() && S && S.wait) state(); }, 1000);
 $('dlg').addEventListener('close', () => { if (!shown()) deco = null; if (who && !shown() && Live.online && ready()) call('shut').catch(() => {}); });
-window.Terminal = { open, ask, prepare, WHY, sessions: () => call('list', { who: G.me }).then(r => r.list), isRead: s => (seen()[s.id] || 0) >= s.n, refresh, rich, glow, styleOf, get state() { return { who, list, up, id, S, busy }; } };
+window.Terminal = { open, ask, draft, reset, prepare, WHY, sessions: () => call('list', { who: G.me }).then(r => r.list), isRead: s => (seen()[s.id] || 0) >= s.n, refresh, rich, glow, styleOf, get state() { return { who, list, up, id, S, busy }; } };
 })();

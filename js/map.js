@@ -44,7 +44,8 @@ const lights = [];   // {x,y,r,c,a} fixed lamps, baked into the light map
 const props = [];    // {c,x,y,base,draw?} tall things that characters can walk behind
 const solid = new Uint8Array(W * H).fill(1);
 const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
-const free = (x, y) => inside(x, y) && !solid[y * W + x];
+const occupied = new Uint8Array(W * H);   // desks and capsules come and go; the floor plan and permanent blocks do not
+const free = (x, y) => inside(x, y) && !solid[y * W + x] && !occupied[y * W + x];
 const block = (x, y, w = 1, h = 1) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (inside(i, j)) solid[j * W + i] = 1; };
 const roomAt = (x, y) => ROOMS.find(r => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h) || null;
 
@@ -237,8 +238,12 @@ const base = cv(PW, PH), light = cv(PW / 4, PH / 4);
   for (const q of lights) { const x = q.x / 4, y = q.y / 4, r = q.r / 4, k = l.createRadialGradient(x, y, 1, x, y, r); l.globalAlpha = q.a; k.addColorStop(0, q.c); k.addColorStop(.45, shade(q.c, -.55)); k.addColorStop(1, '#000'); l.fillStyle = k; l.fillRect(x - r, y - r, r * 2, r * 2); } }
 
 // ---------------------------------------------------------------- walking
-const seats = new Set();
-function placeDesks(n) { for (const d of DESKS) if (!d.on && DESKS.indexOf(d) < n) { d.on = true; block(d.x, d.y, 3, 1); seats.add(d.sx + ',' + d.sy); } }
+let capsuleTiles = [];
+function placeDesks(n, caps = capsuleTiles) {
+  occupied.fill(0); capsuleTiles = caps;
+  DESKS.forEach((d, i) => { d.on = i < n; if (d.on) occupied.fill(1, d.y * W + d.x, d.y * W + d.x + 3); });
+  for (const [x, y] of caps) if (inside(x, y)) occupied[y * W + x] = 1;
+}
 function path(x0, y0, x1, y1) {   // breadth-first over tiles, 4 directions; to the nearest free tile when the target is blocked
   if (!free(x0, y0)) { const n = nearest(x0, y0); if (!n) return []; [x0, y0] = n; }
   if (!free(x1, y1)) { const n = nearest(x1, y1); if (!n) return []; [x1, y1] = n; }

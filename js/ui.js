@@ -30,22 +30,34 @@ const direct = () => !!Live.id && Live.id === G.me && Live.online && !Live.elsew
 const sender = (id, label, room = 'ARQUITECTOS // TSUNAMI') => (label && direct() ? `<div class="row"><button class="btn main" id="${id}Do">${label}</button></div><p class="note" id="${id}Why" role="status" hidden></p>` : `<div class="cmd" id="${id}c" aria-live="polite"></div><div class="row"><a class="btn main" id="${id}a" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn" id="${id}b">Copiar</button></div><p class="mut">Elige el grupo ${room} y envía. El bot responde ahí.${label && Live.enabled ? ' Cuando estás conectado, esto se hace aquí con un botón.' : ''}</p>`);
 const WHYNOT = { motor: 'El bot está desconectado en este momento. Lo que escribiste sigue aquí: inténtalo en un rato.', rapido: 'Espera un segundo y vuelve a tocar el botón.', tiempo: 'No llegó la confirmación. Vuelve a tocar el botón: si ya había quedado, no se repite.', red: 'Se cortó la conexión. Lo que escribiste sigue aquí: inténtalo cuando vuelva.' };
 const whynot = e => e.say || WHYNOT[e.message] || Terminal.WHY[e.message] || 'No se pudo. Intenta de nuevo.';
-// two buttons in a row: the second one waits its turn by itself
-const give = async (c, o) => { try { return await Live.act('do', c, o); } catch (e) { if (e.message !== 'rapido') throw e; await new Promise(r => setTimeout(r, 450)); return Live.act('do', c, o); } };
-let unsure = null;   // the last press, until its answer arrives: the same one again carries the same name, and the engine does not do it twice
-async function order(t, files = []) {
-  const [, c, x] = /^!(\S+)\s*([\s\S]*)$/.exec(t), k = t + files.join(), u = unsure && unsure.k === k ? unsure.u : crypto.randomUUID(); unsure = { k, u };
-  const r = await give(c, { x, u, f: files }); unsure = null; if (!r.ok) throw Object.assign(new Error('no'), { say: r.x }); return r;
+let member = 0, unsure = new WeakMap(), sentUp = new WeakMap();
+const guard = m => { if (m !== member || !direct()) throw new Error('red'); };
+// two buttons in a row: the second one waits its turn, but never sends as somebody else
+const give = async (c, o, m = member) => { guard(m); try { return await Live.act('do', c, o); } catch (e) { if (e.message !== 'rapido') throw e; await new Promise(r => setTimeout(r, 450)); guard(m); return Live.act('do', c, o); } };
+// Each form owns its unanswered presses. A fresh form is a new intention, even with exactly the same numbers.
+async function order(t, files = [], form = order) {
+  const [, c, x] = /^!(\S+)\s*([\s\S]*)$/.exec(t), k = JSON.stringify([G.me, t, files]), ops = unsure.get(form) || new Map(), u = ops.get(k) || crypto.randomUUID();
+  unsure.set(form, ops); ops.set(k, u);
+  const r = await give(c, { x, u, f: files }); if (ops.get(k) === u) ops.delete(k);
+  if (!r.ok) throw Object.assign(new Error('no'), { say: r.x }); return r;
 }
-const sentUp = new WeakMap();   // a file that already went up is not sent again with the next try
-async function attached(i) { const f = $(i) && $(i).files[0]; if (!f) return []; if (!sentUp.has(f)) { const q = await Terminal.prepare(f); sentUp.set(f, `${await Live.upload(q.name, q.file)}/${q.name}`); } return [sentUp.get(f)]; }
+async function attached(f, m) {
+  const cache = sentUp; if (!cache.has(f)) { const q = await Terminal.prepare(f); guard(m); const k = await Live.upload(q.name, q.file); guard(m); cache.set(f, `${k}/${q.name}`); }
+  return [cache.get(f)];
+}
 // o.go: what the button does, if it is not an order; o.file: the input with something to attach; o.done: what happens next, instead of closing
 function press(id, get, o) {
-  const b = $(id + 'Do'), note = $(id + 'Why'), label = b.textContent; let busy = false; const paint = () => { const t = get(); b.dataset.cmd = t; b.disabled = busy || !t; }, tell = m => { if (!note.isConnected) return toast(m); note.textContent = m; note.hidden = !m; };
+  const b = $(id + 'Do'), note = $(id + 'Why'), label = b.textContent, input = o.file && $(o.file), m = member, here = () => m === member && dlg.open && b.isConnected;
+  let busy = false; const paint = () => { const t = get(); b.dataset.cmd = t; b.disabled = busy || !t; }, tell = x => { note.textContent = x; note.hidden = !x; };
   $('db').oninput = () => { tell(''); paint(); }; b.onclick = async () => {
-    const t = get(); if (!t || busy) return; busy = true; tell(''); b.textContent = 'Enviando'; paint();
-    try { const r = await (o.go ? o.go(t) : order(t, o.file ? await attached(o.file) : [])); Sound.fx('points'); if (o.done) o.done(r, t); else { if (b.isConnected) close(); toast(r.x); } } catch (e) { tell(whynot(e)); }
-    busy = false; b.textContent = label; if (b.isConnected) paint();
+    if (busy || !here()) return; const t = get(), f = input && input.files[0]; if (!t) return; busy = true; tell(''); b.textContent = 'Enviando'; paint();
+    try {
+      const files = f ? await attached(f, m) : []; guard(m);
+      const r = await ((o.go && o.go(t, here)) || order(t, files, b)); if (m !== member) return;
+      if (o.retire) o.retire(); if (!here()) return;
+      Sound.fx('points'); if (o.done) o.done(r, t); else { close(); toast(r.x); }
+    } catch (e) { if (m === member) { if (f && e.message === 'archivo') sentUp.delete(f); tell(whynot(e)); } }
+    finally { busy = false; b.textContent = label; if (here()) paint(); else b.disabled = false; }
   }; paint(); return paint;
 }
 function wire(id, get, o = {}) { if ($(id + 'Do')) return press(id, get, o); const paint = () => { const t = get(); $(id + 'c').textContent = t || 'Completa los datos para armar el mensaje.'; const a = $(id + 'a'); if (t) { a.href = waLink(t); a.removeAttribute('aria-disabled'); } else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); } $(id + 'b').disabled = !t; };
@@ -68,6 +80,11 @@ function claim(p) {
 const join = () => sendOne('Conectarte en vivo', '!entrar', 'Envía este mensaje en el grupo. El bot te manda un enlace por privado: ábrelo en este mismo dispositivo antes de 15 minutos. Solo se hace una vez: después este dispositivo entra solo. Mientras estés conectado, cualquiera que abra la página verá tu personaje en línea.');
 function newcomer() { show('new', 'Crear tu personaje', `<p>Escribe tu nombre. El bot crea tu personaje y tu agente en cerca de un minuto.</p><label class="f">Tu nombre<input id="nn" maxlength="30" autocomplete="given-name"></label>${sender('n')}`); wire('n', () => { const v = $('nn').value.trim(); return v ? `!soy nuevo ${v}` : ''; }); $('nn').focus(); }
 function enter(id, say) {
+  if (id !== G.me) {
+    member++; trip++; unsure = new WeakMap(); sentUp = new WeakMap();
+    close(); $('db').oninput = null; $('db').replaceChildren(); $('toast').hidden = true; $('toast').replaceChildren();
+    if (window.Terminal && Terminal.reset) Terminal.reset();
+  }
   G.enter(id); G.tryLook(...pendingArgs()); const p = me(); if (p) store.set('me', p.id); $('who').textContent = p ? name(p) : 'Entrar'; eye(false); tools(); Salon.refresh(); $('hint').textContent = p ? 'WASD para caminar, E para usar, V para ver desde tus ojos' : 'Arrastra para mover el mapa'; crew(); roomCard(null);
   if (p && say) { close(); if (!p.lastActive) sendOne(`Reclama a ${name(p)}`, `!soy ${ref(p)}`, 'Este personaje todavía no tiene dueño. Envía este mensaje en el grupo para que quede unido a tu número.'); else toast(`Hola, ${name(p)}.`); }
 }
@@ -79,34 +96,64 @@ const AXES = [['Saturación', '¿Hay espacio en el mercado?', 'Muy lleno', 'Casi
 const dec = n => String(n).replace('.', ','), until = (t, votes) => { const m = (new Date(t) - Date.now()) / 6e4; return m <= 0 ? (votes ? 'cierra en cualquier momento' : 'cierra con el primer voto') : m < 90 ? `cierra en ${Math.ceil(m)} min` : `cierra en ${Math.round(m / 60)} h`; };
 function ideaCard(p) {
   const a = p.audit, open = p.ideaStatus === 'auditoria', voted = a && G.me && a.voted.includes(G.me), pass = dec(S().rules.idea_pasa || 3.5);
-  return `<div class="it idea"><b>${esc(name(p))}</b> <span class="tag ${esc(p.ideaStatus)}">${STATUS[p.ideaStatus] || clean(p.ideaStatus)}${p.ideaScore ? ' con ' + esc(dec(p.ideaScore)) : ''}</span><p>${clean(p.idea)}</p>${open && a ? `<div class="meter" role="img" aria-label="${a.voted.length} de ${a.of} votos"><i style="--w:${Math.min(100, a.voted.length / a.of * 100)}%"></i></div><p class="mut">${a.voted.length} de ${a.of} votos, ${until(a.closes, a.voted.length)}. Pasa con ${pass}.</p>` : ''}${!open && p.ideaMarks ? `<div class="bars" aria-label="Promedio por criterio">${AXES.map(([n], i) => `<span>${n}</span><i style="--w:${p.ideaMarks[i] * 20}%"></i><span>${dec(p.ideaMarks[i])}</span>`).join('')}</div>` : ''}${open && p.id !== G.me ? `<button class="btn ${voted ? '' : 'main'}" data-vote="${esc(p.id)}">${voted ? 'Cambiar mi voto' : 'Calificar'}</button>` : ''}</div>`;
+  return `<div class="it idea"><b>${esc(name(p))}</b> <span class="tag ${esc(p.ideaStatus)}">${STATUS[p.ideaStatus] || clean(p.ideaStatus)}${p.ideaScore ? ' con ' + esc(dec(p.ideaScore)) : ''}</span><p>${clean(p.idea)}</p>${open && a ? `<div class="meter" role="img" aria-label="${a.voted.length} de ${a.of} votos"><i style="--w:${Math.min(100, a.voted.length / a.of * 100)}%"></i></div><p class="mut">${a.voted.length} de ${a.of} votos, ${until(a.closes, a.voted.length)}. Pasa con ${pass}.</p>` : ''}${!open && p.ideaMarks ? `<div class="bars" aria-label="Promedio por criterio">${AXES.map(([n], i) => `<span>${n}</span><i style="--w:${p.ideaMarks[i] * 20}%"></i><span>${dec(p.ideaMarks[i])}</span>`).join('')}</div>` : ''}${open && p.id !== G.me ? `<button class="btn ${voted ? '' : 'main'}" data-vote="${esc(p.id)}">${voted ? 'Cambiar mi voto' : 'Calificar'}</button>` : ''}${p.id === G.me && p.ideaStatus === 'aprobada' && direct() ? `<button class="btn" data-trial="${esc(p.id)}">Preparar una prueba</button>` : ''}</div>`;
 }
-const rankRows = () => [...S().players].sort((a, b) => G.pts(b) - G.pts(a)).map((p, i) => `<div class="rank"><span>${i + 1}.</span><span>${esc(name(p))}<small>${plural(p.stats.llamadas, 'llamada', 'llamadas')}, ${plural(p.stats.clientes, 'cliente', 'clientes')}${p.verifiedPts ? `, ${p.verifiedPts} pts verificados` : ''}</small></span><b>${G.pts(p)} pts</b></div>`).join('');
+const pesos = p => '$' + Number(p.stats.cop || 0).toLocaleString('es-CO');
+const rankRows = () => [...S().players].sort((a, b) => G.pts(b) - G.pts(a)).map((p, i) => `<div class="rank"><span>${i + 1}.</span><span>${esc(name(p))}<small>${plural(p.stats.llamadas, 'llamada', 'llamadas')}, ${plural(p.stats.clientes, 'cliente', 'clientes')}${p.stats.cop > 0 ? `, ${pesos(p)} COP` : ''}${p.verifiedPts ? `, ${p.verifiedPts} pts verificados` : ''}</small></span><b>${G.pts(p)} pts</b></div>`).join('');
 const ideasHtml = () => S().players.filter(p => p.idea).map(ideaCard).join('') || '<p>Todavía no hay ideas. La primera se registra desde “Mi agente”, en la pestaña Idea.</p>';
-const bindVotes = root => root.querySelectorAll('[data-vote]').forEach(b => { b.onclick = () => vote(b.dataset.vote); });
+const bindVotes = root => {
+  root.querySelectorAll('[data-vote]').forEach(b => { b.onclick = () => vote(b.dataset.vote); });
+  root.querySelectorAll('[data-trial]').forEach(b => { b.onclick = () => trial(b.dataset.trial); });
+};
+// The agent already knows its owner's idea. No notes, contacts or past sales go into a shared session.
+const TRIALS = [
+  ['Primer contacto', 'Para mi idea aprobada, prepara un mensaje breve de primer contacto. Haz una pregunta para entender la necesidad y propone un siguiente paso.'],
+  ['Ensayo de llamada', 'Para mi idea aprobada, hagamos un ensayo de llamada. Tú eres un posible cliente. Hazme una pregunta a la vez y al final dime qué puedo mejorar.'],
+  ['Revisión de oferta', 'Para mi idea aprobada, ayúdame a revisar la oferta. Pregúntame qué ofrezco, a quién y a qué precio. Después propón una prueba pequeña para saber si alguien pagaría.'],
+];
+function trial(id) {
+  const p = me(), can = () => direct() && G.me === id && me()?.ideaStatus === 'aprobada' && me().idea === p.idea;
+  if (!p || !can()) return;
+  show('prueba', 'Preparar una prueba', `<p>Elige un borrador para tu terminal. Puedes editarlo antes de enviarlo.</p><div class="row">${TRIALS.map(([n], i) => `<button class="btn" data-try="${i}">${n}</button>`).join('')}</div><p class="mut">Solo al enviar se abre una sesión que tus compañeros pueden leer.</p>`);
+  $('db').querySelectorAll('[data-try]').forEach(b => { b.onclick = () => { if (can()) desk(TRIALS[b.dataset.try][1]); else toast('Vuelve a abrir tu ficha para revisar la idea.'); }; });
+}
 // the owner's own way to Hermes: a link that his PC or his Android phone hands to the app there. Nothing of Hermes passes through this page
 const HERMES_APP = [[/Windows/, 'hermes://launch', 'PC'], [/Android/, 'intent://launch#Intent;scheme=hermes;package=ai.nousresearch.hermes.mobile;end', 'celular']];
 const hermes = () => { const p = P(G.me), app = p && p.ceo && Live.id === p.id && HERMES_APP.find(x => x[0].test(navigator.userAgent)); return app ? `<a class="btn" href="${app[1]}" title="Abre la app de Hermes en este ${app[2]}">Abrir Hermes</a>` : ''; };
 // their own terminal is at their own desk: from anywhere else their character walks there first. Whoever is in the voice or in a game stays where they are
 let trip = 0;
-function desk() {
-  const a = G.actors[G.me], n = ++trip, f = Live.four, playing = (window.Asalto && Asalto.on) || (f && f.won == null && f.p.includes(G.me) && f.p.every(Boolean)); let done = false; const go = () => { done = true; Terminal.open(); };
-  if (!a || Live.id !== G.me || !Live.online || Live.V.on || playing || a.hurry) return go();
+function desk(draft) {
+  const a = G.actors[G.me], n = ++trip, f = Live.four, playing = (window.Asalto && Asalto.on) || (f && f.won == null && f.p.includes(G.me) && f.p.every(Boolean)); let done = false; const go = () => { if (done || n !== trip) return; done = true; if (typeof draft === 'string') Terminal.draft(draft); else Terminal.open(); };
+  if (!a || Live.id !== G.me || !Live.online || Live.V.on || playing || G.playing || G.scene || (window.Mision && Mision.on) || a.hurry) return go();
   close(); const how = G.toDesk(() => { if (done || n !== trip) return; $('toast').hidden = true; if (!dlg.open) go(); }); if (how !== 'va') return go(); if (!done) toast('Tu personaje va a su puesto.', ['Abrir ya', go]);
 }
+function totals(p) {
+  const id = p.id, s = p.stats, n = G.pts(p);
+  return `<p class="mut">${p.ceo ? 'CEO, ' : ''}nivel ${G.lvl(n)}, ${n} puntos${p.verifiedPts ? ` (${p.verifiedPts} verificados)` : ''}. Última actividad: ${ago(p.lastActive)}.</p>${Live.enabled ? `<p>${Live.isOn(id) ? '<span class="live">En línea ahora.</span> Lo que ves en el mapa es su movimiento real.' : G.taken(id) ? 'Se lo llevó el alienígena. Vuelve cuando se conecte.' : 'Ausente. Su personaje se mueve solo.'}</p>` : ''}
+  <div class="stats"><div><b>${s.llamadas}</b>Llamadas</div><div><b>${s.respuestas}</b>Respuestas</div><div><b>${s.clientes}</b>Clientes</div><div><b>${p.prospects || 0}</b>Prospectos</div></div>
+  <p style="overflow-wrap:anywhere">${s.cop > 0 ? `<b>${pesos(p)} COP</b> en ventas declaradas.` : 'Todavía sin ventas declaradas.'}</p>`;
+}
+function refreshTotals() {
+  if (!dlg.open) return;
+  if (current === 'ranking') $('db').innerHTML = rankRows();
+  const v = $('ptot'), p = v && P(v.dataset.pid); if (p && current === 'person') v.innerHTML = totals(p);
+}
 function person(id) {
-  const p = P(id); if (!p) return; const s = p.stats, n = G.pts(p), mine = id === G.me;
-  show('person', name(p), `<p class="mut">${p.ceo ? 'CEO, ' : ''}nivel ${G.lvl(n)}, ${n} puntos${p.verifiedPts ? ` (${p.verifiedPts} verificados)` : ''}. Última actividad: ${ago(p.lastActive)}.</p>${Live.enabled ? `<p>${Live.isOn(id) ? '<span class="live">En línea ahora.</span> Lo que ves en el mapa es su movimiento real.' : G.taken(id) ? 'Se lo llevó el alienígena. Vuelve cuando se conecte.' : 'Ausente. Su personaje se mueve solo.'}</p>` : ''}
-  <div class="stats"><div><b>${s.llamadas}</b>Llamadas</div><div><b>${s.respuestas}</b>Respuestas</div><div><b>${s.clientes}</b>Clientes</div><div><b>${(s.cop / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} M</b>COP</div><div><b>${p.prospects || 0}</b>Prospectos</div></div>
+  const p = P(id); if (!p) return; const mine = id === G.me;
+  show('person', name(p), `<div id="ptot" data-pid="${esc(id)}">${totals(p)}</div>
   ${p.idea ? ideaCard(p) : '<p>Sin idea registrada.</p>'}<p>${G.working(p) ? 'Su agente trabaja en: ' + clean(p.workingOn) : clean(p.status) || 'Sin estado.'}</p>
   <div class="row">${mine ? '<button class="btn main" id="p1">Mi terminal</button><button class="btn" id="p2">Apariencia</button>' + hermes() : `${G.me ? '<button class="btn main" id="p5">Ir a su lado</button>' : ''}<button class="btn" id="p3">Ver en el mapa</button><button class="btn" id="p6">Ver su terminal</button>${G.me ? '' : '<button class="btn main" id="p4">Este soy yo</button>'}`}</div>${deliveries(p)}`);
-  bindVotes($('db')); const on = (i, f) => { if ($(i)) $(i).onclick = f; }; on('p1', desk); on('p6', () => Terminal.open(id)); on('p2', wardrobe); on('p3', () => { close(); G.focus(id); }); on('p5', () => { close(); G.walkTo2(id); }); on('p4', () => pickOne(p));
+  bindVotes($('db')); bindMore(p); const on = (i, f) => { if ($(i)) $(i).onclick = f; }; on('p1', desk); on('p6', () => Terminal.open(id)); on('p2', wardrobe); on('p3', () => { close(); G.focus(id); }); on('p5', () => { close(); G.walkTo2(id); }); on('p4', () => pickOne(p));
 }
 const plain = t => esc(String(t || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\*([^*\n]+)\*/g, '$1').replace(/^\s*[-•]\s+/gm, '· ')).replace(/https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<])*(?!&(?:quot|#39|lt|gt);)[^\s<.,;:)\]]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 46)}</a>`);
 const delivery = (d, i, own, title) => `<details><summary>${d.ok ? '' : 'Falló. '}${title}${clean(d.task).slice(0, 90)} (${ago(d.t)})</summary><div>${plain(d.text || d.summary)}</div>${own && d.ok ? `<button class="btn" data-more="${i}">Seguir con esto</button>` : ''}</details>`;
 const deliveries = p => `<h3>${p.id === G.me ? 'Lo que ya entregó' : 'Entregas de su agente'}</h3>${(p.deliverables || []).map((d, i) => delivery(d, i, p.id === G.me, '')).join('') || '<p class="mut">Aún no hay entregas.</p>'}`;
 function given(p, t) { person(p.id); const e = $('db').querySelectorAll('details')[(p.deliverables || []).findIndex(d => d.t === t)]; if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); } }   // one of them, open
-const bindMore = p => $('db').querySelectorAll('[data-more]').forEach(b => { b.onclick = () => agent('tarea', `Sigue con tu entrega «${G.clean(p.deliverables[b.dataset.more].task).slice(0, 80)}»: `); });
+const bindMore = p => $('db').querySelectorAll('[data-more]').forEach(b => {
+  const d = p.deliverables[b.dataset.more]; if (!d || !d.ok || p.id !== G.me) return;
+  const task = G.clean(d.task).slice(0, 80);   // the delivery on this card, even if another one arrives before the click
+  b.onclick = () => { if (p.id === G.me) agent('tarea', `Sigue con tu entrega «${task}»: `); };
+});
 
 function vote(id) {
   const p = P(id); if (!p) return; const v = [0, 0, 0, 0];
@@ -127,19 +174,33 @@ const FORMS = {
   estado: ['Mi estado', p => `<label class="f">Lo que se lee sobre tu personaje<input id="f1" maxlength="60" placeholder="Llamando clientes" value="${esc(G.clean(p.status) === 'Entrega lista' ? '' : G.clean(p.status))}"></label>`, () => { const t = $('f1').value.trim(); return t ? '!estado ' + t : ''; }],
 };
 const asking = (p, pre) => `<label class="f">¿Qué necesitas?<textarea id="f1" rows="4" maxlength="3000" placeholder="Busca 10 barberías en Pasto con WhatsApp">${esc(pre || '')}</textarea></label><fieldset><legend>Empezar con un ejemplo</legend><div class="opts">${STARTS.map(([n], i) => `<button data-start="${i}">${n}</button>`).join('')}</div></fieldset>${p.pass ? `<fieldset><legend>Con qué modelo</legend>${chips('fe', [['', 'El de siempre'], ['pase', 'El del CEO, una sola vez']], '')}</fieldset>` : ''}<fieldset><legend>Cómo lo recibes</legend>${chips('fo', [['', 'Respuesta'], ['pdf', 'Documento en PDF']], '')}</fieldset><fieldset id="fw"><legend>Cuándo</legend>${chips('f2', [['', 'Ahora'], ['hoy', 'Hoy'], ['mañana', 'Mañana'], ['diario', 'Todos los días']], '')}</fieldset><label class="f" id="f3l" hidden>Hora<input type="time" id="f3" value="08:00"></label><p class="mut" id="f3n" role="status" hidden></p>${p.ceo ? '<p class="mut">Desde aquí tu agente no entra a tu PC. Si lo necesitas, pídelo por WhatsApp con !tarea.</p>' : ''}`;
-async function plans() {   // what is programmed or waiting, with a way to take it out
-  let L; try { L = (await give('agenda')).rows || []; } catch { return; } const box = $('plans'); if (!box) return;
+async function plans(box = $('plans')) {   // the answer belongs to this form, even while another tab is in front of it
+  if (!box) return; const m = member, request = box.request = (box.request || 0) + 1;
+  let L; try { L = (await give('agenda')).rows || []; } catch { return; } if (m !== member || box.request !== request) return;
   box.innerHTML = L.length ? `<h3>Programado y en fila</h3>${L.map(q => `<div class="it plan"><span><b>${esc(q.when)}</b><br>${esc(q.task)}</span><button class="btn" data-off="${+q.id}">Quitar</button></div>`).join('')}` : '';
-  box.querySelectorAll('[data-off]').forEach(b => { b.onclick = async () => { b.disabled = true; try { toast((await order(`!cancelar ${b.dataset.off}`)).x); } catch (e) { toast(whynot(e)); } plans(); }; });
+  box.querySelectorAll('[data-off]').forEach(b => { b.onclick = async () => {
+    if (m !== member || b.disabled) return; b.disabled = true;
+    try { const r = await order(`!cancelar ${b.dataset.off}`, [], b); if (m === member && b.isConnected) toast(r.x); }
+    catch (e) { if (m === member) { b.disabled = false; if (b.isConnected) toast(whynot(e)); } return; }
+    if (m === member) plans(box);
+  }; });
 }
-const undo = () => order('!deshacer').then(r => toast(r.x), e => toast(whynot(e)));
+const undo = () => { const m = member; return order('!deshacer', [], undo).then(r => { if (m === member) toast(r.x); }, e => { if (m === member) toast(whynot(e)); }); };
 const clock = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
 const day = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 function quota(p) { if (p.ceo) return ''; const q = p.today, max = q ? q.max : 5, n = max - (q && q.d === day() ? q.n : 0); if (!max) return 'Tus tareas están en pausa por ahora.'; return n > 0 ? `Te ${n === 1 ? 'queda 1 tarea' : `quedan ${n} tareas`} hoy.` : 'Ya usaste tus tareas de hoy. Mañana tienes más.'; }
-function agent(kind = 'tarea', pre = '', drafts = {}) {   // drafts: what was typed in each tab while the panel is open
-  const p = me(); if (!p) return login(); const F = FORMS[kind], w = { o: '', t: '' }, busy = G.working(p);
+function agent(kind = 'tarea', pre = '', tabs = new Map()) {
+  const p = me(); if (!p) return login(); const db = $('db'), saved = tabs.get(kind);
+  // Keep the actual controls and their closures. A file input cannot be rebuilt from its displayed name.
+  if (saved) { tabs.delete(kind); db.replaceChildren(...saved.nodes); db.oninput = saved.input; db.scrollTop = saved.top; return; }
+  const F = FORMS[kind], w = { o: '', t: '' }, busy = G.working(p);
   show('agent', 'Mi agente', `<p class="state ${busy ? 'busy' : ''}"><b>${busy ? 'Trabajando' : 'Libre'}</b> ${busy ? `${clean(p.workingOn)} (desde hace ${ago(p.workingSince).replace('ahora', 'un momento')})` : quota(p)}</p><div class="seg" role="group" aria-label="Qué quieres hacer">${Object.entries(FORMS).map(([k, f]) => `<button aria-pressed="${k === kind}" data-f="${k}">${f[0]}</button>`).join('')}</div>${F[1](p, pre)}${direct() ? '<div class="send">' : ''}${sender('f', { tarea: 'Enviar a mi agente', progreso: 'Sumar', idea: 'Presentar mi idea', estado: 'Guardar' }[kind])}${direct() ? '</div><div class="plans" id="plans"></div>' : ''}${kind === 'tarea' ? deliveries(p) : ''}`);
-  $('db').querySelectorAll('[data-f]').forEach(b => { b.onclick = () => { if ($('f1')) drafts[kind] = $('f1').value; agent(b.dataset.f, '', drafts); }; }); if ($('f1') && kind in drafts) $('f1').value = drafts[kind]; const now = t => t.startsWith('!ahora '), paint = wire('f', () => F[2](w), kind === 'tarea' ? { go: t => (now(t) ? Terminal.ask(t.slice(7)) : order(t)), done: (r, t) => { if (!now(t)) { close(); toast(r.x); } } } : kind === 'progreso' ? { file: 'proof', done: r => { close(); toast(r.x, ['Deshacer', undo]); } } : { file: 'proof' }); bindMore(p); if (kind === 'tarea' && direct()) plans(); if ($('undo')) $('undo').onclick = undo; if ($('fj')) $('fj').onclick = judge; if (kind !== 'tarea') return;
+  db.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => {
+    if (b.dataset.f === kind || !b.isConnected || G.me !== p.id) return;
+    tabs.set(kind, { nodes: [...db.childNodes], input: db.oninput, top: db.scrollTop }); agent(b.dataset.f, '', tabs);
+  }; });
+  const now = t => t.startsWith('!ahora '), opts = kind === 'tarea' ? { go: (t, here) => now(t) && Terminal.ask(t.slice(7), here), done: (r, t) => { if (!now(t)) { close(); toast(r.x); } } } : kind === 'progreso' ? { file: 'proof', done: r => { close(); toast(r.x, ['Deshacer', undo]); } } : { file: 'proof' };
+  const paint = wire('f', () => F[2](w), { ...opts, retire: () => tabs.delete(kind) }); bindMore(p); if (kind === 'idea') bindVotes(db); if (kind === 'tarea' && direct()) plans(); if ($('undo')) $('undo').onclick = undo; if ($('fj')) $('fj').onclick = judge; if (kind !== 'tarea') return;
   if ($('fe')) pick('fe', v => { w.e = v; paint(); }); pick('fo', v => { w.o = v; paint(); }); pick('f2', v => { w.t = v; if (v === 'hoy' && $('f3').value <= clock()) { const h = +clock().slice(0, 2) + 1; $('f3').value = h > 23 ? '23:59' : `${String(h).padStart(2, '0')}:00`; } paint(); }); const blank = () => { const e = $('f1'), i = e.value.indexOf('___'); e.focus(); if (i >= 0) e.setSelectionRange(i, i + 3); else e.setSelectionRange(e.value.length, e.value.length); };
   $('db').querySelectorAll('[data-start]').forEach(b => { b.onclick = () => { $('f1').value = STARTS[b.dataset.start][1]; paint(); blank(); }; }); if (pre) blank();
 }
@@ -286,25 +347,33 @@ function side() {
 }
 document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; side(); }; b.onkeydown = e => { const L = [...document.querySelectorAll('[data-tab]')], n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { const q = L[(L.indexOf(b) + n + L.length) % L.length]; q.click(); q.focus(); } }; });
 
-let lastRaw = '', delivered = null, base = null, rows = []; const newer = new Map();   // newer, rows: what was changed after the file that is published, as the relay tells it. The answers of the agents only come in the file
+let lastRaw = '', delivered = null, base = null, rows = [], generation = 0; const newer = new Map();   // newer, rows: what was changed after the file that is published, as the relay tells it. The answers of the agents only come in the file
+// Old publications have only a timestamp. A numeric revision breaks ties within the same second.
+const revision = s => Number.isFinite(s.revision) ? s.revision : Number.isFinite(s.rev) ? s.rev : null;
+const compare = (a, b) => Date.parse(a.updated ?? a.u) - Date.parse(b.updated ?? b.u) || (revision(a) ?? -1) - (revision(b) ?? -1);
 function whole() {
   const s = structuredClone(base), u = s.updated;
-  for (const [id, q] of newer) { if (q.u <= u) continue; const i = s.players.findIndex(p => p.id === id); if (i < 0) s.players.push({ ...q.p, deliverables: [] }); else s.players[i] = { ...q.p, deliverables: s.players[i].deliverables }; if (q.u > s.updated) s.updated = q.u; }
-  const more = rows.filter(f => f.t > u); if (more.length) s.feed = [...(s.feed || []), ...more].sort((a, b) => a.t.localeCompare(b.t)).slice(-80); return s;
+  for (const [id, q] of newer) { if (compare(q, base) <= 0) { newer.delete(id); continue; } const i = s.players.findIndex(p => p.id === id); if (i < 0) s.players.push({ ...q.p, deliverables: [] }); else s.players[i] = { ...q.p, deliverables: s.players[i].deliverables }; if (Date.parse(q.u) > Date.parse(s.updated)) s.updated = q.u; }
+  rows = rows.filter(f => Date.parse(f.t) > Date.parse(u)); if (rows.length) s.feed = [...(s.feed || []), ...rows].sort((a, b) => a.t.localeCompare(b.t)).slice(-80); return s;
 }
-function renew() { const s = whole(), gone = G.me && !s.players.some(p => p.id === G.me); G.sync(s); Live.refresh(); if (gone) enter(null); crew(); side(); settleLook(); missed(); facts(); }
+function renew() { const s = whole(), gone = G.me && !s.players.some(p => p.id === G.me); G.sync(s); Live.refresh(); if (gone) enter(null); crew(); side(); refreshTotals(); settleLook(); missed(); facts(); }
 function facts() { const I = Tsunami.info(S()); $('season').innerHTML = I.arrived ? '<b>Llegó la singularidad</b>' : `Tsunami en <b>${plural(I.left, 'día', 'días')}</b>, fase ${I.phase + 1}: ${esc(I.name)}`; $('shield').innerHTML = `Escudo <b>${Math.round(I.shield * 100)}%</b>`; $('upd').textContent = 'Actualizado: ' + ago(S().updated); }
 Live.on.fresh = (L, feed) => {
-  for (const q of L) { const was = newer.get(q.p.id); if (!was || was.u <= q.u) newer.set(q.p.id, { u: q.u, p: q.p }); } rows = [...rows, ...feed.filter(f => !rows.some(x => x.t === f.t && x.who === f.who && x.text === f.text))].slice(-40); if (base && (L.length || feed.length)) renew();
+  for (const q of L) { const was = newer.get(q.p.id); if (!was || compare(q, was) >= 0) newer.set(q.p.id, { u: q.u, p: q.p, revision: revision(q) }); } rows = [...rows, ...feed.filter(f => !rows.some(x => x.t === f.t && x.who === f.who && x.text === f.text))].slice(-40); if (base && (L.length || feed.length)) renew();
 };
 async function load() {
+  const request = ++generation;
   try {
-    const r = await fetch('state.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const raw = await r.text(); failed = 0;
-    if (raw !== lastRaw) { const s = base = JSON.parse(raw); lastRaw = raw; renew();
+    const r = await fetch('state.json?t=' + Date.now(), { cache: 'no-store' }); if (request !== generation) return false;
+    if (!r.ok) throw new Error('HTTP ' + r.status); const raw = await r.text(); if (request !== generation) return false;
+    if (raw !== lastRaw) {
+      const s = JSON.parse(raw); if (!Array.isArray(s.players) || !Number.isFinite(Date.parse(s.updated))) throw new Error('state');
+      if (base && compare(s, base) < 0) return false;
+      base = s; lastRaw = raw; renew();
       const n = s.players.reduce((m, p) => ((p.deliverables || [])[0]?.t > m ? p.deliverables[0].t : m), ''); if (delivered !== null && n > delivered) { Sound.fx('deliver'); toast('Un agente terminó una entrega.'); } delivered = n; }
     else { crew(); $('side').querySelectorAll('time').forEach(t => { t.textContent = ago(t.dateTime); }); }
-    facts(); return true;
-  } catch (e) { failed++; console.warn('state', e); $('upd').textContent = S() ? 'Sin conexión, reintentando' : 'No se pudo cargar'; if (!S()) roomCardError(); else if (failed === 2) toast('Sin conexión. La estación se actualiza sola cuando vuelva.'); return false; }
+    failed = 0; facts(); return true;
+  } catch (e) { if (request !== generation) return false; failed++; console.warn('state', e); $('upd').textContent = S() ? 'Sin conexión, reintentando' : 'No se pudo cargar'; if (!S()) roomCardError(); else if (failed === 2) toast('Sin conexión. La estación se actualiza sola cuando vuelva.'); return false; }
 }
 function roomCardError() { $('room').innerHTML = '<b>Sin conexión</b><span>No se pudo cargar la estación. Se reintenta cada 20 segundos.</span>'; }
 let started = false;
